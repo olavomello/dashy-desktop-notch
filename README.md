@@ -57,7 +57,7 @@ Open the notch by resting the pointer on it or with `Ctrl+Alt+D`. Drag it by any
 | Calendar | Coming events from Google or an iCal address, with a button to join meetings |
 | File shelf | Drop files on the notch and drag them out later. It keeps references only |
 
-To connect a Google calendar, open Settings and choose **Entrar com Google**. Dashy asks only to read events, and disconnecting removes the access. Other calendars can be connected with an iCal address.
+To connect a Google calendar, open Settings and choose **Sign in with Google**. Dashy asks only to read events, and disconnecting removes the access. Other calendars can be connected with an iCal address.
 
 The sign-in needs a Google client of your own when you build the app. Create an OAuth client of the type "Desktop app" in Google Cloud, with the Google Calendar API enabled, and save the downloaded file as `src/Dashy.App/google-client.json`. Git ignores it. Without it, only the iCal address is offered.
 

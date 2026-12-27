@@ -13,7 +13,7 @@
     <TextBlock Margin="0,0,0,20" FontSize="22" FontWeight="SemiBold" Text="{x:Static app:Strings.OpenSettings}" />
     <Label Padding="0,0,0,6" Content="_Monitor" Target="{Binding ElementName=MonitorBox}" />
     <ComboBox x:Name="MonitorBox" HorizontalAlignment="Stretch" DisplayMemberPath="Name" />
-    <Label Margin="0,18,0,0" Padding="0,0,0,6" Content="_Atalho para abrir" Target="{Binding ElementName=ShortcutBox}" />
+    <Label Margin="0,18,0,0" Padding="0,0,0,6" Content="_Shortcut to open" Target="{Binding ElementName=ShortcutBox}" />
     <TextBox x:Name="ShortcutBox" IsReadOnly="True" />
     <TextBlock Margin="0,6,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.ShortcutHint}" TextWrapping="Wrap" />
     <CheckBox x:Name="StartupBox" Margin="0,18,0,0" Content="{x:Static app:Strings.StartWithWindows}" />

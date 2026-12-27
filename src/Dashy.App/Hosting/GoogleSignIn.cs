@@ -78,7 +78,7 @@ internal static class GoogleSignIn
             response.Headers["Referrer-Policy"] = "no-referrer";
             var text = !isAnswer ? "" : hasCode ? Strings.SignInPageDone : Strings.SignInPageRefused;
             await response.OutputStream.WriteAsync(Encoding.UTF8.GetBytes(
-                "<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><title>Dashy</title>"
+                "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Dashy</title>"
                 + "<body style=\"margin:0;height:100vh;display:grid;place-items:center;background:#121212;color:#fff;font:20px 'Segoe UI',sans-serif\">"
                 + $"<p>{text}</p></body></html>"));
             response.Close();
