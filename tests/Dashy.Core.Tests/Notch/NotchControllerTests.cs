@@ -144,4 +144,27 @@ public sealed class NotchControllerTests : IDisposable
 
         Assert.Equal(NotchState.Rest, _controller.State);
     }
+
+    [Fact]
+    public void Stays_open_for_a_moment_after_a_drop()
+    {
+        _controller.SetReceivingFile(true);
+        _controller.FileDropped();
+        _time.Advance(1999);
+        Assert.Equal(NotchState.Open, _controller.State);
+
+        _time.Advance(1);
+        Assert.Equal(NotchState.Rest, _controller.State);
+    }
+
+    [Fact]
+    public void The_pointer_keeps_it_open_after_a_drop()
+    {
+        _controller.SetReceivingFile(true);
+        _controller.FileDropped();
+        _controller.PointerEntered();
+        _time.Advance(5000);
+
+        Assert.Equal(NotchState.Open, _controller.State);
+    }
 }

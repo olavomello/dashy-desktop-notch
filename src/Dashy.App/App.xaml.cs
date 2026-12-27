@@ -7,6 +7,7 @@ using Dashy.App.Settings;
 using Dashy.App.Shell;
 using Dashy.Core.Focus;
 using Dashy.Core.Settings;
+using Dashy.Core.Shelf;
 using Dashy.Core.Storage;
 using Dashy.Windows;
 
@@ -99,6 +100,7 @@ public sealed partial class App : Application, IDisposable
                 DataFileFor<FocusState>("timer.json", Strings.TimerData, state => state.Sanitize()),
                 DataFileFor<TaskData>("tasks.json", Strings.TaskData, data => data.Sanitize()),
                 time)),
+            Own(new ShelfModule(DataFileFor<ShelfData>("shelf.json", Strings.Shelf, data => data.Sanitize()))),
         ];
 
         DataFile<T> DataFileFor<T>(string file, string name, Func<T, T> sanitize)

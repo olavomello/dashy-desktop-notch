@@ -46,6 +46,9 @@ internal sealed partial class NotchWindow : Window
 
     public PanelView Modules => Panel;
 
+    /// <summary>Where files can be dropped.</summary>
+    public UIElement DropArea => Body;
+
     public event EventHandler? PointerEntered;
 
     public event EventHandler? PointerLeft;
