@@ -7,3 +7,4 @@ Append only. One line each: `YYYY-MM-DD — decision — reason`.
 - 2026-12-27 — Keep WPF after the technical proof — 55 to 57 frames per second on the target machine and transparency is not the bottleneck (docs/specs/2026-12-27-dashy-v1-design.md)
 - 2026-12-27 — .NET checks run in the gate and in CI on Windows, tests use xUnit v3 and Coverlet — a passing gate must mean tested code (ADR 0007)
 - 2026-12-27 — Calendar read from the private iCal link with an in-house reader, link encrypted for the current user — no sign-in and no external package (ADR 0008)
+- 2026-12-27 — Sign in with Google is the main way to connect the calendar, read-only and without a package — the iCal link is hidden in company accounts (ADR 0009)

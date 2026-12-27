@@ -82,6 +82,7 @@ public sealed partial class App : Application, IDisposable
         var calendar = Own(new CalendarSession(
             new SecretStore(Path.Combine(folder, "calendar.dat"), "Dashy.Calendar"),
             Own(new CalendarDownloader(new HttpClientHandler { UseCookies = false })),
+            GoogleClient.Load() is { } client ? Own(new GoogleApi(client, new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false })) : null,
             TimeProvider.System,
             log));
         var modules = CreateModules(folder, log, tray, calendar);
@@ -140,7 +141,7 @@ public sealed partial class App : Application, IDisposable
         if (_settingsWindow is null)
         {
             _settingsWindow = new SettingsWindow(
-                session, monitors, calendar, page => Browser.Open(page, log), [.. modules.Where(m => m.HasFailed).Select(m => m.Name)]);
+                session, monitors, calendar, page => Browser.Open(page, log), log, [.. modules.Where(m => m.HasFailed).Select(m => m.Name)]);
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             _settingsWindow.Show();
         }

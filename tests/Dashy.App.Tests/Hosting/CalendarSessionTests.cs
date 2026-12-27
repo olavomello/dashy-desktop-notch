@@ -31,7 +31,7 @@ public sealed class CalendarSessionTests : IDisposable
         Directory.Delete(_folder, recursive: true);
     }
 
-    private CalendarSession Open() => new(_secrets, _downloader, _time, new ErrorLog(LogPath));
+    private CalendarSession Open() => new(_secrets, _downloader, null, _time, new ErrorLog(LogPath));
 
     [Fact]
     public async Task Shows_events_and_waits_before_asking_again()
@@ -97,11 +97,11 @@ public sealed class CalendarSessionTests : IDisposable
         _server.Gate = new TaskCompletionSource();
         _session.SetLink(Link);
         var update = _session.UpdateIfDueAsync();
-        Assert.Null(_session.RemoveLink());
+        Assert.Null(_session.Disconnect());
         _server.Gate.SetResult();
         await update;
 
-        Assert.False(_session.HasLink);
+        Assert.False(_session.IsConnected);
         Assert.Empty(_session.Status.Events);
         Assert.Null(_secrets.Value);
     }
@@ -112,7 +112,7 @@ public sealed class CalendarSessionTests : IDisposable
         _session.SetLink(Link);
         using var reopened = Open();
 
-        Assert.True(reopened.HasLink);
+        Assert.True(reopened.IsConnected);
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public sealed class CalendarSessionTests : IDisposable
         _secrets.Error = new IOException();
 
         Assert.Equal(Strings.CalendarLinkNotSaved, _session.SetLink(Link));
-        Assert.False(_session.HasLink);
+        Assert.False(_session.IsConnected);
     }
 
     [Theory]

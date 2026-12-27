@@ -8,3 +8,4 @@
 - [6. Use C# .NET 10 and WPF for the desktop app](./0006-use-c-net-10-and-wpf-for-the-desktop-app.md) — Accepted
 - [7. Verify .NET code in the gate and in CI on Windows](./0007-verify-net-code-in-the-gate-and-in-ci-on-windows.md) — Accepted
 - [8. Read the calendar from its private iCal link, without a calendar library](./0008-read-the-calendar-from-its-private-ical-link-without-a-calendar-library.md) — Accepted
+- [9. Sign in with Google to read the calendar](./0009-sign-in-with-google-to-read-the-calendar.md) — Accepted

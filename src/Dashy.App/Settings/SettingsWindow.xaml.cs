@@ -15,7 +15,9 @@ internal sealed partial class SettingsWindow : Window
     private readonly IMonitorService _monitors;
     private readonly CalendarSession _calendar;
     private readonly Func<Uri, bool> _openPage;
+    private readonly ErrorLog _log;
     private ClipboardWatcher? _clipboard;
+    private CancellationTokenSource? _signIn;
 
     /// <param name="openPage">Opens a page in the browser. False when it could not.</param>
     public SettingsWindow(
@@ -23,9 +25,10 @@ internal sealed partial class SettingsWindow : Window
         IMonitorService monitors,
         CalendarSession calendar,
         Func<Uri, bool> openPage,
+        ErrorLog log,
         IReadOnlyList<string> failedModules)
     {
-        (_session, _monitors, _calendar, _openPage) = (session, monitors, calendar, openPage);
+        (_session, _monitors, _calendar, _openPage, _log) = (session, monitors, calendar, openPage, log);
         InitializeComponent();
         FillMonitors();
         ShowCalendar();
@@ -35,9 +38,12 @@ internal sealed partial class SettingsWindow : Window
         StartupBox.IsChecked = session.IsStartupEnabled;
 
         MonitorBox.SelectionChanged += (_, _) => Report(_session.ChooseMonitor(((MonitorChoice)MonitorBox.SelectedItem).Id));
+        SignInArea.Visibility = calendar.Google is null ? Visibility.Collapsed : Visibility.Visible;
+        LinkArea.IsExpanded = calendar.Google is null;
+        SignInButton.Click += OnSignInClicked;
         OpenGoogleButton.Click += OnOpenGoogleClicked;
         SaveButton.Click += (_, _) => Connect(CalendarBox.Password);
-        DisconnectButton.Click += (_, _) => Report(_calendar.RemoveLink());
+        DisconnectButton.Click += (_, _) => Report(_calendar.Disconnect());
         _calendar.Changed += OnCalendarChanged;
         StartupBox.Click += OnStartupClicked;
         ShortcutBox.PreviewKeyDown += OnShortcutKeyDown;
@@ -47,6 +53,7 @@ internal sealed partial class SettingsWindow : Window
     {
         _calendar.Changed -= OnCalendarChanged;
         StopWaiting();
+        _signIn?.Cancel();
         base.OnClosed(e);
     }
 
@@ -67,14 +74,54 @@ internal sealed partial class SettingsWindow : Window
     private void ShowCalendar()
     {
         var status = _calendar.Status;
-        ConnectArea.Visibility = _calendar.HasLink ? Visibility.Collapsed : Visibility.Visible;
-        ConnectedArea.Visibility = _calendar.HasLink ? Visibility.Visible : Visibility.Collapsed;
+        var isWorking = _calendar.IsConnected && !status.NeedsSignIn;
+        ConnectArea.Visibility = isWorking ? Visibility.Collapsed : Visibility.Visible;
+        ConnectedArea.Visibility = isWorking ? Visibility.Visible : Visibility.Collapsed;
         CalendarStatusText.Text = status.UpdatedAt is not null
             ? string.Format(CultureInfo.InvariantCulture, Strings.CalendarConnected, status.Events.Count)
             : status.HasFailed ? Strings.CalendarUnreachable : Strings.CalendarChecking;
     }
 
     private void OnCalendarChanged(object? sender, EventArgs e) => ShowCalendar();
+
+    private async void OnSignInClicked(object sender, RoutedEventArgs e)
+    {
+        if (_signIn is not null)
+        {
+            await _signIn.CancelAsync();
+            return;
+        }
+
+        using var signIn = _signIn = new CancellationTokenSource();
+        Report(null);
+        (SignInButton.Content, SignInText.Text) = (Strings.Cancel, Strings.SignInWaiting);
+        var problem = await SignInAsync(signIn.Token);
+        _signIn = null;
+        (SignInButton.Content, SignInText.Text) = (Strings.SignIn, Strings.SignInHint);
+        if (!signIn.IsCancellationRequested)
+        {
+            Report(problem);
+            Activate();
+        }
+    }
+
+    private async Task<string?> SignInAsync(CancellationToken cancel)
+    {
+        try
+        {
+            var token = await GoogleSignIn.RunAsync(_calendar.Google!, _openPage, cancel);
+            return cancel.IsCancellationRequested ? null : token is null ? Strings.SignInRefused : _calendar.SetGoogle(token);
+        }
+        catch (OperationCanceledException)
+        {
+            return Strings.SignInTimedOut;
+        }
+        catch (Exception e)
+        {
+            _log.Write("sign in", e);
+            return Strings.SignInFailed;
+        }
+    }
 
     private void OnOpenGoogleClicked(object sender, RoutedEventArgs e)
     {

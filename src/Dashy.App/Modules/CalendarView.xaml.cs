@@ -19,7 +19,7 @@ internal sealed partial class CalendarView : UserControl
 
     public event EventHandler<Uri>? JoinRequested;
 
-    public void Show(CalendarStatus status, bool hasLink, DateTimeOffset now)
+    public void Show(CalendarStatus status, bool isConnected, DateTimeOffset now)
     {
         var zone = TimeZoneInfo.Local;
         var rows = Agenda.Upcoming(status.Events, now)
@@ -32,15 +32,16 @@ internal sealed partial class CalendarView : UserControl
             Events.ItemsSource = rows;
         }
 
-        var isLoading = hasLink && status.UpdatedAt is null && !status.HasFailed;
-        MessageText.Text = !hasLink ? Strings.CalendarNotConnected
+        var isLoading = isConnected && status.UpdatedAt is null && !status.HasFailed;
+        MessageText.Text = !isConnected ? Strings.CalendarNotConnected
             : isLoading ? Strings.CalendarLoading
+            : status.NeedsSignIn ? Strings.CalendarSignInExpired
             : status.UpdatedAt is null ? Strings.CalendarUnreachable
             : Strings.CalendarEmpty;
-        ConnectButton.Visibility = VisibleIf(!hasLink);
-        MessageArea.Visibility = VisibleIf(rows.Count == 0);
-        EventArea.Visibility = VisibleIf(rows.Count > 0);
-        ProblemText.Text = status.UpdatedAt is null ? null : EventText.Problem(status, now);
+        ConnectButton.Visibility = VisibleIf(!isConnected || status.NeedsSignIn);
+        MessageArea.Visibility = VisibleIf(rows.Count == 0 || status.NeedsSignIn);
+        EventArea.Visibility = VisibleIf(rows.Count > 0 && !status.NeedsSignIn);
+        ProblemText.Text = status.UpdatedAt is null || status.NeedsSignIn ? null : EventText.Problem(status, now);
         ProblemText.Visibility = VisibleIf(!string.IsNullOrEmpty(ProblemText.Text));
     }
 

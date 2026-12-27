@@ -55,3 +55,6 @@ bin/
 obj/
 TestResults/
 coverage.*
+
+# Google client of the official builds (ADR 0009)
+google-client.json

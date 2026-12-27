@@ -23,15 +23,19 @@
       <TextBlock x:Name="CalendarStatusText" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
     </DockPanel>
     <StackPanel x:Name="ConnectArea">
-      <Label Padding="0,0,0,6" Content="{x:Static app:Strings.CalendarEmail}" Target="{Binding ElementName=EmailBox}" />
-      <DockPanel>
-        <Button x:Name="OpenGoogleButton" Margin="8,0,0,0" Content="{x:Static app:Strings.CalendarOpenGoogle}" DockPanel.Dock="Right" />
-        <TextBox x:Name="EmailBox" />
-      </DockPanel>
-      <TextBlock x:Name="CalendarSteps" Margin="0,6,0,0" FontSize="12" Text="{x:Static app:Strings.CalendarSteps}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-      <Expander Margin="0,8,0,0" Header="{x:Static app:Strings.CalendarOtherWays}">
+      <StackPanel x:Name="SignInArea" Margin="0,0,0,8">
+        <Button x:Name="SignInButton" HorizontalAlignment="Left" Content="{x:Static app:Strings.SignIn}" />
+        <TextBlock x:Name="SignInText" Margin="0,6,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.SignInHint}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+      <Expander x:Name="LinkArea" Header="{x:Static app:Strings.CalendarOtherWays}">
         <StackPanel Margin="0,8,0,0">
-          <TextBlock FontSize="12" Text="{x:Static app:Strings.CalendarNoSecret}" TextWrapping="Wrap" />
+          <Label Padding="0,0,0,6" Content="{x:Static app:Strings.CalendarEmail}" Target="{Binding ElementName=EmailBox}" />
+          <DockPanel>
+            <Button x:Name="OpenGoogleButton" Margin="8,0,0,0" Content="{x:Static app:Strings.CalendarOpenGoogle}" DockPanel.Dock="Right" />
+            <TextBox x:Name="EmailBox" />
+          </DockPanel>
+          <TextBlock x:Name="CalendarSteps" Margin="0,6,0,0" FontSize="12" Text="{x:Static app:Strings.CalendarSteps}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Margin="0,8,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.CalendarNoSecret}" TextWrapping="Wrap" />
           <Label Margin="0,12,0,0" Padding="0,0,0,6" Content="{x:Static app:Strings.CalendarPaste}" Target="{Binding ElementName=CalendarBox}" />
           <DockPanel>
             <Button x:Name="SaveButton" Margin="8,0,0,0" Content="{x:Static app:Strings.Save}" DockPanel.Dock="Right" />

@@ -54,10 +54,12 @@ Open the notch by resting the pointer on it or with `Ctrl+Alt+D`. Drag it by any
 |---|---|
 | Music | Shows and controls what the current player reports to Windows |
 | Focus and tasks | Pomodoro, one-off timer and a task list |
-| Calendar | Coming events from a private iCal link, pasted in settings, with a button to join meetings |
+| Calendar | Coming events from Google or an iCal address, with a button to join meetings |
 | File shelf | Drop files on the notch and drag them out later. It keeps references only |
 
-To connect a Google calendar, open Settings, type the account e-mail and choose **Abrir no Google**. On that page, copy the "Secret address in iCal format": Dashy notices and connects by itself. In company or school accounts it only appears when the administrator allows calendar details to be shared outside the organization.
+To connect a Google calendar, open Settings and choose **Entrar com Google**. Dashy asks only to read events, and disconnecting removes the access. Other calendars can be connected with an iCal address.
+
+The sign-in needs a Google client of your own when you build the app. Create an OAuth client of the type "Desktop app" in Google Cloud, with the Google Calendar API enabled, and save the downloaded file as `src/Dashy.App/google-client.json`. Git ignores it. Without it, only the iCal address is offered.
 
 The calendar is the only thing Dashy reads from the network. Everything else stays on the computer.
 
