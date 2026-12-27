@@ -1,5 +1,3 @@
-using System.Runtime.InteropServices;
-using System.Threading.Channels;
 using Dashy.Core.Media;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
@@ -14,17 +12,22 @@ public sealed class MediaService : IMediaService
 {
     private const int MaxCoverBytes = 8 * 1024 * 1024;
 
-    private readonly Channel<bool> _signals = Channel.CreateBounded<bool>(
-        new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropWrite });
+    private static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(1);
 
+    private readonly PlayerLoop _loop;
     private readonly CancellationTokenSource _stop = new();
     private volatile bool _isSessionStale = true;
     private volatile bool _isTrackStale = true;
     private volatile Session? _session;
     private volatile MediaSnapshot? _current;
+    private SessionManager? _manager;
     private MediaSnapshot _track = new();
 
-    public MediaService() => _ = Task.Run(RunAsync);
+    public MediaService()
+    {
+        _loop = new PlayerLoop(RefreshAsync, OnPlayerLost, RetryAfter);
+        _ = Task.Run(RunAsync);
+    }
 
     public event EventHandler? Changed;
 
@@ -49,34 +52,22 @@ public sealed class MediaService : IMediaService
                 _ => throw new ArgumentOutOfRangeException(nameof(command), command, null),
             };
         }
-        catch (Exception e) when (IsPlayerGone(e))
+        catch (Exception e) when (PlayerLoop.IsPlayerGone(e))
         {
             Signal();
         }
     }
 
-    public void Dispose()
-    {
-        _stop.Cancel();
-        _signals.Writer.TryComplete();
-    }
-
-    /// <summary>The player can close between any two calls.</summary>
-    private static bool IsPlayerGone(Exception e) =>
-        e is COMException or InvalidOperationException or IOException or UnauthorizedAccessException or FileNotFoundException;
+    public void Dispose() => _stop.Cancel();
 
     private async Task RunAsync()
     {
-        SessionManager? manager = null;
         try
         {
-            manager = await SessionManager.RequestAsync();
-            manager.CurrentSessionChanged += OnSessionChanged;
+            _manager = await SessionManager.RequestAsync();
+            _manager.CurrentSessionChanged += OnSessionChanged;
             Signal();
-            await foreach (var _ in _signals.Reader.ReadAllAsync(_stop.Token))
-            {
-                await RefreshAsync(manager);
-            }
+            await _loop.RunAsync(_stop.Token);
         }
         catch (OperationCanceledException)
         {
@@ -91,30 +82,30 @@ public sealed class MediaService : IMediaService
         finally
         {
             Follow(null);
-            if (manager is not null)
+            if (_manager is not null)
             {
-                manager.CurrentSessionChanged -= OnSessionChanged;
+                _manager.CurrentSessionChanged -= OnSessionChanged;
             }
         }
     }
 
-    private async Task RefreshAsync(SessionManager manager)
+    private async Task RefreshAsync()
     {
-        try
+        if (_isSessionStale)
         {
-            if (_isSessionStale)
-            {
-                _isSessionStale = false;
-                Follow(manager.GetCurrentSession());
-                _isTrackStale = true;
-            }
+            _isSessionStale = false;
+            Follow(_manager?.GetCurrentSession());
+            _isTrackStale = true;
+        }
 
-            Publish(_session is { } session ? await ReadAsync(session) : null);
-        }
-        catch (Exception e) when (IsPlayerGone(e))
-        {
-            Publish(null);
-        }
+        Publish(_session is { } session ? await ReadAsync(session) : null);
+    }
+
+    /// <summary>The next reading starts over, since any part of this one may be missing.</summary>
+    private void OnPlayerLost()
+    {
+        _isSessionStale = true;
+        Publish(null);
     }
 
     private async Task<MediaSnapshot?> ReadAsync(Session session)
@@ -138,19 +129,29 @@ public sealed class MediaService : IMediaService
             };
         }
 
-        var timeline = session.GetTimelineProperties();
         var now = DateTimeOffset.UtcNow;
-        var isMeasured = timeline.LastUpdatedTime > now.AddDays(-1) && timeline.LastUpdatedTime <= now;
-        return _track with
+        var media = _track with
         {
             IsPlaying = playback.PlaybackStatus == PlaybackStatus.Playing,
             CanToggle = playback.Controls.IsPlayPauseToggleEnabled || playback.Controls.IsPlayEnabled || playback.Controls.IsPauseEnabled,
             CanGoNext = playback.Controls.IsNextEnabled,
             CanGoPrevious = playback.Controls.IsPreviousEnabled,
+            MeasuredAt = now,
+            Rate = playback.PlaybackRate ?? 1,
+        };
+
+        // Not every player tells the time.
+        if (session.GetTimelineProperties() is not { } timeline)
+        {
+            return media;
+        }
+
+        var isMeasured = timeline.LastUpdatedTime > now.AddDays(-1) && timeline.LastUpdatedTime <= now;
+        return media with
+        {
             Duration = timeline.EndTime - timeline.StartTime,
             Position = timeline.Position - timeline.StartTime,
             MeasuredAt = isMeasured ? timeline.LastUpdatedTime : now,
-            Rate = playback.PlaybackRate ?? 1,
         };
     }
 
@@ -175,7 +176,7 @@ public sealed class MediaService : IMediaService
             await stream.ReadExactlyAsync(bytes);
             return bytes;
         }
-        catch (Exception e) when (IsPlayerGone(e))
+        catch (Exception e) when (PlayerLoop.IsPlayerGone(e))
         {
             return null;
         }
@@ -185,17 +186,30 @@ public sealed class MediaService : IMediaService
     {
         if (_session is { } old)
         {
-            old.MediaPropertiesChanged -= OnTrackChanged;
-            old.PlaybackInfoChanged -= OnPlaybackChanged;
-            old.TimelinePropertiesChanged -= OnTimelineChanged;
+            _session = null;
+            Leave(old);
         }
 
-        _session = session;
         if (session is not null)
         {
             session.MediaPropertiesChanged += OnTrackChanged;
             session.PlaybackInfoChanged += OnPlaybackChanged;
             session.TimelinePropertiesChanged += OnTimelineChanged;
+            _session = session;
+        }
+    }
+
+    private void Leave(Session session)
+    {
+        try
+        {
+            session.MediaPropertiesChanged -= OnTrackChanged;
+            session.PlaybackInfoChanged -= OnPlaybackChanged;
+            session.TimelinePropertiesChanged -= OnTimelineChanged;
+        }
+        catch (Exception e) when (PlayerLoop.IsPlayerGone(e))
+        {
+            // It closed, so it reports nothing more.
         }
     }
 
@@ -210,7 +224,7 @@ public sealed class MediaService : IMediaService
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private void Signal() => _signals.Writer.TryWrite(true);
+    private void Signal() => _loop.Signal();
 
     private void OnSessionChanged(SessionManager sender, CurrentSessionChangedEventArgs e)
     {
