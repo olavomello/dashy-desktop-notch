@@ -4,3 +4,4 @@ Append only. One line each: `YYYY-MM-DD — decision — reason`.
 
 - 2026-12-27 — C# / .NET 10 / WPF — direct access to Windows APIs and window control (ADR 0006)
 - 2026-12-27 — auto_agents: true, main_merge: true — set by the Administrator in AGENT_TEAM.md
+- 2026-12-27 — Keep WPF after the technical proof — 55 to 57 frames per second on the target machine and transparency is not the bottleneck (docs/specs/2026-12-27-dashy-v1-design.md)
