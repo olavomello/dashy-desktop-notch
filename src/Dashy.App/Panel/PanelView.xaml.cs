@@ -66,6 +66,14 @@ internal sealed partial class PanelView : UserControl
         }
     }
 
+    /// <summary>Shows the face for what is going on now.</summary>
+    /// <param name="own">What the notch itself asks for, besides the modules.</param>
+    public void ShowMood(MascotMood? own) =>
+        Mascot.Show(MascotMoods.Choose([.. _modules.Values.Select(m => m.Module.Mood).Append(own).OfType<MascotMood>()]));
+
+    /// <summary>Shows a face for a moment.</summary>
+    public void React(MascotMood mood) => Mascot.React(mood);
+
     public void ShowTime(DateTime now)
     {
         ClockText.Text = now.ToString("t", CultureInfo.CurrentCulture);

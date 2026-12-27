@@ -24,13 +24,15 @@ internal sealed class MusicModule : INotchModule
     {
         (_media, _spotify, _log) = (media, spotify, log);
         _view.Requested += async (_, command) => await _media.SendAsync(command);
-        _view.OpenRequested += async (_, _) => _view.ShowOpened(await spotify.OpenAsync());
+        _view.OpenRequested += async (_, _) => await OpenSpotifyAsync();
         spotify.Changed += OnSpotifyChanged;
         _media.Changed += OnMediaChanged;
         Update();
     }
 
     public event EventHandler? Changed;
+
+    public event EventHandler<MascotMood>? Reacted;
 
     public ModuleKind Kind => ModuleKind.Music;
 
@@ -50,10 +52,23 @@ internal sealed class MusicModule : INotchModule
 
     public bool HasFailed { get; private set; }
 
+    public MascotMood? Mood => HasActivity ? MascotMood.Music : null;
+
     public void Dispose()
     {
         _media.Changed -= OnMediaChanged;
         _spotify.Changed -= OnSpotifyChanged;
+    }
+
+    private async Task OpenSpotifyAsync()
+    {
+        Reacted?.Invoke(this, MascotMood.Action);
+        var hasOpened = await _spotify.OpenAsync();
+        _view.ShowOpened(hasOpened);
+        if (!hasOpened)
+        {
+            Reacted?.Invoke(this, MascotMood.Confused);
+        }
     }
 
     private void OnSpotifyChanged(object? sender, EventArgs e) => _view.ShowSpotify(_spotify.IsOpen);

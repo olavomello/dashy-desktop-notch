@@ -23,6 +23,7 @@ internal sealed class NotchHost : IDisposable
     private readonly FileDropTarget _drops;
     private INotchModule? _active;
     private NotchState _shown;
+    private DateTimeOffset? _lastOpen;
     private string? _monitorId;
 
     public NotchHost(
@@ -52,9 +53,11 @@ internal sealed class NotchHost : IDisposable
         {
             _window.Modules.Add(module);
             module.Changed += OnModuleChanged;
+            module.Reacted += OnReacted;
         }
 
         UpdateActivity();
+        ShowMood();
         Place();
         _window.ShowState(_controller.State);
     }
@@ -73,6 +76,7 @@ internal sealed class NotchHost : IDisposable
         foreach (var module in _modules)
         {
             module.Changed -= OnModuleChanged;
+            module.Reacted -= OnReacted;
         }
 
         _clock.Dispose();
@@ -98,7 +102,12 @@ internal sealed class NotchHost : IDisposable
     {
         _window.Modules.Refresh();
         UpdateActivity();
+        ShowMood();
     }
+
+    private void OnReacted(object? sender, MascotMood mood) => _window.Modules.React(mood);
+
+    private void ShowMood() => _window.Modules.ShowMood(_shown == NotchState.Receiving ? MascotMood.Listening : null);
 
     private void OnFilesDropped(object? sender, IReadOnlyList<string> paths)
     {
@@ -117,8 +126,24 @@ internal sealed class NotchHost : IDisposable
             _window.Modules.Select(active.Kind);
         }
 
+        GreetOnOpening();
         _shown = _controller.State;
+        ShowMood();
         _window.ShowState(_controller.State);
+    }
+
+    private void GreetOnOpening()
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (_controller.State == NotchState.Open && _shown != NotchState.Open && MascotMoods.Greet(now - _lastOpen) is { } mood)
+        {
+            _window.Modules.React(mood);
+        }
+
+        if (_controller.State == NotchState.Open || _shown == NotchState.Open)
+        {
+            _lastOpen = now;
+        }
     }
 
     private void UpdateActivity()

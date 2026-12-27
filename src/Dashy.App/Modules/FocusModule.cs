@@ -16,23 +16,29 @@ internal sealed class FocusModule : INotchModule
     private readonly FocusActivity _activityView = new();
     private readonly FocusTimer _timer;
     private readonly FocusView _view;
+    private readonly TaskList _tasks;
+    private TaskData _seenTasks;
 
     public FocusModule(DataFile<FocusState> timerFile, DataFile<TaskData> taskFile, TimeProvider time)
     {
         _timer = new FocusTimer(time, timerFile.Load());
-        var tasks = new TaskList(taskFile.Load());
-        _view = new FocusView(_timer, tasks);
+        _tasks = new TaskList(taskFile.Load());
+        _seenTasks = _tasks.Data;
+        _view = new FocusView(_timer, _tasks);
 
         _timer.Changed += (_, _) => timerFile.Save(_timer.State);
         _timer.Changed += (_, _) => ShowTimer();
         _timer.Finished += (_, _) => SystemSounds.Asterisk.Play();
-        tasks.Changed += (_, _) => taskFile.Save(tasks.Data);
-        tasks.Changed += (_, _) => _view.ShowTasks();
+        _tasks.Changed += (_, _) => taskFile.Save(_tasks.Data);
+        _tasks.Changed += (_, _) => _view.ShowTasks();
+        _tasks.Changed += (_, _) => ReactToTasks();
         _tick.Tick += (_, _) => Tick();
         ShowTimer();
     }
 
     public event EventHandler? Changed;
+
+    public event EventHandler<MascotMood>? Reacted;
 
     public ModuleKind Kind => ModuleKind.Focus;
 
@@ -51,6 +57,8 @@ internal sealed class FocusModule : INotchModule
 
     public bool HasFailed => false;
 
+    public MascotMood? Mood { get; private set; }
+
     public void Dispose() => _tick.Stop();
 
     private void Tick()
@@ -59,6 +67,32 @@ internal sealed class FocusModule : INotchModule
         _view.ShowRemaining();
         ShowActivity();
         ScheduleTick();
+        if (UpdateMood())
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void ReactToTasks()
+    {
+        var reaction = MascotMoods.Of(_seenTasks, _tasks.Data);
+        _seenTasks = _tasks.Data;
+        if (UpdateMood())
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        if (reaction is { } mood)
+        {
+            Reacted?.Invoke(this, mood);
+        }
+    }
+
+    private bool UpdateMood()
+    {
+        var before = Mood;
+        Mood = MascotMoods.Of(_timer.State, _timer.Remaining, _tasks.Data.Items.Count(t => !t.IsDone));
+        return Mood != before;
     }
 
     private void ShowTimer()
@@ -66,6 +100,7 @@ internal sealed class FocusModule : INotchModule
         _view.ShowTimer();
         ShowActivity();
         ScheduleTick();
+        UpdateMood();
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

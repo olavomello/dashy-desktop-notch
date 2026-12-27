@@ -33,6 +33,16 @@ internal interface INotchModule : IDisposable
     /// <summary>True when the module cannot work on this computer.</summary>
     bool HasFailed { get; }
 
+    /// <summary>The face this module asks of the mascot, for as long as it lasts.</summary>
+    MascotMood? Mood => null;
+
     /// <summary>Raised when any of the properties above changes.</summary>
     event EventHandler? Changed;
+
+    /// <summary>Something the mascot reacts to for a moment. Most modules have nothing like it.</summary>
+    event EventHandler<MascotMood>? Reacted
+    {
+        add { }
+        remove { }
+    }
 }
