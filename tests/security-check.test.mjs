@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { checkRange, checkStaged, scanLine, scanTracked } from '../scripts/security-check.mjs';
+import { checkRange, checkStaged, commitDir, scanLine, stagesToo, scanTracked } from '../scripts/security-check.mjs';
 
 // Built from pieces, so this file never holds a text that matches the rules.
 const FAKE = 'GOCSPX' + '-' + 'a'.repeat(28);
@@ -60,6 +60,26 @@ test('finds a removed secret that was added by a merge commit', () => withRepo((
   const found = checkRange(dir, `${base}..${head}`);
   assert.ok(found.length > 0 && found.every((f) => f.file === 'a.txt'));
 }));
+
+test('the git hook stops a commit with a secret, also with -a, and lets a clean one through', () => withRepo((dir, commit, git) => {
+  commit('a.txt', 'start\n');
+  cpSync(new URL('../scripts/security-check.mjs', import.meta.url), join(dir, 'scripts/security-check.mjs'));
+  cpSync(new URL('../scripts/git-hooks', import.meta.url), join(dir, 'scripts/git-hooks'), { recursive: true });
+  git('config', 'core.hooksPath', 'scripts/git-hooks');
+  writeFileSync(join(dir, 'a.txt'), `${FAKE}\n`);
+  assert.throws(() => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t.invalid', 'commit', '-qam', 'x'], { stdio: 'pipe' }));
+  commit('a.txt', 'clean\n');
+}));
+
+test('recognises commands that stage and commit at once', () => {
+  for (const c of ['git add -A && git commit -m x', 'git commit -am x', 'git commit --all -m x', 'git -C D:/x commit -a']) assert.ok(stagesToo(c), c);
+  for (const c of ['git commit -m "add -a flag"', 'git commit --amend', 'git commit --author=x -m y', 'git status && git commit -m "git add docs"']) assert.ok(!stagesToo(c), c);
+});
+
+test('reads the folder of a commit made with an absolute path', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'security-check-'));
+  try { assert.equal(commitDir(`git -C ${dir.replaceAll('\\', '/')} commit -m x`, process.cwd()), dir); } finally { rmSync(dir, { recursive: true }); }
+});
 
 test('stays fast on long lines', () => {
   const started = Date.now();

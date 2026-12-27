@@ -34,6 +34,7 @@ cd windows-free-notch
 | Task | Command |
 |---|---|
 | Install | `dotnet restore` |
+| Stop commits with exposed secrets (once per clone) | `git config core.hooksPath scripts/git-hooks` |
 | Run locally | `dotnet run --project src/Dashy.App` |
 | Build | `dotnet build` |
 | Test | `dotnet test` |
