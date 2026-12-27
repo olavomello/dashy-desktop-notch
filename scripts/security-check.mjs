@@ -22,7 +22,7 @@
 // Zero dependencies.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const IGNORE = 'security-check: ignore';
@@ -161,7 +161,15 @@ export function commitDir(command, cwd) {
   const m = /(?:^|[;&|(]\s*|\s)git((?:\s+-[cC]\s+\S+|\s+--[\w-]+(?:=\S+)?)*)\s+commit\b/.exec(command || '');
   if (!m) return null;
   const c = /\s-C\s+("[^"]+"|'[^']+'|\S+)/.exec(m[1]);
-  return c ? join(cwd, c[1].replace(/^["']|["']$/g, '')) : cwd;
+  if (!c) return cwd;
+  const dir = c[1].replace(/^["']|["']$/g, '');
+  return resolve(cwd, process.platform === 'win32' ? dir.replace(/^\/([a-z])(?=\/|$)/i, '$1:/') : dir);
+}
+
+/** True when the command also stages files, so the hook cannot see yet what the commit will hold. */
+export function stagesToo(command) {
+  const bare = command.replace(/"[^"]*"|'[^']*'/g, '""'); // a commit message may mention these words
+  return /\bgit\b[^;&|\n]*\s(?:add|stage)\s/.test(bare) || /\bgit\b[^;&|\n]*\scommit\b[^;&|\n]*\s(?:-[a-z]*a[a-z]*|--all)(?=\s|$)/i.test(bare);
 }
 
 function runHook() {
@@ -172,6 +180,10 @@ function runHook() {
   if (!dir) return 0;
   const top = root(dir);
   if (!top) return 0;
+  if (stagesToo(input.tool_input.command)) {
+    console.error('Blocked: this command stages files and commits them at once, so the change cannot be checked first. Run `git add` in one command and `git commit` (without -a) in the next one.');
+    return 2;
+  }
   let result;
   try { result = checkStaged(top); } catch { return 0; } // never block a commit because the check itself broke
   if (!result.files.length && !result.findings.length) return 0;

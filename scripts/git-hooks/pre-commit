@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stops any commit that adds an exposed secret, whatever tool makes the commit.
+# Turn it on once per clone: git config core.hooksPath scripts/git-hooks
+node scripts/security-check.mjs --staged
+case $? in
+  0 | 3) exit 0 ;; # 3 = clean, but touches sensitive paths: that review is not decided here
+  *) echo "Commit stopped: the security check found a problem or could not run." >&2; exit 1 ;;
+esac
