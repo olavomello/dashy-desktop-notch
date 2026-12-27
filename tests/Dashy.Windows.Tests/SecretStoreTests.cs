@@ -4,7 +4,7 @@ namespace Dashy.Windows.Tests;
 
 public sealed class SecretStoreTests : IDisposable
 {
-    private const string Secret = "https://exemplo.com/private-abc/basic.ics";
+    private const string Sample = "https://exemplo.com/private-abc/basic.ics";
     private readonly string _folder = Directory.CreateTempSubdirectory("dashy-tests-").FullName;
     private readonly SecretStore _store;
 
@@ -17,9 +17,9 @@ public sealed class SecretStoreTests : IDisposable
     [Fact]
     public void Keeps_the_secret_unreadable_on_disk()
     {
-        _store.Save(Secret);
+        _store.Save(Sample);
 
-        Assert.Equal(Secret, _store.Load());
+        Assert.Equal(Sample, _store.Load());
         Assert.DoesNotContain("private-abc", Encoding.UTF8.GetString(File.ReadAllBytes(FilePath)));
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(FilePath)!));
     }
@@ -29,7 +29,7 @@ public sealed class SecretStoreTests : IDisposable
     {
         Assert.Null(_store.Load());
 
-        _store.Save(Secret);
+        _store.Save(Sample);
         File.WriteAllText(FilePath, "damaged");
         Assert.Null(_store.Load());
 
@@ -40,7 +40,7 @@ public sealed class SecretStoreTests : IDisposable
     [Fact]
     public void One_purpose_cannot_read_another()
     {
-        _store.Save(Secret);
+        _store.Save(Sample);
 
         Assert.Null(new SecretStore(FilePath, "outro").Load());
     }
