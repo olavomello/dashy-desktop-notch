@@ -5,7 +5,9 @@ using Dashy.App.Modules;
 using Dashy.App.Panel;
 using Dashy.App.Settings;
 using Dashy.App.Shell;
+using Dashy.Core.Focus;
 using Dashy.Core.Settings;
+using Dashy.Core.Storage;
 using Dashy.Windows;
 
 namespace Dashy.App;
@@ -72,28 +74,42 @@ public sealed partial class App : Application, IDisposable
         var monitors = Own(new MonitorService());
         var coverage = Own(new WindowCoverageService(monitors));
         var shortcuts = Own(new GlobalShortcutService());
-        var session = new SettingsSession(loaded.Settings, store, shortcuts, new StartupService(), log);
-        IReadOnlyList<INotchModule> modules =
-        [
-            Own(new MusicModule(Own(new MediaService()), log)),
-        ];
-        Own(new NotchHost(monitors, coverage, shortcuts, session, modules));
+        var session = new SettingsSession(loaded.Value, store, shortcuts, new StartupService(), log);
         var tray = Own(new TrayIcon(() => session.IsStartupEnabled));
+        var modules = CreateModules(folder, log, tray);
+        Own(new NotchHost(monitors, coverage, shortcuts, session, modules));
 
         tray.SettingsRequested += (_, _) => OpenSettings(session, monitors, modules);
         tray.ExitRequested += (_, _) => Shutdown();
         tray.StartupToggled += (_, _) => WarnIf(tray, session.SetStartup(!session.IsStartupEnabled));
         WarnIf(tray, ProblemWith(loaded.Status));
-        if (!shortcuts.TryRegister(loaded.Settings.Shortcut))
+        if (!shortcuts.TryRegister(loaded.Value.Shortcut))
         {
-            tray.Warn($"{ShortcutText.Format(loaded.Settings.Shortcut)}: {Strings.ShortcutTaken}");
+            tray.Warn($"{ShortcutText.Format(loaded.Value.Shortcut)}: {Strings.ShortcutTaken}");
         }
     }
 
-    private static string? ProblemWith(SettingsLoadStatus status) => status switch
+    private IReadOnlyList<INotchModule> CreateModules(string folder, ErrorLog log, TrayIcon tray)
     {
-        SettingsLoadStatus.SetAside => Strings.SettingsWereInvalid,
-        SettingsLoadStatus.Unreadable => Strings.SettingsUnreadable,
+        var time = TimeProvider.System;
+        return
+        [
+            Own(new MusicModule(Own(new MediaService()), log)),
+            Own(new FocusModule(
+                DataFileFor<FocusState>("timer.json", Strings.TimerData, state => state.Sanitize()),
+                DataFileFor<TaskData>("tasks.json", Strings.TaskData, data => data.Sanitize()),
+                time)),
+        ];
+
+        DataFile<T> DataFileFor<T>(string file, string name, Func<T, T> sanitize)
+            where T : class, new() =>
+            new(new JsonStore<T>(Path.Combine(folder, file), time, sanitize), name, log, tray.Warn);
+    }
+
+    private static string? ProblemWith(LoadStatus status) => status switch
+    {
+        LoadStatus.SetAside => Strings.SettingsWereInvalid,
+        LoadStatus.Unreadable => Strings.SettingsUnreadable,
         _ => null,
     };
 

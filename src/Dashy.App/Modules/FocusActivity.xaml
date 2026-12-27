@@ -1,0 +1,11 @@
+<UserControl x:Class="Dashy.App.Modules.FocusActivity"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
+               FontFamily="{DynamicResource Icons}" FontSize="14" Foreground="{DynamicResource Accent}" Text="&#xE916;" />
+    <TextBlock x:Name="Remaining" HorizontalAlignment="Right" VerticalAlignment="Center"
+               FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
+  </Grid>
+</UserControl>

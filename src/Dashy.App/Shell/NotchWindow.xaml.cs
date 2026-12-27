@@ -1,6 +1,9 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Dashy.App.Panel;
 using Dashy.Core.Notch;
@@ -21,6 +24,7 @@ internal sealed partial class NotchWindow : Window
     private NotchState _state = NotchState.Rest;
     private MonitorInfo? _monitor;
     private double _position;
+    private TypingSession? _typing;
 
     public NotchWindow()
     {
@@ -33,6 +37,9 @@ internal sealed partial class NotchWindow : Window
         HideNow(Panel);
         HideNow(Activity);
 
+        PreviewMouseLeftButtonDown += OnMouseDown;
+        PreviewKeyDown += OnKeyDown;
+        Deactivated += (_, _) => EndTyping(isLeaving: true);
         Body.MouseEnter += (_, _) => PointerEntered?.Invoke(this, EventArgs.Empty);
         Body.MouseLeave += (_, _) => PointerLeft?.Invoke(this, EventArgs.Empty);
     }
@@ -42,6 +49,9 @@ internal sealed partial class NotchWindow : Window
     public event EventHandler? PointerEntered;
 
     public event EventHandler? PointerLeft;
+
+    /// <summary>Raised with true when the user starts typing in the notch, and with false when it ends.</summary>
+    public event EventHandler<bool>? TypingChanged;
 
     public void PlaceOn(MonitorInfo monitor, double position)
     {
@@ -64,6 +74,11 @@ internal sealed partial class NotchWindow : Window
         if (state != NotchState.Hidden)
         {
             Show();
+        }
+
+        if (!NotchLayout.IsPanelVisible(state))
+        {
+            EndTyping(isLeaving: false);
         }
 
         // Without a start value, each animation continues from the current size when interrupted.
@@ -121,6 +136,57 @@ internal sealed partial class NotchWindow : Window
         }
     }
 
+    private void OnMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject source && FindTextBox(source) is { } box && _typing is null)
+        {
+            _typing = new TypingSession(NativeWindow.GetForegroundWindow());
+            NativeWindow.SetFocusable(_handle, true);
+            Activate();
+            box.Focus();
+            TypingChanged?.Invoke(this, true);
+        }
+    }
+
+    private void OnKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && _typing is not null)
+        {
+            EndTyping(isLeaving: false);
+            e.Handled = true;
+        }
+    }
+
+    /// <param name="isLeaving">The user already went to another window, so there is no focus to give back.</param>
+    private void EndTyping(bool isLeaving)
+    {
+        if (_typing is not { } session)
+        {
+            return;
+        }
+
+        _typing = null;
+        Keyboard.ClearFocus();
+        NativeWindow.SetFocusable(_handle, false);
+        if (!isLeaving)
+        {
+            NativeWindow.SetForegroundWindow(session.PreviousWindow);
+        }
+
+        TypingChanged?.Invoke(this, false);
+    }
+
+    private static TextBox? FindTextBox(DependencyObject source)
+    {
+        DependencyObject? current = source;
+        while (current is Visual and not TextBox)
+        {
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return current as TextBox;
+    }
+
     private void Place()
     {
         if (_monitor is not { } monitor)
@@ -132,4 +198,6 @@ internal sealed partial class NotchWindow : Window
         var height = (int)Math.Ceiling(NotchLayout.Largest.Height * monitor.Scale);
         NativeWindow.Move(_handle, NotchPlacement.Place(monitor.Bounds, width, height, _position));
     }
+
+    private sealed record TypingSession(IntPtr PreviousWindow);
 }

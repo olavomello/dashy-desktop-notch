@@ -16,6 +16,13 @@ internal static class NativeWindow
     public static void MakePassive(IntPtr window) =>
         SetWindowLongPtr(window, ExtendedStyle, GetWindowLongPtr(window, ExtendedStyle) | (nint)(ToolWindow | NoActivate));
 
+    /// <summary>Lets the window take focus while the user types in it.</summary>
+    public static void SetFocusable(IntPtr window, bool isFocusable)
+    {
+        var style = GetWindowLongPtr(window, ExtendedStyle);
+        SetWindowLongPtr(window, ExtendedStyle, isFocusable ? style & ~(nint)NoActivate : style | (nint)NoActivate);
+    }
+
     /// <summary>Moves the window using physical pixels, which stay exact across monitors with different scaling.</summary>
     public static void Move(IntPtr window, ScreenRect target)
     {
@@ -30,6 +37,13 @@ internal static class NativeWindow
 
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     private static extern nint SetWindowLongPtr(IntPtr window, int index, nint value);
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool SetForegroundWindow(IntPtr window);
 
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

@@ -15,7 +15,8 @@
 - `Notch/NotchPlacement.cs`: which monitor and where on its top edge.
 - `Notch/ActivityResolver.cs`: which module the closed notch shows.
 - `Media/`: what is playing and its position over time.
-- `Settings/`: `AppSettings` and `SettingsStore` (JSON file, safe writes).
+- `Focus/`: `FocusTimer` (Pomodoro and one-off timer, by end time) and `TaskList`.
+- `Storage/JsonStore.cs`: one value in a local JSON file, with safe writes. `Settings/`: `AppSettings`.
 - `Platform/`: interfaces implemented by `Dashy.Windows`.
 
 ## `src/Dashy.Windows`
@@ -27,8 +28,8 @@
 
 ## `src/Dashy.App`
 
-- `Hosting/NotchHost.cs`: connects services, controller and window. `SettingsSession.cs`: applies and saves changes.
-- `Shell/NotchShape.cs`: the fluid outline. `NotchLayout.cs`: size of each state. `NotchWindow.xaml`: the notch.
+- `Hosting/NotchHost.cs`: connects services, controller and window. `SettingsSession.cs`: applies and saves changes. `DataFile.cs`: module data, with warnings.
+- `Shell/NotchShape.cs`: the fluid outline. `NotchLayout.cs`: size of each state. `NotchWindow.xaml`: the notch, which takes focus only while the user types in it.
 - `Panel/`: the open notch. `INotchModule.cs` is what a module offers to it.
 - `Modules/`: one module, its view and its activity view per feature.
 - `Shell/Styles.xaml`: colors and buttons.

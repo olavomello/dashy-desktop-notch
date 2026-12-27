@@ -12,7 +12,14 @@ internal sealed partial class PanelView : UserControl
     private readonly Dictionary<ModuleKind, (INotchModule Module, RadioButton Tab)> _modules = [];
     private ModuleKind? _shown;
 
-    public PanelView() => InitializeComponent();
+    public PanelView()
+    {
+        InitializeComponent();
+        if (TryFindResource("ThinScrollBar") is Style style)
+        {
+            Resources.Add(typeof(System.Windows.Controls.Primitives.ScrollBar), style);
+        }
+    }
 
     public void Add(INotchModule module)
     {

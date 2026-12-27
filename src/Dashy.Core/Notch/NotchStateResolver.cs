@@ -6,8 +6,8 @@ public static class NotchStateResolver
 {
     public static NotchState Resolve(NotchInputs inputs)
     {
-        // Over a fullscreen app only the shortcut may bring the notch back.
-        if (inputs.Coverage == WindowCoverage.Fullscreen && !inputs.IsOpenedByShortcut)
+        // Over a fullscreen app only the shortcut may bring the notch back, and typing keeps it there.
+        if (inputs.Coverage == WindowCoverage.Fullscreen && !inputs.IsOpenedByShortcut && !inputs.IsEditing)
         {
             return NotchState.Hidden;
         }
@@ -17,7 +17,7 @@ public static class NotchStateResolver
             return NotchState.Receiving;
         }
 
-        if (inputs.IsOpenedByPointer || inputs.IsOpenedByShortcut)
+        if (inputs.IsOpenedByPointer || inputs.IsOpenedByShortcut || inputs.IsEditing)
         {
             return NotchState.Open;
         }

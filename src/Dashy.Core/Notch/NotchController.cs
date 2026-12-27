@@ -36,7 +36,7 @@ public sealed class NotchController : IDisposable
     {
         var open = State is not (NotchState.Open or NotchState.Receiving);
         _hover.Reset();
-        Update(_inputs with { IsOpenedByShortcut = open, IsOpenedByPointer = false });
+        Update(_inputs with { IsOpenedByShortcut = open, IsOpenedByPointer = false, IsEditing = false });
     }
 
     public void SetCoverage(WindowCoverage coverage) => Update(_inputs with { Coverage = coverage });
@@ -44,6 +44,8 @@ public sealed class NotchController : IDisposable
     public void SetActivity(bool hasActivity) => Update(_inputs with { HasActivity = hasActivity });
 
     public void SetReceivingFile(bool isReceiving) => Update(_inputs with { IsReceivingFile = isReceiving });
+
+    public void SetEditing(bool isEditing) => Update(_inputs with { IsEditing = isEditing });
 
     public void Dispose()
     {

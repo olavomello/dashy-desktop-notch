@@ -34,6 +34,69 @@
     <Setter Property="Template" Value="{StaticResource NotchButtonTemplate}" />
   </Style>
 
+  <Style x:Key="AccentButton" BasedOn="{StaticResource TextButton}" TargetType="Button">
+    <Setter Property="Background" Value="{StaticResource Accent}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="Black" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Back" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" CornerRadius="8">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Back" Property="Opacity" Value="0.85" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="PlainTextBox" TargetType="TextBox">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CaretBrush" Value="{StaticResource Accent}" />
+    <!-- The default menu would open another window and end the typing. -->
+    <Setter Property="ContextMenu" Value="{x:Null}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" Background="Transparent" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Thin scroll bar. Applied only inside the notch, by PanelView. -->
+  <Style x:Key="ThinScrollBar" TargetType="ScrollBar">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Width" Value="5" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Track x:Name="PART_Track" IsDirectionReversed="True">
+            <Track.Thumb>
+              <Thumb>
+                <Thumb.Template>
+                  <ControlTemplate TargetType="Thumb">
+                    <Border Background="{StaticResource Pressed}" CornerRadius="2.5" />
+                  </ControlTemplate>
+                </Thumb.Template>
+              </Thumb>
+            </Track.Thumb>
+          </Track>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <Style x:Key="IconButton" BasedOn="{StaticResource TextButton}" TargetType="Button">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="FontFamily" Value="{StaticResource Icons}" />

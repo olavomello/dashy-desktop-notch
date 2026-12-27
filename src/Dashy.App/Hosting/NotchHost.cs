@@ -32,6 +32,7 @@ internal sealed class NotchHost : IDisposable
         _clock = new MinuteClock(_window.ShowTime);
         _window.PointerEntered += (_, _) => _controller.PointerEntered();
         _window.PointerLeft += (_, _) => _controller.PointerLeft();
+        _window.TypingChanged += (_, isTyping) => _controller.SetEditing(isTyping);
         _controller.StateChanged += (_, _) => ShowState();
         _monitors.Changed += OnPlacementChanged;
         _session.Changed += OnPlacementChanged;
