@@ -12,3 +12,5 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - Focus and tasks module: Pomodoro, one-off timer and a task list. Timers stay correct after sleep or a restart.
 - File shelf: drag files and folders in, and drag them out to other apps. It keeps references only and never moves, copies or deletes the originals.
 - Calendar module: coming events of the next 7 days from a private iCal link, a countdown to the next meeting and a button to join it. The link is encrypted for the current Windows user.
+- Drag the notch to move it along the top edge. The position is remembered for each monitor and can be reset from the tray menu.
+- Script to install, update and remove the app for the current user, and an app icon.

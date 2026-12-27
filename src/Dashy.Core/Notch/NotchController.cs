@@ -31,6 +31,9 @@ public sealed class NotchController : IDisposable
         _hover.PointerLeft();
     }
 
+    /// <summary>The user is moving the notch, so a closed one stays closed.</summary>
+    public void DragStarted() => _hover.Ignore();
+
     /// <summary>Opens the notch, or closes it when it is already open.</summary>
     public void ToggleByShortcut()
     {

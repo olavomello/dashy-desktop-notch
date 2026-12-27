@@ -9,7 +9,7 @@
 
 **Stack:** C# / .NET 10 / WPF
 
-**Status:** in development. The notch opens, collapses and follows the chosen monitor. The modules come next.
+**Status:** in development. All v1 modules are in place and being tried out in daily use.
 
 ## Contents
 
@@ -38,12 +38,31 @@ cd windows-free-notch
 | Build | `dotnet build` |
 | Test | `dotnet test` |
 
-Open the notch by resting the pointer on it or with `Ctrl+Alt+D`. Settings and Exit are in the tray icon menu.
+### Install for daily use
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1
+```
+
+It builds the app, copies it to `%LOCALAPPDATA%\Programs\Dashy` and adds a Start menu shortcut. Run it again to update, or with `-Uninstall` to remove it. Use `-Destination` for another folder and `-Dotnet` for another `dotnet`.
+
+### Use
+
+Open the notch by resting the pointer on it or with `Ctrl+Alt+D`. Drag it by any empty area to move it along the top edge. Settings, centering and Exit are in the tray icon menu.
+
+| Module | What it does |
+|---|---|
+| Music | Shows and controls what the current player reports to Windows |
+| Focus and tasks | Pomodoro, one-off timer and a task list |
+| Calendar | Coming events from a private iCal link, pasted in settings, with a button to join meetings |
+| File shelf | Drop files on the notch and drag them out later. It keeps references only |
+
+The calendar is the only thing Dashy reads from the network. Everything else stays on the computer.
 
 | Variable | Use |
 |---|---|
 | `DASHY_DOTNET` | Path of the .NET 10 `dotnet` for `scripts/gate.sh`, when the one on `PATH` is older |
-| `DASHY_DATA_FOLDER` | Folder for settings and the log, instead of `%APPDATA%\Dashy` |
+| `DASHY_DATA_FOLDER` | Folder for settings, module data and the log, instead of `%APPDATA%\Dashy` |
 
 ## Verify your work
 

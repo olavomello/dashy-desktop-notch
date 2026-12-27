@@ -17,8 +17,13 @@ namespace Dashy.App.Shell;
 /// </summary>
 internal sealed partial class NotchWindow : Window
 {
+    /// <summary>A shorter movement is still a click.</summary>
+    private const double DragThreshold = 6;
+
     private static readonly TimeSpan ResizeTime = TimeSpan.FromMilliseconds(320);
     private static readonly TimeSpan FadeTime = TimeSpan.FromMilliseconds(140);
+
+    private static readonly CubicEase Ease = new() { EasingMode = EasingMode.EaseOut };
 
     private readonly IntPtr _handle;
     private NotchState _state = NotchState.Rest;
@@ -26,6 +31,7 @@ internal sealed partial class NotchWindow : Window
     private double _position;
     private bool _activityHidesClock;
     private TypingSession? _typing;
+    private DragSession? _drag;
 
     public NotchWindow()
     {
@@ -41,6 +47,14 @@ internal sealed partial class NotchWindow : Window
         PreviewMouseLeftButtonDown += OnMouseDown;
         PreviewKeyDown += OnKeyDown;
         Deactivated += (_, _) => EndTyping(isLeaving: true);
+        Body.MouseLeftButtonDown += OnBodyPressed;
+        Body.MouseMove += (_, _) => FollowPointer();
+        Body.MouseLeftButtonUp += (_, _) =>
+        {
+            FollowPointer();
+            Body.ReleaseMouseCapture();
+        };
+        Body.LostMouseCapture += OnBodyReleased;
         Body.MouseEnter += (_, _) => PointerEntered?.Invoke(this, EventArgs.Empty);
         Body.MouseLeave += (_, _) => PointerLeft?.Invoke(this, EventArgs.Empty);
     }
@@ -56,6 +70,12 @@ internal sealed partial class NotchWindow : Window
 
     /// <summary>Raised with true when the user starts typing in the notch, and with false when it ends.</summary>
     public event EventHandler<bool>? TypingChanged;
+
+    /// <summary>The user started to move the notch.</summary>
+    public event EventHandler? DragStarted;
+
+    /// <summary>The user moved the notch to this position, from 0 to 1.</summary>
+    public event EventHandler<double>? Moved;
 
     public void PlaceOn(MonitorInfo monitor, double position)
     {
@@ -93,6 +113,7 @@ internal sealed partial class NotchWindow : Window
         var size = NotchLayout.SizeOf(state);
         var height = Animate(size.Height, ResizeTime);
         height.Completed += (_, _) => HideWhenDone();
+        Body.BeginAnimation(MarginProperty, new ThicknessAnimation(MarginFor(size.Width), Duration(ResizeTime)) { EasingFunction = Ease });
         Body.BeginAnimation(WidthProperty, Animate(size.Width, ResizeTime));
         Body.BeginAnimation(HeightProperty, height);
         ShowClock();
@@ -109,10 +130,9 @@ internal sealed partial class NotchWindow : Window
     }
 
     private static DoubleAnimation Animate(double to, TimeSpan duration) =>
-        new(to, SystemParameters.ClientAreaAnimation ? duration : TimeSpan.Zero)
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-        };
+        new(to, Duration(duration)) { EasingFunction = Ease };
+
+    private static TimeSpan Duration(TimeSpan duration) => SystemParameters.ClientAreaAnimation ? duration : TimeSpan.Zero;
 
     private static void HideNow(UIElement element) => (element.Opacity, element.Visibility) = (0, Visibility.Hidden);
 
@@ -157,6 +177,58 @@ internal sealed partial class NotchWindow : Window
             box.Focus();
             TypingChanged?.Invoke(this, true);
         }
+    }
+
+    private Thickness MarginFor(double width) => _monitor is { } monitor
+        ? new(NotchPlacement.OffsetInWindow(EdgeOf(monitor), NotchLayout.Largest.Width, width, _position), 0, 0, 0)
+        : default;
+
+    private static double EdgeOf(MonitorInfo monitor) => monitor.Bounds.Width / monitor.Scale;
+
+    /// <summary>Buttons, text and shelf items handle the press themselves, so this is only for empty areas.</summary>
+    private void OnBodyPressed(object sender, MouseButtonEventArgs e)
+    {
+        if (_monitor is { } monitor && Body.CaptureMouse())
+        {
+            var center = NotchPlacement.VisibleCenter(EdgeOf(monitor), NotchLayout.SizeOf(_state).Width, _position);
+
+            // Where the press happened. By now the pointer itself may already be somewhere else.
+            var pressedAt = (int)PointToScreen(e.GetPosition(this)).X;
+            _drag = new DragSession(monitor, pressedAt, center, IsMoving: false);
+        }
+    }
+
+    private void FollowPointer()
+    {
+        if (_drag is not { } drag)
+        {
+            return;
+        }
+
+        var distance = (NativeWindow.PointerX() - drag.PointerX) / drag.Monitor.Scale;
+        if (!drag.IsMoving)
+        {
+            if (Math.Abs(distance) < DragThreshold)
+            {
+                return;
+            }
+
+            _drag = drag with { IsMoving = true };
+            DragStarted?.Invoke(this, EventArgs.Empty);
+        }
+
+        _position = NotchPlacement.Drag(EdgeOf(drag.Monitor), NotchLayout.SizeOf(NotchState.Rest).Width, drag.Center, distance);
+        Place();
+    }
+
+    private void OnBodyReleased(object sender, MouseEventArgs e)
+    {
+        if (_drag is { IsMoving: true })
+        {
+            Moved?.Invoke(this, _position);
+        }
+
+        _drag = null;
     }
 
     private void OnKeyDown(object sender, KeyEventArgs e)
@@ -208,7 +280,11 @@ internal sealed partial class NotchWindow : Window
         var width = (int)Math.Ceiling(NotchLayout.Largest.Width * monitor.Scale);
         var height = (int)Math.Ceiling(NotchLayout.Largest.Height * monitor.Scale);
         NativeWindow.Move(_handle, NotchPlacement.Place(monitor.Bounds, width, height, _position));
+        Body.BeginAnimation(MarginProperty, null);
+        Body.Margin = MarginFor(NotchLayout.SizeOf(_state).Width);
     }
 
     private sealed record TypingSession(IntPtr PreviousWindow);
+
+    private sealed record DragSession(MonitorInfo Monitor, int PointerX, double Center, bool IsMoving);
 }

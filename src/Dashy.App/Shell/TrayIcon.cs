@@ -16,6 +16,7 @@ internal sealed class TrayIcon : IDisposable
         _startup = new ToolStripMenuItem(Strings.StartWithWindows, null, (_, _) => StartupToggled?.Invoke(this, EventArgs.Empty));
         var menu = new ContextMenuStrip();
         menu.Items.Add(Strings.OpenSettings, null, (_, _) => SettingsRequested?.Invoke(this, EventArgs.Empty));
+        menu.Items.Add(Strings.CenterNotch, null, (_, _) => CenterRequested?.Invoke(this, EventArgs.Empty));
         menu.Items.Add(_startup);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(Strings.Exit, null, (_, _) => ExitRequested?.Invoke(this, EventArgs.Empty));
@@ -27,6 +28,8 @@ internal sealed class TrayIcon : IDisposable
     }
 
     public event EventHandler? SettingsRequested;
+
+    public event EventHandler? CenterRequested;
 
     public event EventHandler? StartupToggled;
 

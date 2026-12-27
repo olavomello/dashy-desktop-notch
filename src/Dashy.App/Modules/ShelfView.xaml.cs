@@ -44,6 +44,7 @@ internal sealed partial class ShelfView : UserControl
         // A quick drag leaves the tile before the first move arrives, so follow the mouse everywhere.
         _pressed = (EntryOf(sender), e.GetPosition(this));
         ((UIElement)sender).CaptureMouse();
+        e.Handled = true;
     }
 
     private void OnTileReleased(object sender, MouseButtonEventArgs e) => ((UIElement)sender).ReleaseMouseCapture();

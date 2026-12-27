@@ -67,6 +67,7 @@ internal static class Strings
     public const string DataNotSaved = "não foi possível salvar. As mudanças valem só até fechar o Dashy.";
     public const string ModuleFailed = "Indisponível neste computador";
     public const string OpenSettings = "Configurações";
+    public const string CenterNotch = "Centralizar o notch";
     public const string StartWithWindows = "Iniciar com o Windows";
     public const string Exit = "Sair";
     public const string PrimaryMonitor = "Monitor principal (automático)";
