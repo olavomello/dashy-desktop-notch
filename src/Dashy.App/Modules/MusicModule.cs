@@ -18,10 +18,11 @@ internal sealed class MusicModule : INotchModule
     private byte[]? _coverBytes;
     private ImageSource? _cover;
 
-    public MusicModule(IMediaService media, ErrorLog log)
+    public MusicModule(IMediaService media, SpotifyLink spotify, ErrorLog log)
     {
         (_media, _log) = (media, log);
         _view.Requested += async (_, command) => await _media.SendAsync(command);
+        _view.OpenRequested += async (_, _) => _view.ShowOpened(await spotify.OpenAsync());
         _media.Changed += OnMediaChanged;
         Update();
     }
@@ -34,11 +35,13 @@ internal sealed class MusicModule : INotchModule
 
     public string Glyph => "\uE8D6";
 
+    public FrameworkElement Icon { get; } = new PlayerIcon { Width = 16, Height = 16 };
+
     public FrameworkElement View => _view;
 
     public FrameworkElement ActivityView => _activityView;
 
-    public bool IsAvailable { get; private set; }
+    public bool IsAvailable => !HasFailed;
 
     public bool HasActivity { get; private set; }
 
@@ -57,7 +60,6 @@ internal sealed class MusicModule : INotchModule
         }
 
         var current = _media.Current;
-        IsAvailable = current is not null;
         HasActivity = current is { IsPlaying: true };
         if (current is not null)
         {
@@ -69,6 +71,10 @@ internal sealed class MusicModule : INotchModule
 
             _view.Show(current, _cover);
             _activityView.Show(_cover);
+        }
+        else
+        {
+            _view.ShowNothing();
         }
 
         Changed?.Invoke(this, EventArgs.Empty);

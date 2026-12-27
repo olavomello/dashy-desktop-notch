@@ -23,7 +23,7 @@ internal sealed partial class PanelView : UserControl
 
     public void Add(INotchModule module)
     {
-        var tab = new RadioButton { Content = module.Glyph, ToolTip = module.Name };
+        var tab = new RadioButton { Content = module.Icon ?? (object)module.Glyph, ToolTip = module.Name };
         tab.SetResourceReference(StyleProperty, "ModuleTab");
         AutomationProperties.SetName(tab, module.Name);
         tab.Checked += (_, _) => Display(module.Kind);

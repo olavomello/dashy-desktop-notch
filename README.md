@@ -53,7 +53,7 @@ Open the notch by resting the pointer on it or with `Ctrl+Alt+D`. Drag it by any
 
 | Module | What it does |
 |---|---|
-| Music | Shows and controls what the current player reports to Windows |
+| Music | Shows and controls what is playing in Spotify or any other player, and opens Spotify with one click. No account to connect |
 | Focus and tasks | Pomodoro, one-off timer and a task list |
 | Calendar | Coming events from Google or an iCal address, with a button to join meetings |
 | File shelf | Drop files on the notch and drag them out later. It keeps references only |

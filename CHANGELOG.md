@@ -17,3 +17,4 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - Easier calendar setup: Dashy opens the right Google Calendar page and connects by itself when the secret address is copied there.
 - Sign in with Google to connect the calendar, with permission only to read events. The iCal link stays for other calendars.
 - Every text is in English, whatever the Windows language.
+- Music player icon always in the notch, with a button that opens Spotify, in the app or in the browser, when nothing is playing.

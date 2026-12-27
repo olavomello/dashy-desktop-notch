@@ -13,6 +13,9 @@ internal interface INotchModule : IDisposable
     /// <summary>Character of the Windows icon font.</summary>
     string Glyph { get; }
 
+    /// <summary>Drawing used in place of the character. Null for modules that have none.</summary>
+    FrameworkElement? Icon => null;
+
     /// <summary>What the open panel shows.</summary>
     FrameworkElement View { get; }
 

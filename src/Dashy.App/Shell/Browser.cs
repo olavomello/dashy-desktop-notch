@@ -6,12 +6,12 @@ namespace Dashy.App.Shell;
 
 internal static class Browser
 {
-    /// <summary>Opens a web page. False when the system could not.</summary>
+    /// <summary>Opens a web page, or the Spotify app. False when the system could not.</summary>
     public static bool Open(Uri page, ErrorLog log)
     {
-        if (page.Scheme != Uri.UriSchemeHttps)
+        if (page.Scheme != Uri.UriSchemeHttps && page != SpotifyLink.App)
         {
-            throw new ArgumentException("Only https is allowed.");
+            throw new ArgumentException("Only https and Spotify are allowed.");
         }
 
         try

@@ -6,8 +6,7 @@
   <Grid>
     <Border Width="20" Height="20" HorizontalAlignment="Left" Background="{DynamicResource Raised}" CornerRadius="5">
       <Grid>
-        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
-                   FontFamily="{DynamicResource Icons}" FontSize="10" Foreground="{DynamicResource Muted}" Text="&#xE8D6;" />
+        <modules:PlayerIcon Width="12" Height="12" Foreground="{DynamicResource Muted}" />
         <Border x:Name="Cover" CornerRadius="5" />
       </Grid>
     </Border>

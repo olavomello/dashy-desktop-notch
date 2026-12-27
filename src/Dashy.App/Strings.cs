@@ -8,6 +8,10 @@ internal static class Strings
 
     public const string EmptyPanel = "Nothing here right now.";
     public const string Music = "Music";
+    public const string NothingPlaying = "Nothing is playing. Start a song in Spotify or any other player.";
+    public const string OpenSpotify = "Open Spotify";
+    public const string SpotifyOpened = "Press play in Spotify and control it from here.";
+    public const string SpotifyNotOpened = "Could not open Spotify. Open it yourself and press play.";
     public const string UntitledTrack = "Untitled";
     public const string Play = "Play";
     public const string Pause = "Pause";
