@@ -1,4 +1,5 @@
 using System.Windows.Threading;
+using Dashy.App.Panel;
 using Dashy.App.Shell;
 using Dashy.Core.Notch;
 using Dashy.Core.Platform;
@@ -16,24 +17,34 @@ internal sealed class NotchHost : IDisposable
     private readonly IWindowCoverageService _coverage;
     private readonly IGlobalShortcutService _shortcuts;
     private readonly SettingsSession _session;
+    private readonly IReadOnlyList<INotchModule> _modules;
+    private INotchModule? _active;
     private string? _monitorId;
 
     public NotchHost(
         IMonitorService monitors,
         IWindowCoverageService coverage,
         IGlobalShortcutService shortcuts,
-        SettingsSession session)
+        SettingsSession session,
+        IReadOnlyList<INotchModule> modules)
     {
-        (_monitors, _coverage, _shortcuts, _session) = (monitors, coverage, shortcuts, session);
+        (_monitors, _coverage, _shortcuts, _session, _modules) = (monitors, coverage, shortcuts, session, modules);
         _clock = new MinuteClock(_window.ShowTime);
         _window.PointerEntered += (_, _) => _controller.PointerEntered();
         _window.PointerLeft += (_, _) => _controller.PointerLeft();
-        _controller.StateChanged += (_, _) => _window.ShowState(_controller.State);
+        _controller.StateChanged += (_, _) => ShowState();
         _monitors.Changed += OnPlacementChanged;
         _session.Changed += OnPlacementChanged;
         _coverage.Changed += OnCoverageChanged;
         _shortcuts.Pressed += OnShortcutPressed;
 
+        foreach (var module in _modules)
+        {
+            _window.Modules.Add(module);
+            module.Changed += OnModuleChanged;
+        }
+
+        UpdateActivity();
         Place();
         _window.ShowState(_controller.State);
     }
@@ -44,6 +55,11 @@ internal sealed class NotchHost : IDisposable
         _session.Changed -= OnPlacementChanged;
         _coverage.Changed -= OnCoverageChanged;
         _shortcuts.Pressed -= OnShortcutPressed;
+        foreach (var module in _modules)
+        {
+            module.Changed -= OnModuleChanged;
+        }
+
         _clock.Dispose();
         _controller.Dispose();
         _window.Close();
@@ -54,6 +70,40 @@ internal sealed class NotchHost : IDisposable
     private void OnCoverageChanged(object? sender, EventArgs e) => _dispatcher.BeginInvoke(UpdateCoverage);
 
     private void OnShortcutPressed(object? sender, EventArgs e) => _dispatcher.BeginInvoke(_controller.ToggleByShortcut);
+
+    private void OnModuleChanged(object? sender, EventArgs e)
+    {
+        _window.Modules.Refresh();
+        UpdateActivity();
+    }
+
+    private void ShowState()
+    {
+        if (_controller.State == NotchState.Open && _active is { } active)
+        {
+            _window.Modules.Select(active.Kind);
+        }
+
+        _window.ShowState(_controller.State);
+    }
+
+    private void UpdateActivity()
+    {
+        var kind = ActivityResolver.Resolve(IsActive(ModuleKind.Calendar), IsActive(ModuleKind.Focus), IsActive(ModuleKind.Music));
+        var active = _modules.FirstOrDefault(m => m.Kind == kind);
+        if (active != _active)
+        {
+            _active = active;
+            if (active is not null)
+            {
+                _window.SetActivity(active.ActivityView);
+            }
+        }
+
+        _controller.SetActivity(active is not null);
+
+        bool IsActive(ModuleKind candidate) => _modules.Any(m => m.Kind == candidate && m.HasActivity);
+    }
 
     private void Place()
     {

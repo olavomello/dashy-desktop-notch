@@ -1,6 +1,8 @@
 using System.IO;
 using System.Windows;
 using Dashy.App.Hosting;
+using Dashy.App.Modules;
+using Dashy.App.Panel;
 using Dashy.App.Settings;
 using Dashy.App.Shell;
 using Dashy.Core.Settings;
@@ -71,10 +73,14 @@ public sealed partial class App : Application, IDisposable
         var coverage = Own(new WindowCoverageService(monitors));
         var shortcuts = Own(new GlobalShortcutService());
         var session = new SettingsSession(loaded.Settings, store, shortcuts, new StartupService(), log);
-        Own(new NotchHost(monitors, coverage, shortcuts, session));
+        IReadOnlyList<INotchModule> modules =
+        [
+            Own(new MusicModule(Own(new MediaService()), log)),
+        ];
+        Own(new NotchHost(monitors, coverage, shortcuts, session, modules));
         var tray = Own(new TrayIcon(() => session.IsStartupEnabled));
 
-        tray.SettingsRequested += (_, _) => OpenSettings(session, monitors);
+        tray.SettingsRequested += (_, _) => OpenSettings(session, monitors, modules);
         tray.ExitRequested += (_, _) => Shutdown();
         tray.StartupToggled += (_, _) => WarnIf(tray, session.SetStartup(!session.IsStartupEnabled));
         WarnIf(tray, ProblemWith(loaded.Status));
@@ -99,11 +105,11 @@ public sealed partial class App : Application, IDisposable
         }
     }
 
-    private void OpenSettings(SettingsSession session, MonitorService monitors)
+    private void OpenSettings(SettingsSession session, MonitorService monitors, IReadOnlyList<INotchModule> modules)
     {
         if (_settingsWindow is null)
         {
-            _settingsWindow = new SettingsWindow(session, monitors);
+            _settingsWindow = new SettingsWindow(session, monitors, [.. modules.Where(m => m.HasFailed).Select(m => m.Name)]);
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             _settingsWindow.Show();
         }

@@ -13,12 +13,15 @@
 - `Notch/NotchStateResolver.cs`: state precedence, a pure function of `NotchInputs`.
 - `Notch/NotchController.cs`: collects events and raises state changes. `HoverIntent.cs` holds the pointer delays.
 - `Notch/NotchPlacement.cs`: which monitor and where on its top edge.
+- `Notch/ActivityResolver.cs`: which module the closed notch shows.
+- `Media/`: what is playing and its position over time.
 - `Settings/`: `AppSettings` and `SettingsStore` (JSON file, safe writes).
 - `Platform/`: interfaces implemented by `Dashy.Windows`.
 
 ## `src/Dashy.Windows`
 
 - `MonitorService.cs`, `WindowCoverageService.cs`, `GlobalShortcutService.cs`, `StartupService.cs`.
+- `MediaService.cs`: follows the current media session, read by a single loop.
 - `AppWindows/CoverageRules.cs`: what counts as maximized or fullscreen. `WindowFilter.cs`: windows to ignore.
 - `Interop/`: native declarations and the hidden message window.
 
@@ -26,6 +29,9 @@
 
 - `Hosting/NotchHost.cs`: connects services, controller and window. `SettingsSession.cs`: applies and saves changes.
 - `Shell/NotchShape.cs`: the fluid outline. `NotchLayout.cs`: size of each state. `NotchWindow.xaml`: the notch.
+- `Panel/`: the open notch. `INotchModule.cs` is what a module offers to it.
+- `Modules/`: one module, its view and its activity view per feature.
+- `Shell/Styles.xaml`: colors and buttons.
 - `Settings/SettingsWindow.xaml`: settings. `Strings.cs`: every text shown to the user.
 
 ## Notes
