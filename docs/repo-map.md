@@ -21,13 +21,14 @@
 - `Media/SteadyMediaService.cs`: hides the short gap Windows reports between tracks.
 - `Calendar/`: `IcsCalendar` (reads iCal text), `RecurrenceRule`, `IcsTime` (time zones), `MeetingLink`, `Agenda`, `GoogleCalendarPage` (settings page and its addresses).
 - `Clips/`: `Clip` (what was copied and its kind), `ClipHistory` (order, limits, search) and `PinnedClips` (the only ones saved).
-- `Storage/JsonStore.cs`: one value in a local JSON file, with safe writes. `Settings/`: `AppSettings`.
+- `Storage/JsonStore.cs`: one value in a local JSON file, with safe writes. `Settings/`: `AppSettings` and `CardTheme`.
 - `Platform/`: interfaces implemented by `Dashy.Windows`.
 
 ## `src/Dashy.Windows`
 
 - `MonitorService.cs`, `WindowCoverageService.cs`, `GlobalShortcutService.cs`, `StartupService.cs`.
 - `MediaService.cs`: follows the current media session, read by a single loop.
+- `VolumeService.cs`: volume of a player in the Windows mixer. `Audio/AudioInterop.cs`: its native declarations.
 - `SecretStore.cs`: one secret, encrypted for the current user.
 - `AppWindows/CoverageRules.cs`: what counts as maximized or fullscreen. `WindowFilter.cs`: windows to ignore.
 - `Interop/`: native declarations and the hidden message window.
@@ -43,7 +44,8 @@
 - `Clips/`: the clipboard card. `ClipData.cs` reads and writes the clipboard and leaves out what is private.
 - `Panel/`: the open notch. `INotchModule.cs` is what a module offers to it.
 - `Modules/`: one module, its view and its activity view per feature.
-- `Shell/Styles.xaml`: colors and buttons.
+- `Shell/Styles.xaml`: buttons, fields and tabs.
+- `Themes/CardPalette.cs`: the colors of each theme, given to the app as resources. No view names a color of its own.
 - `Settings/SettingsWindow.xaml`: settings. `Strings.cs`: every text shown to the user.
 
 ## Notes

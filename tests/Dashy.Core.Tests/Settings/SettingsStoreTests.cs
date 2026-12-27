@@ -80,6 +80,22 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Keeps_the_theme()
+    {
+        _store.Save(new AppSettings { Theme = CardTheme.Olive });
+
+        Assert.Equal(CardTheme.Olive, _store.Load().Value.Theme);
+    }
+
+    [Fact]
+    public void An_unknown_theme_becomes_the_first_one()
+    {
+        WriteRaw("""{ "Theme": 99 }""");
+
+        Assert.Equal(CardTheme.Classic, _store.Load().Value.Theme);
+    }
+
+    [Fact]
     public void Repairs_null_values()
     {
         WriteRaw("""{ "Shortcut": null, "Positions": null }""");

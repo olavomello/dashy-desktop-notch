@@ -131,6 +131,7 @@ public sealed class MediaService : IMediaService
             var properties = await session.TryGetMediaPropertiesAsync();
             _track = new MediaSnapshot
             {
+                Source = session.SourceAppUserModelId ?? "",
                 Title = properties?.Title ?? "",
                 Artist = properties?.Artist ?? "",
                 Cover = await ReadCoverAsync(properties?.Thumbnail),

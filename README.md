@@ -49,11 +49,11 @@ It builds the app, copies it to `%LOCALAPPDATA%\Programs\Dashy` and adds a Start
 
 ### Use
 
-Open the notch by resting the pointer on it or with `Ctrl+Alt+D`. Drag it by any empty area to move it along the top edge. Settings, centering and Exit are in the tray icon menu.
+Open the notch by resting the pointer on it or with `Ctrl+Alt+D`. Drag it by any empty area to move it along the top edge. Settings, centering and Exit are in the tray icon menu. Settings also has ten color themes.
 
 | Module | What it does |
 |---|---|
-| Music | Opens Spotify in a window of its own, without the browser, and shows and controls it or any other player |
+| Music | Opens Spotify in a window of its own, without the browser, and shows and controls it or any other player, volume included |
 | Focus and tasks | Pomodoro, one-off timer and a task list |
 | Calendar | Coming events from Google or an iCal address, with a button to join meetings |
 | Clipboard | What you copied lately, as cards you can search, filter, pin, drag out or click to copy again |

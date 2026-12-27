@@ -8,14 +8,14 @@
         AllowsTransparency="True"
         Background="Transparent"
         FontFamily="Segoe UI Variable Text, Segoe UI"
-        Foreground="White"
+        Foreground="{DynamicResource Ink}"
         ResizeMode="NoResize"
         ShowActivated="False"
         ShowInTaskbar="False"
         Topmost="True"
         UseLayoutRounding="True"
         WindowStyle="None">
-  <shell:NotchBody x:Name="Body" HorizontalAlignment="Left" VerticalAlignment="Top">
+  <shell:NotchBody x:Name="Body" Background="{DynamicResource Surface}" HorizontalAlignment="Left" VerticalAlignment="Top">
     <Grid>
       <TextBlock x:Name="ClockText"
                  HorizontalAlignment="Center"

@@ -29,6 +29,15 @@ public sealed class SettingsSessionTests : IDisposable
     }
 
     [Fact]
+    public void Keeps_the_chosen_theme()
+    {
+        Assert.Null(_session.ChooseTheme(CardTheme.Lavender));
+
+        Assert.Equal(CardTheme.Lavender, _session.Current.Theme);
+        Assert.Equal(CardTheme.Lavender, _store.Load().Value.Theme);
+    }
+
+    [Fact]
     public void Applies_and_saves_a_change()
     {
         var raised = 0;

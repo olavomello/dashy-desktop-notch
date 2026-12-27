@@ -62,7 +62,7 @@
     </DataTemplate>
 
     <Style x:Key="CardButton" BasedOn="{StaticResource IconButton}" TargetType="Button">
-      <Setter Property="Background" Value="#CC000000" />
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
       <Setter Property="FontSize" Value="11" />
       <Setter Property="Height" Value="24" />
       <Setter Property="Margin" Value="2,0,0,0" />
@@ -83,7 +83,7 @@
           </StackPanel>
           <Border x:Name="Ring" BorderThickness="2" CornerRadius="12" IsHitTestVisible="False" />
           <Border x:Name="NoticeArea" Background="{DynamicResource Accent}" CornerRadius="12" IsHitTestVisible="False">
-            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="Black" Text="{Binding Notice}"
+            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource OnAccent}" Text="{Binding Notice}"
                        TextAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
           </Border>
         </Grid>

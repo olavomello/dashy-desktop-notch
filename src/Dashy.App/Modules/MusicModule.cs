@@ -12,7 +12,7 @@ namespace Dashy.App.Modules;
 internal sealed class MusicModule : INotchModule
 {
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
-    private readonly MusicView _view = new();
+    private readonly MusicView _view;
     private readonly MusicActivity _activityView = new();
     private readonly IMediaService _media;
     private readonly SpotifyPlayer _spotify;
@@ -20,9 +20,10 @@ internal sealed class MusicModule : INotchModule
     private byte[]? _coverBytes;
     private ImageSource? _cover;
 
-    public MusicModule(IMediaService media, SpotifyPlayer spotify, ErrorLog log)
+    public MusicModule(IMediaService media, IVolumeService volume, SpotifyPlayer spotify, ErrorLog log)
     {
         (_media, _spotify, _log) = (media, spotify, log);
+        _view = new MusicView(volume);
         _view.Requested += async (_, command) => await _media.SendAsync(command);
         _view.OpenRequested += async (_, _) => await OpenSpotifyAsync();
         spotify.Changed += OnSpotifyChanged;

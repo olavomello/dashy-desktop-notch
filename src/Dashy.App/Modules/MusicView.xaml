@@ -42,6 +42,7 @@
           </StackPanel>
           <Button x:Name="MoreButton" HorizontalAlignment="Right" Style="{DynamicResource IconButton}" Content="&#xE8A7;" ToolTip="{x:Static app:Strings.ShowSpotify}" Visibility="Collapsed" AutomationProperties.Name="{x:Static app:Strings.ShowSpotify}" />
         </Grid>
+        <modules:VolumeControl x:Name="Volume" Margin="-6,2,-5,0" />
       </StackPanel>
     </Grid>
   </Grid>

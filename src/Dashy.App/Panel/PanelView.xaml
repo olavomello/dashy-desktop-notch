@@ -12,12 +12,15 @@
       <ColumnDefinition />
     </Grid.ColumnDefinitions>
     <DockPanel>
-      <StackPanel x:Name="Tabs" Margin="-8,0,0,0" DockPanel.Dock="Bottom" Orientation="Horizontal" />
+      <StackPanel x:Name="Tabs" Margin="-10,0,0,0" HorizontalAlignment="Left" DockPanel.Dock="Bottom" Orientation="Horizontal" />
       <StackPanel DockPanel.Dock="Top">
         <TextBlock x:Name="ClockText" FontSize="32" FontWeight="SemiBold" />
         <TextBlock x:Name="DateText" FontSize="13" Foreground="{DynamicResource Accent}" />
       </StackPanel>
-      <panel:MascotView x:Name="Mascot" Margin="-10,3,0,-7" HorizontalAlignment="Left" IsHitTestVisible="False" />
+      <!-- As wide as the icons, so the mascot stays centered over them. -->
+      <Grid Width="{Binding ActualWidth, ElementName=Tabs}" Margin="-10,3,0,-7" HorizontalAlignment="Left" IsHitTestVisible="False">
+        <panel:MascotView x:Name="Mascot" HorizontalAlignment="Center" />
+      </Grid>
     </DockPanel>
     <ContentControl x:Name="ModuleArea" Grid.Column="1" Focusable="False" />
     <TextBlock x:Name="EmptyText"
