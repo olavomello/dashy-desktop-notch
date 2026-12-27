@@ -117,18 +117,20 @@ You have your own worktree, so you never conflict with anyone: `bash scripts/age
 sys-security-check` creates `.agents/worktrees/sys-security-check` on branch `agent/sys-security-check`.
 Work only there.
 
-Each finished log is **committed to the project's main working branch** (the one `AGENTS.md` section 0 names
-as the branch model, normally `main`). The reports are the one exception to "no agent merges its own work",
-because they are plain files under `security/` and nothing else:
+Each finished log is **published through a pull request** to the project's main working branch (the one
+`AGENTS.md` section 0 names as the branch model, normally `main`). The Administrator approved publishing every
+report, so nobody asks again. Direct pushes to that branch are blocked.
 
 1. Stage only `security/` paths and check that `git diff --cached --name-only` lists nothing outside it. If
-   anything else is staged, stop and report.
-2. Commit with a Conventional Commits message, `docs(security): scan report YYYY-MM-DD`.
-3. Rebase onto the main branch (`git fetch`, `git rebase origin/main`), then fast-forward it:
-   `git push origin HEAD:main`. Never force. With no remote, fast-forward the main worktree instead
-   (`git -C <main worktree> merge --ff-only agent/sys-security-check`). On a conflict, resolve it in your
-   worktree (the roadmap is the only file two scans both touch) or stop and report.
-4. Anything that is not a file under `security/` is not yours to commit: it goes to the responsible agent
+   anything else is staged, stop and report. Check that the report holds no secret and no personal data.
+2. Commit with a Conventional Commits message, `docs(security): scan report YYYY-MM-DD HH:MM`.
+3. Bring your branch up to date (`git fetch`, `git rebase origin/main`), push it without force and open the
+   pull request. On a conflict, resolve it in your worktree (the roadmap is the only file two scans both
+   touch) or stop and report.
+4. When the `gate` and `security` checks pass, Main merges it. You do not merge it yourself.
+5. **Exception:** while a P0 (exposed secret or active exploit) is open, publish nothing. Tell the
+   Administrator first and wait.
+6. Anything that is not a file under `security/` is not yours to commit: it goes to the responsible agent
    as a normal change, through a PR.
 
 - Out of scope: fixing anything, rotating a secret yourself, changing configuration, touching data, merging

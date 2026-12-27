@@ -58,7 +58,7 @@ A new project also ships `docs/agents/sys-security-check.md`, the security audit
 - **Every commit.** `scripts/security-check.mjs` scans the staged change for exposed secrets and secret-looking files, and a `PreToolUse` hook runs it on each `git commit` made through Claude Code, blocking the commit on a finding. A commit that touches a sensitive path (the list above, plus access-control code) is blocked until the agent has reviewed the diff and run `node scripts/security-check.mjs --approve`. The gate runs the same scan on the staged change.
 - **Full scans** are sporadic: on the Administrator's request or another agent's. Each writes `security/SECURITY_LOG_<date>.md` and updates the incremental, priority-ordered `security/SECURITY_ROADMAP.md` (`[ ]` open, `[x]` resolved).
 - **Exposed secrets are P0.** They are reported first, and their value is never written to a log, the roadmap or the chat.
-- **Own worktree** (`bash scripts/agent-team.sh start sys-security-check`). Each finished log is committed to the project's main working branch by a rebase and a fast-forward, never a force-push. That is the one exception to "no agent merges its own work", and it covers only files under `security/`.
+- **Own worktree** (`bash scripts/agent-team.sh start sys-security-check`). Each finished log goes to the project's main working branch through a pull request that touches only `security/`. The Administrator approved publishing every report, so Main merges it once `gate` and `security` pass, except while a P0 is open: then the Administrator is told first.
 
 ## When to spawn
 
