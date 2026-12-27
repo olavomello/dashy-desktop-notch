@@ -37,7 +37,7 @@ public sealed class SettingsSessionTests : IDisposable
         Assert.Null(_session.ChooseMonitor("m2"));
 
         Assert.Equal(1, raised);
-        Assert.Equal("m2", _store.Load().Settings.MonitorId);
+        Assert.Equal("m2", _store.Load().Value.MonitorId);
     }
 
     [Fact]

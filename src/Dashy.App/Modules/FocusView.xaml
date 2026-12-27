@@ -1,0 +1,71 @@
+<UserControl x:Class="Dashy.App.Modules.FocusView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Dashy.App">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="148" />
+      <ColumnDefinition Width="20" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+
+    <StackPanel x:Name="IdlePanel" VerticalAlignment="Center">
+      <Button x:Name="StartFocusButton" Height="32" Style="{DynamicResource AccentButton}" Content="{x:Static app:Strings.StartFocus}" />
+      <Button x:Name="StartBreakButton" Margin="0,8,0,0" Height="32" Style="{DynamicResource TextButton}" Content="{x:Static app:Strings.StartBreak}" />
+      <DockPanel Margin="0,8,0,0" Height="32">
+        <Button x:Name="LessButton" Style="{DynamicResource IconButton}" Content="&#xE738;" AutomationProperties.Name="{x:Static app:Strings.LessMinutes}" />
+        <Button x:Name="MoreButton" DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Content="&#xE710;" AutomationProperties.Name="{x:Static app:Strings.MoreMinutes}" />
+        <Button x:Name="StartCustomButton" Margin="4,0" Padding="0" Style="{DynamicResource TextButton}" />
+      </DockPanel>
+    </StackPanel>
+
+    <StackPanel x:Name="TimerPanel" VerticalAlignment="Center">
+      <TextBlock x:Name="KindText" HorizontalAlignment="Center" FontSize="13" Foreground="{DynamicResource Muted}" />
+      <TextBlock x:Name="RemainingText" HorizontalAlignment="Center" FontSize="36" FontWeight="SemiBold" />
+      <StackPanel x:Name="RunningButtons" Margin="0,8,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
+        <Button x:Name="PauseButton" Width="36" FontSize="18" Style="{DynamicResource IconButton}" />
+        <Button x:Name="StopButton" Margin="12,0,0,0" Style="{DynamicResource IconButton}" Content="&#xE71A;" AutomationProperties.Name="{x:Static app:Strings.StopTimer}" />
+      </StackPanel>
+      <DockPanel x:Name="FinishedButtons" Margin="0,8,0,0">
+        <Button x:Name="DismissButton" DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Content="&#xE711;" AutomationProperties.Name="{x:Static app:Strings.Dismiss}" />
+        <Button x:Name="NextButton" Style="{DynamicResource AccentButton}" />
+      </DockPanel>
+    </StackPanel>
+
+    <DockPanel Grid.Column="2">
+      <Border Height="30" Background="{DynamicResource Raised}" CornerRadius="8" DockPanel.Dock="Top">
+        <Grid>
+          <TextBlock x:Name="Hint" Margin="10,0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource Muted}"
+                     IsHitTestVisible="False" Text="{x:Static app:Strings.NewTask}" />
+          <TextBox x:Name="NewTaskBox" Style="{DynamicResource PlainTextBox}" AutomationProperties.Name="{x:Static app:Strings.NewTask}" />
+        </Grid>
+      </Border>
+      <ScrollViewer Margin="0,6,0,0" Focusable="False" VerticalScrollBarVisibility="Auto">
+        <ItemsControl x:Name="Tasks" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <DockPanel x:Name="Row" Height="28" Background="Transparent" ToolTip="{Binding Text}">
+                <Button x:Name="Check" Click="OnTaskToggled" Style="{DynamicResource IconButton}" Content="&#xE739;" AutomationProperties.Name="{Binding Text}" />
+                <Button x:Name="Delete" Click="OnTaskRemoved" DockPanel.Dock="Right" Style="{DynamicResource IconButton}" FontSize="11" Content="&#xE711;" Opacity="0"
+                        AutomationProperties.Name="{x:Static app:Strings.RemoveTask}" />
+                <TextBlock x:Name="Label" Margin="4,0" VerticalAlignment="Center" FontSize="13" Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+              <DataTemplate.Triggers>
+                <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Delete" Property="Opacity" Value="1" />
+                </Trigger>
+                <DataTrigger Binding="{Binding IsDone}" Value="True">
+                  <Setter TargetName="Check" Property="Content" Value="&#xE73A;" />
+                  <Setter TargetName="Check" Property="Foreground" Value="{DynamicResource Accent}" />
+                  <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Muted}" />
+                  <Setter TargetName="Label" Property="TextDecorations" Value="Strikethrough" />
+                </DataTrigger>
+              </DataTemplate.Triggers>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Grid>
+</UserControl>

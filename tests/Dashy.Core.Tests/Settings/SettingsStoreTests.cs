@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Dashy.Core.Platform;
 using Dashy.Core.Settings;
+using Dashy.Core.Storage;
 
 namespace Dashy.Core.Tests.Settings;
 
@@ -29,9 +30,9 @@ public sealed class SettingsStoreTests : IDisposable
     {
         var result = _store.Load();
 
-        Assert.Equal(SettingsLoadStatus.Missing, result.Status);
-        Assert.Equal(AppSettings.DefaultShortcut, result.Settings.Shortcut);
-        Assert.Equal(0.5, result.Settings.GetPosition("any"));
+        Assert.Equal(LoadStatus.Missing, result.Status);
+        Assert.Equal(AppSettings.DefaultShortcut, result.Value.Shortcut);
+        Assert.Equal(0.5, result.Value.GetPosition("any"));
     }
 
     [Fact]
@@ -47,10 +48,10 @@ public sealed class SettingsStoreTests : IDisposable
 
         var result = _store.Load();
 
-        Assert.Equal(SettingsLoadStatus.Loaded, result.Status);
-        Assert.Equal("m1", result.Settings.MonitorId);
-        Assert.Equal(shortcut, result.Settings.Shortcut);
-        Assert.Equal(0.25, result.Settings.GetPosition("m1"));
+        Assert.Equal(LoadStatus.Loaded, result.Status);
+        Assert.Equal("m1", result.Value.MonitorId);
+        Assert.Equal(shortcut, result.Value.Shortcut);
+        Assert.Equal(0.25, result.Value.GetPosition("m1"));
     }
 
     [Theory]
@@ -61,7 +62,7 @@ public sealed class SettingsStoreTests : IDisposable
     {
         WriteRaw(content);
 
-        Assert.Equal(SettingsLoadStatus.SetAside, _store.Load().Status);
+        Assert.Equal(LoadStatus.SetAside, _store.Load().Status);
         Assert.False(File.Exists(_path));
         var kept = Assert.Single(Directory.GetFiles(Path.GetDirectoryName(_path)!, "*.invalid-*"));
         Assert.Equal(content, File.ReadAllText(kept));
@@ -72,7 +73,7 @@ public sealed class SettingsStoreTests : IDisposable
     {
         WriteRaw("""{ "Shortcut": { "Modifiers": 0, "VirtualKey": 68 }, "Positions": { "m1": 7 } }""");
 
-        var settings = _store.Load().Settings;
+        var settings = _store.Load().Value;
 
         Assert.Equal(AppSettings.DefaultShortcut, settings.Shortcut);
         Assert.Equal(1, settings.GetPosition("m1"));
@@ -83,7 +84,7 @@ public sealed class SettingsStoreTests : IDisposable
     {
         WriteRaw("""{ "Shortcut": null, "Positions": null }""");
 
-        var settings = _store.Load().Settings;
+        var settings = _store.Load().Value;
 
         Assert.Equal(AppSettings.DefaultShortcut, settings.Shortcut);
         Assert.Empty(settings.Positions);
@@ -95,7 +96,7 @@ public sealed class SettingsStoreTests : IDisposable
         WriteRaw("{}");
         using (File.Open(_path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
-            Assert.Equal(SettingsLoadStatus.Unreadable, _store.Load().Status);
+            Assert.Equal(LoadStatus.Unreadable, _store.Load().Status);
         }
 
         Assert.Equal("{}", File.ReadAllText(_path));
@@ -110,7 +111,7 @@ public sealed class SettingsStoreTests : IDisposable
             Assert.ThrowsAny<Exception>(() => _store.Save(new AppSettings { MonitorId = "new" }));
         }
 
-        Assert.Equal("old", _store.Load().Settings.MonitorId);
+        Assert.Equal("old", _store.Load().Value.MonitorId);
         Assert.False(File.Exists(_path + ".tmp"));
     }
 }

@@ -119,4 +119,29 @@ public sealed class NotchControllerTests : IDisposable
         Assert.Equal(3, changes);
         Assert.Equal(NotchState.Activity, _controller.State);
     }
+
+    [Fact]
+    public void Stays_open_while_typing_until_the_shortcut_closes_it()
+    {
+        OpenByPointer();
+        _controller.SetEditing(true);
+        _controller.PointerLeft();
+        _time.Advance(1000);
+        Assert.Equal(NotchState.Open, _controller.State);
+
+        _controller.ToggleByShortcut();
+        Assert.Equal(NotchState.Rest, _controller.State);
+    }
+
+    [Fact]
+    public void Closes_when_typing_ends_away_from_the_pointer()
+    {
+        OpenByPointer();
+        _controller.SetEditing(true);
+        _controller.PointerLeft();
+        _time.Advance(1000);
+        _controller.SetEditing(false);
+
+        Assert.Equal(NotchState.Rest, _controller.State);
+    }
 }
