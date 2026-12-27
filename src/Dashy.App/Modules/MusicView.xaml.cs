@@ -13,10 +13,12 @@ internal sealed partial class MusicView : UserControl
     private const string PauseGlyph = "\uE769";
 
     private readonly DispatcherTimer _progressTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private readonly IVolumeService _volume;
     private MediaSnapshot _media = new();
 
-    public MusicView()
+    public MusicView(IVolumeService volume)
     {
+        _volume = volume;
         InitializeComponent();
         _progressTimer.Tick += (_, _) => ShowProgress();
         Track.SizeChanged += (_, _) => ShowProgress();
@@ -24,6 +26,8 @@ internal sealed partial class MusicView : UserControl
         NothingText.Text = Strings.NothingPlaying;
         OpenButton.Click += (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty);
         MoreButton.Click += (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty);
+        PlayerArea.Background = Brushes.Transparent; // So the wheel works between the controls too.
+        PlayerArea.MouseWheel += (_, e) => Volume.Turn(e.Delta);
         PreviousButton.Click += (_, _) => Requested?.Invoke(this, MediaCommand.Previous);
         ToggleButton.Click += (_, _) => Requested?.Invoke(this, MediaCommand.Toggle);
         NextButton.Click += (_, _) => Requested?.Invoke(this, MediaCommand.Next);
@@ -72,6 +76,7 @@ internal sealed partial class MusicView : UserControl
         NextButton.IsEnabled = media.CanGoNext;
         Progress.Visibility = media.Duration > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
         DurationText.Text = ClockFormat.Format(media.Duration);
+        Volume.Follow(_volume, media.Source);
         UpdateProgressTimer();
     }
 

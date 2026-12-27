@@ -15,6 +15,8 @@ public sealed record AppSettings
 
     public Shortcut Shortcut { get; init; } = DefaultShortcut;
 
+    public CardTheme Theme { get; init; }
+
     /// <summary>False stops the clipboard card from looking at what is copied.</summary>
     public bool KeepsCopies { get; init; } = true;
 
@@ -32,6 +34,7 @@ public sealed record AppSettings
     internal AppSettings Sanitize() => this with
     {
         Shortcut = Shortcut is { Modifiers: not ShortcutModifiers.None, VirtualKey: > 0 and < 256 } ? Shortcut : DefaultShortcut,
+        Theme = Enum.IsDefined(Theme) ? Theme : CardTheme.Classic,
         Positions = (Positions ?? ImmutableDictionary<string, double>.Empty)
             .ToImmutableDictionary(p => p.Key, p => Math.Clamp(p.Value, 0, 1)),
     };

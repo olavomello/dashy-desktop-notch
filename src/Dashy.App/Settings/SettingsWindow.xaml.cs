@@ -5,6 +5,7 @@ using Dashy.App.Hosting;
 using Dashy.App.Shell;
 using Dashy.Core.Calendar;
 using Dashy.Core.Platform;
+using Dashy.Core.Settings;
 
 namespace Dashy.App.Settings;
 
@@ -29,6 +30,7 @@ internal sealed partial class SettingsWindow : Window
     {
         (_session, _monitors, _calendar, _signIn, _openPage) = (session, monitors, calendar, signIn, openPage);
         InitializeComponent();
+        MaxHeight = SystemParameters.WorkArea.Height; // It scrolls on small screens.
         FillMonitors();
         ShowCalendar();
         ShowSignIn();
@@ -37,6 +39,10 @@ internal sealed partial class SettingsWindow : Window
         ShortcutBox.Text = ShortcutText.Format(session.Current.Shortcut);
         StartupBox.IsChecked = session.IsStartupEnabled;
 
+        ThemeList.ItemsSource = Enum.GetValues<CardTheme>().Select(t => new ThemeChoice(t)).ToList();
+        ThemeList.SelectedIndex = (int)session.Current.Theme;
+
+        ThemeList.SelectionChanged += (_, _) => Report(_session.ChooseTheme(((ThemeChoice)ThemeList.SelectedItem).Theme));
         MonitorBox.SelectionChanged += (_, _) => Report(_session.ChooseMonitor(((MonitorChoice)MonitorBox.SelectedItem).Id));
         SignInArea.Visibility = calendar.Google is null ? Visibility.Collapsed : Visibility.Visible;
         LinkArea.IsExpanded = calendar.Google is null;

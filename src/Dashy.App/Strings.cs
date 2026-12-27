@@ -19,6 +19,11 @@ internal static class Strings
     public const string Pause = "Pause";
     public const string PreviousTrack = "Previous track";
     public const string NextTrack = "Next track";
+    public const string Volume = "Volume";
+    public const string VolumeOfPlayer = "Volume of this player";
+    public const string VolumeOfComputer = "Volume of the computer";
+    public const string Mute = "Mute";
+    public const string Unmute = "Unmute";
     public const string Focus = "Focus and tasks";
     public const string FocusPeriod = "Focus";
     public const string ShortBreak = "Break";
@@ -67,6 +72,7 @@ internal static class Strings
     public const string ClipMinutes = "{0} min ago";
     public const string ClipHours = "{0} h ago";
     public const string ClipDays = "{0} d ago";
+    public const string CardTheme = "Card _theme";
     public const string Calendar = "Calendar";
     public const string CalendarConnect = "Connect calendar";
     public const string CalendarNotConnected = "See your coming events here.";

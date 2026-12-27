@@ -13,3 +13,4 @@ Append only. One line each: `YYYY-MM-DD — decision — reason`.
 - 2026-12-27 — Spotify runs in a window of Dashy with WebView2 instead of the browser — asked by the Administrator (ADR 0010)
 - 2026-12-27 — The mascot uses still images at 256 px with movement made in code — the videos have a white background; the originals stay out of the repository
 - 2026-12-27 — The clipboard history stays in memory and only pinned items are saved, encrypted; what apps mark as private is left out — copied text often has passwords
+- 2026-12-27 — The music card changes the volume of the player in the Windows mixer, and the one of the computer only when the player is not found there — media sessions offer no volume, and other apps should keep theirs

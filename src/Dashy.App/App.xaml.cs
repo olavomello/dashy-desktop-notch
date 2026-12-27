@@ -8,6 +8,7 @@ using Dashy.App.Panel;
 using Dashy.App.Settings;
 using Dashy.App.Shell;
 using Dashy.App.Spotify;
+using Dashy.App.Themes;
 using Dashy.Core.Clips;
 using Dashy.Core.Media;
 using Dashy.Core.Focus;
@@ -87,6 +88,7 @@ public sealed partial class App : Application, IDisposable
         var coverage = Own(new WindowCoverageService(monitors));
         var shortcuts = Own(new GlobalShortcutService());
         var session = new SettingsSession(loaded.Value, store, shortcuts, new StartupService(), log);
+        ShowTheme(session);
         var tray = Own(new TrayIcon(() => session.IsStartupEnabled));
         var calendar = Own(new CalendarSession(
             new SecretStore(Path.Combine(folder, "calendar.dat"), "Dashy.Calendar"),
@@ -113,12 +115,26 @@ public sealed partial class App : Application, IDisposable
         }
     }
 
+    private void ShowTheme(SettingsSession session)
+    {
+        var shown = session.Current.Theme;
+        CardPalette.Of(shown).ApplyTo(Resources);
+        session.Changed += (_, _) =>
+        {
+            if (session.Current.Theme != shown)
+            {
+                shown = session.Current.Theme;
+                CardPalette.Of(shown).ApplyTo(Resources);
+            }
+        };
+    }
+
     private IReadOnlyList<INotchModule> CreateModules(string folder, ErrorLog log, TrayIcon tray, CalendarSession calendar, SettingsSession session)
     {
         var time = TimeProvider.System;
         return
         [
-            Own(new MusicModule(Own(new SteadyMediaService(new MediaService(), TimeProvider.System)), Own(new SpotifyPlayer(SpotifyFolder(), page => Browser.Open(page, log), log)), log)),
+            Own(new MusicModule(Own(new SteadyMediaService(new MediaService(), TimeProvider.System)), new VolumeService(), Own(new SpotifyPlayer(SpotifyFolder(), page => Browser.Open(page, log), log)), log)),
             Own(new FocusModule(
                 DataFileFor<FocusState>("timer.json", Strings.TimerData, state => state.Sanitize()),
                 DataFileFor<TaskData>("tasks.json", Strings.TaskData, data => data.Sanitize()),

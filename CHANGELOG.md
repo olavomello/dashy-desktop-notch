@@ -20,3 +20,5 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - Music player icon always in the notch, and Spotify in a window of Dashy: sign in once, pick a song, close the window and control it from the notch.
 - A mascot in the open notch, whose face follows the timer, tasks, calendar and music.
 - Clipboard card: what you copied lately as cards that look like the text, link, color, image or file. Search, filter by kind, click to copy, drag out or pin.
+- Volume of the player in the music card, with mute and the mouse wheel.
+- Ten color themes for the notch, in the settings.

@@ -3,6 +3,9 @@ namespace Dashy.Core.Media;
 /// <summary>What is playing, as reported at <see cref="MeasuredAt"/>.</summary>
 public sealed record MediaSnapshot
 {
+    /// <summary>What Windows calls the player.</summary>
+    public string Source { get; init; } = "";
+
     public string Title { get; init; } = "";
 
     public string Artist { get; init; } = "";
