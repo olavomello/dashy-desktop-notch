@@ -1,10 +1,14 @@
-# {{NAME}}
+# Dashy
 
-> {{PURPOSE}}
+> Lean notch for Windows with music, focus and tasks, calendar and a file shelf
 
-**Stack:** {{STACK}}
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+![UI: WPF](https://img.shields.io/badge/UI-WPF-0C54C2)
+![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4)
 
-<!-- The three {{...}} placeholders above are filled by `ai-project-starter init`. If you see them, fill them in by hand (and in AGENTS.md section 0). -->
+**Stack:** C# / .NET 10 / WPF
+
+**Status:** planning. There is no application code yet.
 
 ## Contents
 
@@ -18,20 +22,20 @@
 
 ## Getting started
 
-**Prerequisites:** `git` and `node` 18 or newer. Shell scripts (`scripts/*.sh`) need `bash`; on Windows use **Git Bash** (the `bash` on PATH in PowerShell is the WSL stub and fails with `execvpe(/bin/bash) failed`).
+**Prerequisites:** Windows, the .NET 10 SDK, `git` and `node` 18 or newer. Shell scripts (`scripts/*.sh`) need `bash`; on Windows use **Git Bash** (the `bash` on PATH in PowerShell is the WSL stub and fails with `execvpe(/bin/bash) failed`).
 
 ```bash
 git clone <your-repo-url>
 cd <your-repo>
 ```
 
-Add your stack's install and run steps here, then mirror them in `.github/workflows/gate.yml` so CI runs the same thing.
+The commands below apply once the solution exists.
 
 | Task | Command |
 |---|---|
-| Install | _fill in_ |
+| Install | `dotnet restore` |
 | Run locally | _fill in_ |
-| Build | _fill in_ |
+| Build | `dotnet build` |
 
 ## Verify your work
 
