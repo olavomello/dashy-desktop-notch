@@ -14,6 +14,7 @@ internal sealed partial class SettingsWindow : Window
     private readonly SettingsSession _session;
     private readonly IMonitorService _monitors;
     private readonly CalendarSession _calendar;
+    private readonly SignInSession _signIn;
     private readonly Func<Uri, bool> _openPage;
     private ClipboardWatcher? _clipboard;
 
@@ -22,31 +23,39 @@ internal sealed partial class SettingsWindow : Window
         SettingsSession session,
         IMonitorService monitors,
         CalendarSession calendar,
+        SignInSession signIn,
         Func<Uri, bool> openPage,
         IReadOnlyList<string> failedModules)
     {
-        (_session, _monitors, _calendar, _openPage) = (session, monitors, calendar, openPage);
+        (_session, _monitors, _calendar, _signIn, _openPage) = (session, monitors, calendar, signIn, openPage);
         InitializeComponent();
         FillMonitors();
         ShowCalendar();
+        ShowSignIn();
         FailedModules.Text = $"{Strings.ModuleFailed}: {string.Join(", ", failedModules)}.";
         FailedModules.Visibility = failedModules.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         ShortcutBox.Text = ShortcutText.Format(session.Current.Shortcut);
         StartupBox.IsChecked = session.IsStartupEnabled;
 
         MonitorBox.SelectionChanged += (_, _) => Report(_session.ChooseMonitor(((MonitorChoice)MonitorBox.SelectedItem).Id));
+        SignInArea.Visibility = calendar.Google is null ? Visibility.Collapsed : Visibility.Visible;
+        LinkArea.IsExpanded = calendar.Google is null;
+        SignInButton.Click += OnSignInClicked;
+        _signIn.Changed += OnSignInChanged;
         OpenGoogleButton.Click += OnOpenGoogleClicked;
         SaveButton.Click += (_, _) => Connect(CalendarBox.Password);
-        DisconnectButton.Click += (_, _) => Report(_calendar.RemoveLink());
+        DisconnectButton.Click += (_, _) => Report(_calendar.Disconnect());
         _calendar.Changed += OnCalendarChanged;
         StartupBox.Click += OnStartupClicked;
         ShortcutBox.PreviewKeyDown += OnShortcutKeyDown;
+        Report(calendar.IsConnected ? null : _signIn.Problem);
     }
 
     protected override void OnClosed(EventArgs e)
     {
         _calendar.Changed -= OnCalendarChanged;
         StopWaiting();
+        _signIn.Changed -= OnSignInChanged;
         base.OnClosed(e);
     }
 
@@ -67,14 +76,35 @@ internal sealed partial class SettingsWindow : Window
     private void ShowCalendar()
     {
         var status = _calendar.Status;
-        ConnectArea.Visibility = _calendar.HasLink ? Visibility.Collapsed : Visibility.Visible;
-        ConnectedArea.Visibility = _calendar.HasLink ? Visibility.Visible : Visibility.Collapsed;
+        var isWorking = _calendar.IsConnected && !status.NeedsSignIn;
+        ConnectArea.Visibility = isWorking ? Visibility.Collapsed : Visibility.Visible;
+        ConnectedArea.Visibility = isWorking ? Visibility.Visible : Visibility.Collapsed;
         CalendarStatusText.Text = status.UpdatedAt is not null
             ? string.Format(CultureInfo.InvariantCulture, Strings.CalendarConnected, status.Events.Count)
             : status.HasFailed ? Strings.CalendarUnreachable : Strings.CalendarChecking;
     }
 
     private void OnCalendarChanged(object? sender, EventArgs e) => ShowCalendar();
+
+    private async void OnSignInClicked(object sender, RoutedEventArgs e)
+    {
+        if (_signIn.IsRunning)
+        {
+            _signIn.Cancel();
+            return;
+        }
+
+        await _signIn.StartAsync();
+    }
+
+    private void OnSignInChanged(object? sender, EventArgs e)
+    {
+        ShowSignIn();
+        Report(_signIn.Problem);
+    }
+
+    private void ShowSignIn() => (SignInButton.Content, SignInText.Text) =
+        _signIn.IsRunning ? (Strings.Cancel, Strings.SignInWaiting) : (Strings.SignIn, Strings.SignInHint);
 
     private void OnOpenGoogleClicked(object sender, RoutedEventArgs e)
     {

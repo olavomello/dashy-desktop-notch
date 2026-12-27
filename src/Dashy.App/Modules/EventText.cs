@@ -56,6 +56,6 @@ internal static class EventText
     {
         <= 0 => Strings.Today,
         1 => Strings.Tomorrow,
-        _ => day.ToString("ddd, d MMM", Strings.Culture),
+        _ => day.ToString("ddd, MMM d", Strings.Culture),
     };
 }

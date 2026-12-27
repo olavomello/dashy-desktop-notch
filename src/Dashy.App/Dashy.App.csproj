@@ -16,6 +16,10 @@
     <Using Remove="System.Windows.Forms" />
     <InternalsVisibleTo Include="Dashy.App.Tests" />
   </ItemGroup>
+  <!-- Not in the repository. Without it the app cannot sign in to Google (ADR 0009). -->
+  <ItemGroup Condition="Exists('google-client.json')">
+    <EmbeddedResource Include="google-client.json" LogicalName="google-client.json" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Dashy.Core\Dashy.Core.csproj" />
     <ProjectReference Include="..\Dashy.Windows\Dashy.Windows.csproj" />

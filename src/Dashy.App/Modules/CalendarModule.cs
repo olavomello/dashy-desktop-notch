@@ -67,7 +67,7 @@ internal sealed class CalendarModule : INotchModule
 
     private void Show(DateTimeOffset now)
     {
-        _view.Show(_session.Status, _session.HasLink, now);
+        _view.Show(_session.Status, _session.IsConnected, now);
         var close = Agenda.Close(_session.Status.Events, now);
         if (close is not null)
         {

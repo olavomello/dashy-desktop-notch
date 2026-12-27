@@ -69,7 +69,7 @@ internal sealed partial class PanelView : UserControl
     public void ShowTime(DateTime now)
     {
         ClockText.Text = now.ToString("t", CultureInfo.CurrentCulture);
-        DateText.Text = now.ToString("ddd, d MMM", Strings.Culture);
+        DateText.Text = now.ToString("ddd, MMM d", Strings.Culture);
     }
 
     private void Display(ModuleKind? kind)
