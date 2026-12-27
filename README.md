@@ -1,6 +1,6 @@
 # Dashy
 
-> Lean notch for Windows with music, focus and tasks, calendar and a file shelf
+> Lean notch for Windows with music, focus and tasks, calendar, clipboard and a file shelf
 
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 ![UI: WPF](https://img.shields.io/badge/UI-WPF-0C54C2)
@@ -56,6 +56,7 @@ Open the notch by resting the pointer on it or with `Ctrl+Alt+D`. Drag it by any
 | Music | Opens Spotify in a window of its own, without the browser, and shows and controls it or any other player |
 | Focus and tasks | Pomodoro, one-off timer and a task list |
 | Calendar | Coming events from Google or an iCal address, with a button to join meetings |
+| Clipboard | What you copied lately, as cards you can search, filter, pin, drag out or click to copy again |
 | File shelf | Drop files on the notch and drag them out later. It keeps references only |
 
 To connect a Google calendar, open Settings and choose **Sign in with Google**. Dashy asks only to read events, and disconnecting removes the access. Other calendars can be connected with an iCal address.

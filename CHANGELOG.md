@@ -19,3 +19,4 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - Every text is in English, whatever the Windows language.
 - Music player icon always in the notch, and Spotify in a window of Dashy: sign in once, pick a song, close the window and control it from the notch.
 - A mascot in the open notch, whose face follows the timer, tasks, calendar and music.
+- Clipboard card: what you copied lately as cards that look like the text, link, color, image or file. Search, filter by kind, click to copy, drag out or pin.

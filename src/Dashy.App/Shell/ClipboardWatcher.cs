@@ -1,33 +1,34 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 
 namespace Dashy.App.Shell;
 
 /// <summary>
-/// Reports copied text, from the moment it is created until it is disposed. The clipboard is private, so create it
-/// only while the user expects it.
+/// Reports that something was copied, from the moment it is created until it is disposed. The clipboard is private,
+/// so create it only while the user expects it.
 /// </summary>
 internal sealed class ClipboardWatcher : IDisposable
 {
     private const int ClipboardChanged = 0x031D;
     private const int Attempts = 5;
+    private const int MessageOnly = -3;
 
     private readonly DispatcherTimer _read = new() { Interval = TimeSpan.FromMilliseconds(100) };
-    private readonly HwndSource _window;
-    private readonly Action<string> _onCopied;
+    private readonly HwndSource _window = new(new HwndSourceParameters("Dashy clipboard") { ParentWindow = MessageOnly, WindowStyle = 0 });
+    private readonly Action _onCopied;
     private int _attemptsLeft;
 
-    public ClipboardWatcher(Window window, Action<string> onCopied)
+    /// <param name="onCopied">Reads the clipboard. An <see cref="ExternalException"/> means it is busy, so it is called again.</param>
+    public ClipboardWatcher(Action onCopied)
     {
         _onCopied = onCopied;
-        _window = HwndSource.FromHwnd(new WindowInteropHelper(window).EnsureHandle())
-            ?? throw new InvalidOperationException("The window is closed.");
         if (!AddClipboardFormatListener(_window.Handle))
         {
-            throw new Win32Exception();
+            var error = new Win32Exception();
+            _window.Dispose();
+            throw error;
         }
 
         _window.AddHook(OnMessage);
@@ -39,7 +40,12 @@ internal sealed class ClipboardWatcher : IDisposable
         _read.Stop();
         _window.RemoveHook(OnMessage);
         _ = RemoveClipboardFormatListener(_window.Handle);
+        _window.Dispose();
     }
+
+    /// <summary>Changes with every copy, in any app.</summary>
+    [DllImport("user32.dll", EntryPoint = "GetClipboardSequenceNumber")]
+    public static extern uint CurrentVersion();
 
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -64,12 +70,8 @@ internal sealed class ClipboardWatcher : IDisposable
     {
         try
         {
-            var text = Clipboard.ContainsText() ? Clipboard.GetText() : "";
+            _onCopied();
             _read.Stop();
-            if (text.Length > 0)
-            {
-                _onCopied(text);
-            }
         }
         catch (ExternalException) when (--_attemptsLeft > 0)
         {
@@ -77,7 +79,7 @@ internal sealed class ClipboardWatcher : IDisposable
         }
         catch (ExternalException)
         {
-            // It stayed busy. The user can copy again or paste the address by hand.
+            // It stayed busy. The user can copy again.
             _read.Stop();
         }
     }

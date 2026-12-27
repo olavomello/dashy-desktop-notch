@@ -116,11 +116,12 @@ internal sealed partial class SettingsWindow : Window
 
         Report(null);
         CalendarSteps.Text = $"{Strings.CalendarSteps}\n\n{Strings.CalendarWaiting}";
-        _clipboard ??= new ClipboardWatcher(this, OnCopied);
+        _clipboard ??= new ClipboardWatcher(OnCopied);
     }
 
-    private void OnCopied(string text)
+    private void OnCopied()
     {
+        var text = Clipboard.ContainsText() ? Clipboard.GetText() : "";
         switch (GoogleCalendarPage.Identify(text))
         {
             case GoogleAddress.Secret:

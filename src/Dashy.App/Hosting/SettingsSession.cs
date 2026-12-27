@@ -23,6 +23,8 @@ internal sealed class SettingsSession(
 
     public string? MoveNotch(string monitorId, double position) => Apply(Current.WithPosition(monitorId, position));
 
+    public string? SetKeepsCopies(bool isKeeping) => Apply(Current with { KeepsCopies = isKeeping });
+
     public string? ChangeShortcut(Shortcut shortcut)
     {
         if (shortcut.Modifiers == ShortcutModifiers.None)

@@ -6,4 +6,5 @@ public enum ModuleKind
     Focus,
     Calendar,
     Shelf,
+    Clipboard,
 }

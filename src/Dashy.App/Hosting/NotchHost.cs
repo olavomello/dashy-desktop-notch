@@ -54,6 +54,7 @@ internal sealed class NotchHost : IDisposable
             _window.Modules.Add(module);
             module.Changed += OnModuleChanged;
             module.Reacted += OnReacted;
+            module.Finished += OnModuleFinished;
         }
 
         UpdateActivity();
@@ -77,6 +78,7 @@ internal sealed class NotchHost : IDisposable
         {
             module.Changed -= OnModuleChanged;
             module.Reacted -= OnReacted;
+            module.Finished -= OnModuleFinished;
         }
 
         _clock.Dispose();
@@ -106,6 +108,8 @@ internal sealed class NotchHost : IDisposable
     }
 
     private void OnReacted(object? sender, MascotMood mood) => _window.Modules.React(mood);
+
+    private void OnModuleFinished(object? sender, EventArgs e) => _window.EndTyping();
 
     private void ShowMood() => _window.Modules.ShowMood(_shown == NotchState.Receiving ? MascotMood.Listening : null);
 

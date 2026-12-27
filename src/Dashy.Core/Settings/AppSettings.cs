@@ -15,6 +15,9 @@ public sealed record AppSettings
 
     public Shortcut Shortcut { get; init; } = DefaultShortcut;
 
+    /// <summary>False stops the clipboard card from looking at what is copied.</summary>
+    public bool KeepsCopies { get; init; } = true;
+
     /// <summary>Position along the top edge, from 0 to 1, by monitor.</summary>
     public ImmutableDictionary<string, double> Positions { get; init; } = ImmutableDictionary<string, double>.Empty;
 
