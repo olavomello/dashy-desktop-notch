@@ -3,6 +3,10 @@
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Part of the runtime the app already needs. Gives access to the Windows data protection. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Dashy.Core\Dashy.Core.csproj" />
   </ItemGroup>
 </Project>

@@ -10,18 +10,21 @@ internal sealed partial class SettingsWindow : Window
 {
     private readonly SettingsSession _session;
     private readonly IMonitorService _monitors;
+    private readonly CalendarSession _calendar;
 
-    public SettingsWindow(SettingsSession session, IMonitorService monitors, IReadOnlyList<string> failedModules)
+    public SettingsWindow(SettingsSession session, IMonitorService monitors, CalendarSession calendar, IReadOnlyList<string> failedModules)
     {
-        (_session, _monitors) = (session, monitors);
+        (_session, _monitors, _calendar) = (session, monitors, calendar);
         InitializeComponent();
         FillMonitors();
+        ShowCalendar();
         FailedModules.Text = $"{Strings.ModuleFailed}: {string.Join(", ", failedModules)}.";
         FailedModules.Visibility = failedModules.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         ShortcutBox.Text = ShortcutText.Format(session.Current.Shortcut);
         StartupBox.IsChecked = session.IsStartupEnabled;
 
         MonitorBox.SelectionChanged += (_, _) => Report(_session.ChooseMonitor(((MonitorChoice)MonitorBox.SelectedItem).Id));
+        CalendarButton.Click += OnCalendarClicked;
         StartupBox.Click += OnStartupClicked;
         ShortcutBox.PreviewKeyDown += OnShortcutKeyDown;
     }
@@ -38,6 +41,24 @@ internal sealed partial class SettingsWindow : Window
 
         MonitorBox.ItemsSource = choices;
         MonitorBox.SelectedItem = choices.First(c => c.Id == chosen);
+    }
+
+    private void ShowCalendar()
+    {
+        CalendarBox.Clear();
+        CalendarBox.Visibility = CalendarHint.Visibility = _calendar.HasLink ? Visibility.Collapsed : Visibility.Visible;
+        CalendarSaved.Visibility = _calendar.HasLink ? Visibility.Visible : Visibility.Collapsed;
+        CalendarButton.Content = _calendar.HasLink ? Strings.Disconnect : Strings.Save;
+    }
+
+    private void OnCalendarClicked(object sender, RoutedEventArgs e)
+    {
+        var problem = _calendar.HasLink ? _calendar.RemoveLink() : _calendar.SetLink(CalendarBox.Password);
+        Report(problem);
+        if (problem is null)
+        {
+            ShowCalendar();
+        }
     }
 
     private void OnStartupClicked(object sender, RoutedEventArgs e)

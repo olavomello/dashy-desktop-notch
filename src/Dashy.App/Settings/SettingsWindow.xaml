@@ -17,6 +17,15 @@
     <TextBox x:Name="ShortcutBox" IsReadOnly="True" />
     <TextBlock Margin="0,6,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.ShortcutHint}" TextWrapping="Wrap" />
     <CheckBox x:Name="StartupBox" Margin="0,18,0,0" Content="{x:Static app:Strings.StartWithWindows}" />
+    <Label Margin="0,18,0,0" Padding="0,0,0,6" Content="A_genda" Target="{Binding ElementName=CalendarBox}" />
+    <DockPanel>
+      <Button x:Name="CalendarButton" Margin="8,0,0,0" DockPanel.Dock="Right" />
+      <Grid>
+        <PasswordBox x:Name="CalendarBox" />
+        <TextBlock x:Name="CalendarSaved" VerticalAlignment="Center" Text="{x:Static app:Strings.CalendarLinkSaved}" />
+      </Grid>
+    </DockPanel>
+    <TextBlock x:Name="CalendarHint" Margin="0,6,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.CalendarLinkHint}" TextWrapping="Wrap" />
     <TextBlock x:Name="FailedModules" Margin="0,18,0,0" Opacity="0.7" TextWrapping="Wrap" />
     <TextBlock x:Name="Message" Margin="0,16,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Visibility="Collapsed"
                AutomationProperties.LiveSetting="Assertive" />

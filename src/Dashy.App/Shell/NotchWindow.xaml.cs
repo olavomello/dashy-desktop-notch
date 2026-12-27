@@ -24,6 +24,7 @@ internal sealed partial class NotchWindow : Window
     private NotchState _state = NotchState.Rest;
     private MonitorInfo? _monitor;
     private double _position;
+    private bool _activityHidesClock;
     private TypingSession? _typing;
 
     public NotchWindow()
@@ -69,7 +70,11 @@ internal sealed partial class NotchWindow : Window
     }
 
     /// <summary>Chooses what the closed notch shows beside the clock.</summary>
-    public void SetActivity(FrameworkElement? view) => Activity.Content = view;
+    public void SetActivity(FrameworkElement? view, bool hidesClock)
+    {
+        (Activity.Content, _activityHidesClock) = (view, hidesClock);
+        ShowClock();
+    }
 
     public void ShowState(NotchState state)
     {
@@ -90,7 +95,7 @@ internal sealed partial class NotchWindow : Window
         height.Completed += (_, _) => HideWhenDone();
         Body.BeginAnimation(WidthProperty, Animate(size.Width, ResizeTime));
         Body.BeginAnimation(HeightProperty, height);
-        Fade(ClockText, NotchLayout.IsClockVisible(state));
+        ShowClock();
         Fade(Activity, state == NotchState.Activity);
         Fade(Panel, NotchLayout.IsPanelVisible(state));
     }
@@ -130,6 +135,9 @@ internal sealed partial class NotchWindow : Window
         };
         element.BeginAnimation(OpacityProperty, fade);
     }
+
+    private void ShowClock() =>
+        Fade(ClockText, NotchLayout.IsClockVisible(_state) && !(_state == NotchState.Activity && _activityHidesClock));
 
     private void HideWhenDone()
     {
