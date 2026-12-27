@@ -59,7 +59,8 @@
     <Setter Property="ContextMenu" Value="{x:Null}" />
     <Setter Property="FontSize" Value="13" />
     <Setter Property="Foreground" Value="{DynamicResource Ink}" />
-    <Setter Property="Padding" Value="8,0" />
+    <!-- The text starts 10 from the edge: the box and its scroll area both add the padding. Hints use that margin. -->
+    <Setter Property="Padding" Value="4,0" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Template">
       <Setter.Value>
