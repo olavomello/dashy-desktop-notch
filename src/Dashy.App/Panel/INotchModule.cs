@@ -19,6 +19,9 @@ internal interface INotchModule : IDisposable
     /// <summary>What the closed notch shows during an activity. Null for modules that have none.</summary>
     FrameworkElement? ActivityView { get; }
 
+    /// <summary>True when the activity needs the place of the clock.</summary>
+    bool ActivityHidesClock => false;
+
     /// <summary>False hides the module, such as when no player is open.</summary>
     bool IsAvailable { get; }
 

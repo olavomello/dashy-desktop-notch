@@ -114,7 +114,7 @@ internal sealed class NotchHost : IDisposable
             _active = active;
             if (active is not null)
             {
-                _window.SetActivity(active.ActivityView);
+                _window.SetActivity(active.ActivityView, active.ActivityHidesClock);
             }
         }
 

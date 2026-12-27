@@ -17,6 +17,7 @@
 - `Media/`: what is playing and its position over time.
 - `Focus/`: `FocusTimer` (Pomodoro and one-off timer, by end time) and `TaskList`.
 - `Shelf/FileShelf.cs`: references to files, newest first.
+- `Calendar/`: `IcsCalendar` (reads iCal text), `RecurrenceRule`, `IcsTime` (time zones), `MeetingLink`, `Agenda`.
 - `Storage/JsonStore.cs`: one value in a local JSON file, with safe writes. `Settings/`: `AppSettings`.
 - `Platform/`: interfaces implemented by `Dashy.Windows`.
 
@@ -24,12 +25,14 @@
 
 - `MonitorService.cs`, `WindowCoverageService.cs`, `GlobalShortcutService.cs`, `StartupService.cs`.
 - `MediaService.cs`: follows the current media session, read by a single loop.
+- `SecretStore.cs`: one secret, encrypted for the current user.
 - `AppWindows/CoverageRules.cs`: what counts as maximized or fullscreen. `WindowFilter.cs`: windows to ignore.
 - `Interop/`: native declarations and the hidden message window.
 
 ## `src/Dashy.App`
 
 - `Hosting/NotchHost.cs`: connects services, controller and window. `SettingsSession.cs`: applies and saves changes. `DataFile.cs`: module data, with warnings.
+- `Hosting/CalendarSession.cs`: the calendar link and its updates. `CalendarDownloader.cs`: the only network access.
 - `Shell/NotchShape.cs`: the fluid outline. `NotchLayout.cs`: size of each state. `NotchWindow.xaml`: the notch, which takes focus only while the user types in it.
 - `Shell/FileDropTarget.cs`: files dragged in, never as a move. `FileIcon.cs`: Explorer's icon of a file.
 - `Panel/`: the open notch. `INotchModule.cs` is what a module offers to it.

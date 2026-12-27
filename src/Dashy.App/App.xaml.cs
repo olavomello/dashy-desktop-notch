@@ -1,4 +1,5 @@
 using System.IO;
+using System.Net.Http;
 using System.Windows;
 using Dashy.App.Hosting;
 using Dashy.App.Modules;
@@ -77,10 +78,17 @@ public sealed partial class App : Application, IDisposable
         var shortcuts = Own(new GlobalShortcutService());
         var session = new SettingsSession(loaded.Value, store, shortcuts, new StartupService(), log);
         var tray = Own(new TrayIcon(() => session.IsStartupEnabled));
-        var modules = CreateModules(folder, log, tray);
+        var calendar = Own(new CalendarSession(
+            new SecretStore(Path.Combine(folder, "calendar.dat"), "Dashy.Calendar"),
+            Own(new CalendarDownloader(new HttpClientHandler { UseCookies = false })),
+            TimeProvider.System,
+            log));
+        var modules = CreateModules(folder, log, tray, calendar);
+        void ShowSettings() => OpenSettings(session, monitors, calendar, modules);
         Own(new NotchHost(monitors, coverage, shortcuts, session, modules));
 
-        tray.SettingsRequested += (_, _) => OpenSettings(session, monitors, modules);
+        tray.SettingsRequested += (_, _) => ShowSettings();
+        modules.OfType<CalendarModule>().Single().ConnectRequested += (_, _) => ShowSettings();
         tray.ExitRequested += (_, _) => Shutdown();
         tray.StartupToggled += (_, _) => WarnIf(tray, session.SetStartup(!session.IsStartupEnabled));
         WarnIf(tray, ProblemWith(loaded.Status));
@@ -90,7 +98,7 @@ public sealed partial class App : Application, IDisposable
         }
     }
 
-    private IReadOnlyList<INotchModule> CreateModules(string folder, ErrorLog log, TrayIcon tray)
+    private IReadOnlyList<INotchModule> CreateModules(string folder, ErrorLog log, TrayIcon tray, CalendarSession calendar)
     {
         var time = TimeProvider.System;
         return
@@ -100,6 +108,7 @@ public sealed partial class App : Application, IDisposable
                 DataFileFor<FocusState>("timer.json", Strings.TimerData, state => state.Sanitize()),
                 DataFileFor<TaskData>("tasks.json", Strings.TaskData, data => data.Sanitize()),
                 time)),
+            Own(new CalendarModule(calendar, log)),
             Own(new ShelfModule(DataFileFor<ShelfData>("shelf.json", Strings.Shelf, data => data.Sanitize()))),
         ];
 
@@ -123,11 +132,11 @@ public sealed partial class App : Application, IDisposable
         }
     }
 
-    private void OpenSettings(SettingsSession session, MonitorService monitors, IReadOnlyList<INotchModule> modules)
+    private void OpenSettings(SettingsSession session, MonitorService monitors, CalendarSession calendar, IReadOnlyList<INotchModule> modules)
     {
         if (_settingsWindow is null)
         {
-            _settingsWindow = new SettingsWindow(session, monitors, [.. modules.Where(m => m.HasFailed).Select(m => m.Name)]);
+            _settingsWindow = new SettingsWindow(session, monitors, calendar, [.. modules.Where(m => m.HasFailed).Select(m => m.Name)]);
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             _settingsWindow.Show();
         }
