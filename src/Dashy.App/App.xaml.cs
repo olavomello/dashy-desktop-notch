@@ -109,7 +109,7 @@ public sealed partial class App : Application, IDisposable
         var time = TimeProvider.System;
         return
         [
-            Own(new MusicModule(Own(new SteadyMediaService(new MediaService(), TimeProvider.System)), log)),
+            Own(new MusicModule(Own(new SteadyMediaService(new MediaService(), TimeProvider.System)), new SpotifyLink(AppLinks.HasAppAsync, link => Browser.Open(link, log), log), log)),
             Own(new FocusModule(
                 DataFileFor<FocusState>("timer.json", Strings.TimerData, state => state.Sanitize()),
                 DataFileFor<TaskData>("tasks.json", Strings.TaskData, data => data.Sanitize()),

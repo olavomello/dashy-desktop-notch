@@ -19,7 +19,10 @@ internal sealed partial class MusicView : UserControl
     {
         InitializeComponent();
         _progressTimer.Tick += (_, _) => ShowProgress();
+        Track.SizeChanged += (_, _) => ShowProgress();
         IsVisibleChanged += (_, _) => UpdateProgressTimer();
+        NothingText.Text = Strings.NothingPlaying;
+        OpenButton.Click += (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty);
         PreviousButton.Click += (_, _) => Requested?.Invoke(this, MediaCommand.Previous);
         ToggleButton.Click += (_, _) => Requested?.Invoke(this, MediaCommand.Toggle);
         NextButton.Click += (_, _) => Requested?.Invoke(this, MediaCommand.Next);
@@ -27,9 +30,29 @@ internal sealed partial class MusicView : UserControl
 
     public event EventHandler<MediaCommand>? Requested;
 
+    /// <summary>The user wants to open Spotify.</summary>
+    public event EventHandler? OpenRequested;
+
+    /// <summary>Tells what to do after trying to open Spotify.</summary>
+    public void ShowOpened(bool hasOpened) => NothingText.Text = hasOpened ? Strings.SpotifyOpened : Strings.SpotifyNotOpened;
+
+    /// <summary>Offers to start some music, when no player is open.</summary>
+    public void ShowNothing()
+    {
+        if (PlayerArea.Visibility == Visibility.Visible)
+        {
+            NothingText.Text = Strings.NothingPlaying;
+        }
+
+        _media = new MediaSnapshot();
+        SwitchTo(NothingArea);
+        UpdateProgressTimer();
+    }
+
     public void Show(MediaSnapshot media, ImageSource? cover)
     {
         _media = media;
+        SwitchTo(PlayerArea);
         TitleText.Text = media.Title.Length > 0 ? media.Title : Strings.UntitledTrack;
         ArtistText.Text = media.Artist;
         ArtistText.Visibility = media.Artist.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -44,10 +67,10 @@ internal sealed partial class MusicView : UserControl
         UpdateProgressTimer();
     }
 
-    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    private void SwitchTo(UIElement area)
     {
-        base.OnRenderSizeChanged(sizeInfo);
-        ShowProgress();
+        PlayerArea.Visibility = area == PlayerArea ? Visibility.Visible : Visibility.Collapsed;
+        NothingArea.Visibility = area == NothingArea ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void UpdateProgressTimer()
