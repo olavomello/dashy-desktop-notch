@@ -57,6 +57,8 @@ Open the notch by resting the pointer on it or with `Ctrl+Alt+D`. Drag it by any
 | Calendar | Coming events from a private iCal link, pasted in settings, with a button to join meetings |
 | File shelf | Drop files on the notch and drag them out later. It keeps references only |
 
+To connect a Google calendar, open Settings, type the account e-mail and choose **Abrir no Google**. On that page, copy the "Secret address in iCal format": Dashy notices and connects by itself. In company or school accounts it only appears when the administrator allows calendar details to be shared outside the organization.
+
 The calendar is the only thing Dashy reads from the network. Everything else stays on the computer.
 
 | Variable | Use |

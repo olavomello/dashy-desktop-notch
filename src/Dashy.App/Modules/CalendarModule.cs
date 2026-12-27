@@ -1,9 +1,8 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Threading;
 using Dashy.App.Hosting;
 using Dashy.App.Panel;
+using Dashy.App.Shell;
 using Dashy.Core.Calendar;
 using Dashy.Core.Notch;
 
@@ -21,7 +20,7 @@ internal sealed class CalendarModule : INotchModule
     {
         (_session, _log) = (session, log);
         _view.ConnectRequested += (_, _) => ConnectRequested?.Invoke(this, EventArgs.Empty);
-        _view.JoinRequested += (_, link) => Open(link);
+        _view.JoinRequested += (_, link) => Browser.Open(link, _log); // Core only offers known meeting services.
         _view.IsVisibleChanged += (_, _) => Update();
         _session.Changed += OnSessionChanged;
         _tick.Tick += (_, _) => Update();
@@ -79,19 +78,6 @@ internal sealed class CalendarModule : INotchModule
         {
             HasActivity = !HasActivity;
             Changed?.Invoke(this, EventArgs.Empty);
-        }
-    }
-
-    private void Open(Uri link)
-    {
-        try
-        {
-            // Core only offers https links of known meeting services.
-            Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true })?.Dispose();
-        }
-        catch (Exception e) when (e is Win32Exception or InvalidOperationException)
-        {
-            _log.Write("open meeting", e);
         }
     }
 }

@@ -19,7 +19,8 @@
 - `Focus/`: `FocusTimer` (Pomodoro and one-off timer, by end time) and `TaskList`.
 - `Shelf/FileShelf.cs`: references to files, newest first.
 - `Media/SteadyMediaService.cs`: hides the short gap Windows reports between tracks.
-- `Calendar/`: `IcsCalendar` (reads iCal text), `RecurrenceRule`, `IcsTime` (time zones), `MeetingLink`, `Agenda`.
+- `Calendar/`: `IcsCalendar` (reads iCal text), `RecurrenceRule`, `IcsTime` (time zones), `MeetingLink`, `Agenda`, `GoogleCalendarPage` (settings page and its addresses).
+- `src/Dashy.App/Shell/ClipboardWatcher.cs`: reads copied text, only while settings wait for the calendar address.
 - `Storage/JsonStore.cs`: one value in a local JSON file, with safe writes. `Settings/`: `AppSettings`.
 - `Platform/`: interfaces implemented by `Dashy.Windows`.
 
