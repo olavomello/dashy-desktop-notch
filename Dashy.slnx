@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dashy.App/Dashy.App.csproj" />
+    <Project Path="src/Dashy.Core/Dashy.Core.csproj" />
+    <Project Path="src/Dashy.Windows/Dashy.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dashy.App.Tests/Dashy.App.Tests.csproj" />
+    <Project Path="tests/Dashy.Core.Tests/Dashy.Core.Tests.csproj" />
+    <Project Path="tests/Dashy.Windows.Tests/Dashy.Windows.Tests.csproj" />
+  </Folder>
+</Solution>

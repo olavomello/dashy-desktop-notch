@@ -1,0 +1,122 @@
+using Dashy.Core.Notch;
+using Dashy.Core.Platform;
+
+namespace Dashy.Core.Tests.Notch;
+
+public sealed class NotchControllerTests : IDisposable
+{
+    private readonly ManualTime _time = new();
+    private readonly NotchController _controller;
+
+    public NotchControllerTests() => _controller = new NotchController(_time);
+
+    public void Dispose() => _controller.Dispose();
+
+    private void OpenByPointer()
+    {
+        _controller.PointerEntered();
+        _time.Advance(150);
+    }
+
+    [Fact]
+    public void Opens_only_after_the_pointer_rests()
+    {
+        _controller.PointerEntered();
+        _time.Advance(149);
+        Assert.Equal(NotchState.Rest, _controller.State);
+
+        _time.Advance(1);
+        Assert.Equal(NotchState.Open, _controller.State);
+    }
+
+    [Fact]
+    public void A_brief_pass_does_not_open_it()
+    {
+        _controller.PointerEntered();
+        _time.Advance(100);
+        _controller.PointerLeft();
+        _time.Advance(1000);
+
+        Assert.Equal(NotchState.Rest, _controller.State);
+    }
+
+    [Fact]
+    public void Coming_back_in_time_keeps_it_open()
+    {
+        OpenByPointer();
+        _controller.PointerLeft();
+        _time.Advance(299);
+        _controller.PointerEntered();
+        _time.Advance(1000);
+
+        Assert.Equal(NotchState.Open, _controller.State);
+    }
+
+    [Fact]
+    public void Closes_after_the_pointer_leaves()
+    {
+        OpenByPointer();
+        _controller.PointerLeft();
+        _time.Advance(300);
+
+        Assert.Equal(NotchState.Rest, _controller.State);
+    }
+
+    [Fact]
+    public void The_shortcut_opens_and_closes_even_over_fullscreen()
+    {
+        _controller.SetCoverage(WindowCoverage.Fullscreen);
+        Assert.Equal(NotchState.Hidden, _controller.State);
+
+        _controller.ToggleByShortcut();
+        Assert.Equal(NotchState.Open, _controller.State);
+
+        _controller.ToggleByShortcut();
+        Assert.Equal(NotchState.Hidden, _controller.State);
+    }
+
+    [Fact]
+    public void The_shortcut_closes_what_the_pointer_opened()
+    {
+        OpenByPointer();
+        _controller.ToggleByShortcut();
+
+        Assert.Equal(NotchState.Rest, _controller.State);
+    }
+
+    [Fact]
+    public void Leaving_closes_what_the_shortcut_opened()
+    {
+        _controller.ToggleByShortcut();
+        OpenByPointer();
+        _controller.PointerLeft();
+        Assert.Equal(NotchState.Open, _controller.State);
+
+        _time.Advance(300);
+        Assert.Equal(NotchState.Rest, _controller.State);
+    }
+
+    [Fact]
+    public void Going_fullscreen_hides_a_notch_opened_by_the_pointer()
+    {
+        OpenByPointer();
+        _controller.SetCoverage(WindowCoverage.Fullscreen);
+
+        Assert.Equal(NotchState.Hidden, _controller.State);
+    }
+
+    [Fact]
+    public void Reports_only_real_changes()
+    {
+        var changes = 0;
+        _controller.StateChanged += (_, _) => changes++;
+
+        _controller.SetActivity(true);
+        _controller.SetActivity(true);
+        _controller.SetReceivingFile(true);
+        _controller.SetReceivingFile(false);
+
+        Assert.Equal(3, changes);
+        Assert.Equal(NotchState.Activity, _controller.State);
+    }
+}
