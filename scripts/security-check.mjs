@@ -7,6 +7,8 @@
 //   node scripts/security-check.mjs [--staged] [--json]   scan the staged change; on a clean result, record it
 //                                                         so the commit hook lets this exact change through
 //   node scripts/security-check.mjs --tracked [--json]    scan every tracked text file (full scan, no marker)
+//   node scripts/security-check.mjs --range A..B [--json]  scan every commit in the range, so a secret added and removed
+//                                                         inside one pull request is still found (used by CI)
 //   node scripts/security-check.mjs --approve             after the agent reviewed a staged change that touches
 //                                                         sensitive paths: record it as checked (refused if secrets)
 //   node scripts/security-check.mjs --hook                PreToolUse hook (Bash): reads the tool call from stdin and,
@@ -37,15 +39,18 @@ export const RULES = [
   { id: 'anthropic-key', severity: 'critical', re: /\bsk-ant-[A-Za-z0-9_-]{20,}/ },
   { id: 'openai-key', severity: 'critical', re: /\bsk-(?:proj-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{48})\b/ },
   { id: 'google-api-key', severity: 'critical', re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
+  { id: 'google-client-secret', severity: 'critical', re: /\bGOCSPX-[A-Za-z0-9_-]{20,}/ },
+  { id: 'google-refresh-token', severity: 'critical', re: /\b1\/\/0[A-Za-z0-9_-]{30,}/ },
+  { id: 'private-calendar-link', severity: 'critical', re: /\/calendar\/ical\/[^\s/"']+\/private-[0-9a-f]{32}\b/i },
   { id: 'jwt', severity: 'high', re: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/ },
-  { id: 'credentials-in-url', severity: 'critical', re: /\b[a-z][a-z0-9+.-]*:\/\/[^\s:/@'"]+:[^\s/@'"]{3,}@[^\s/'"]+/i, placeholderOk: true },
+  { id: 'credentials-in-url', severity: 'critical', re: /\b[a-z][a-z0-9+.-]{0,30}:\/\/[^\s:/@'"]+:[^\s/@'"]{3,}@[^\s/'"]+/i, placeholderOk: true },
   { id: 'hardcoded-secret', severity: 'high', re: /\b(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token|private[_-]?key)\b["']?\s*[:=]\s*["'][^"'\s]{8,}["']/i, placeholderOk: true },
 ];
 
 const PLACEHOLDER = /(\$\{|\{\{|<[^>]*>|process\.env|import\.meta\.env|os\.environ|getenv|your[_-]|example|changeme|change-me|placeholder|dummy|sample|redacted|xxxx|\*{3,}|\.{3,}|user:pass|username:password|:password@|:pass@|^\w+$)/i;
 
 // File names that must not be committed at all (an .env.example is fine).
-const SECRET_FILES = /(^|\/)(\.env(\.(?!example$|sample$|template$)[^/]+)?|id_rsa|id_dsa|id_ecdsa|id_ed25519|[^/]+\.(pem|key|p12|pfx|keystore|jks)|credentials\.json|service-account[^/]*\.json|\.npmrc|\.pypirc|\.netrc)$/i;
+const SECRET_FILES = /(^|\/)(\.env(\.(?!example$|sample$|template$)[^/]+)?|id_rsa|id_dsa|id_ecdsa|id_ed25519|[^/]+\.(pem|key|p12|pfx|keystore|jks)|credentials\.json|google-client[^/]*\.json|client_secret[^/]*\.json|service-account[^/]*\.json|\.npmrc|\.pypirc|\.netrc)$/i;
 
 // Paths where a change deserves the agent's eyes before it lands (the list AGENT_TEAM.md calls sensitive, plus access-control code).
 const SENSITIVE = /(^|\/)(package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|requirements[^/]*\.txt|pyproject\.toml|poetry\.lock|Cargo\.(toml|lock)|Gemfile[^/]*|go\.(mod|sum)|Dockerfile[^/]*|docker-compose[^/]*)$|^\.github\/|(^|\/)(infra|deploy|terraform|helm|k8s|migrations?|schema|auth|security|payments?|billing|middleware)(\/|s\/)|(^|\/)[^/]*(auth|payment|billing|webhook|upload|crypto|session|permission)[^/]*\.(js|mjs|cjs|ts|tsx|jsx|py|rb|go|rs|java|php|sql)$|\.sql$|^\.claude\/(settings\.json|hooks\/)/i;
@@ -72,21 +77,34 @@ export function scanDiff(diff) {
   const findings = [];
   let file = '';
   let line = 0;
+  let left = 0; // added lines still to come in the current hunk: inside it, `+++ ` is content and not a file header
   for (const l of diff.split('\n')) {
-    if (l.startsWith('+++ ')) { file = l.slice(4).replace(/^b\//, ''); continue; }
-    const h = /^@@ -\d+(?:,\d+)? \+(\d+)/.exec(l);
-    if (h) { line = Number(h[1]); continue; }
-    if (l.startsWith('+') && !l.startsWith('+++')) {
+    if (left === 0 && l.startsWith('+++ ')) { file = l.slice(4).replace(/^b\//, ''); continue; }
+    const h = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))?/.exec(l);
+    if (h) { line = Number(h[1]); left = Number(h[2] ?? 1); continue; }
+    if (left > 0 && l.startsWith('+')) {
       for (const f of scanLine(l.slice(1))) findings.push({ file, line, ...f });
       line++;
+      left--;
     }
   }
   return findings;
 }
 
-function scanTracked(dir) {
-  const findings = [];
-  for (const file of git(['-C', dir, 'ls-files', '-z']).split('\0').filter(Boolean)) {
+const secretFiles = (files) => files.filter((f) => SECRET_FILES.test(f)).map((file) => ({ file, line: 0, rule: 'secret-file', severity: 'critical', length: 0 }));
+
+/** Every commit in `base..head`, one by one: the final state alone would miss a secret that a later commit removed. */
+export function checkRange(dir, range) {
+  if (!/^[0-9a-f]{40}\.\.[0-9a-f]{40}$/.test(range)) throw new Error('--range needs two full commit ids: <base>..<head>');
+  const log = ['-C', dir, '-c', 'core.quotePath=false', 'log', '--format=', '--no-color', '--text', '--diff-merges=separate', '--diff-filter=ACMR'];
+  const files = git([...log, '--name-only', range]).split('\n').filter(Boolean);
+  return [...scanDiff(git([...log, '-p', '-U0', range])), ...secretFiles([...new Set(files)])];
+}
+
+export function scanTracked(dir) {
+  const files = git(['-C', dir, 'ls-files', '-z']).split('\0').filter(Boolean);
+  const findings = secretFiles(files);
+  for (const file of files) {
     if (/\.(png|jpe?g|gif|ico|woff2?|ttf|zip|gz|exe|dll|pdf|rgba|lock)$/i.test(file) || /(^|\/)package-lock\.json$/.test(file)) continue;
     const path = join(dir, file);
     let text;
@@ -101,9 +119,9 @@ const stagedFiles = (dir) => git(['-C', dir, 'diff', '--cached', '--name-only', 
 
 /** The whole staged check: secrets in added lines, secret-looking files, sensitive paths. */
 export function checkStaged(dir) {
-  const findings = scanDiff(git(['-C', dir, 'diff', '--cached', '-U0', '--no-color', '--diff-filter=ACMR']));
+  const findings = scanDiff(git(['-C', dir, 'diff', '--cached', '-U0', '--no-color', '--text', '--diff-filter=ACMR']));
   const files = stagedFiles(dir);
-  for (const f of files) if (SECRET_FILES.test(f)) findings.push({ file: f, line: 0, rule: 'secret-file', severity: 'critical', length: 0 });
+  findings.push(...secretFiles(files));
   const sensitive = files.filter((f) => SENSITIVE.test(f) && !f.startsWith('security/'));
   return { findings, sensitive, files };
 }
@@ -179,6 +197,12 @@ function main(argv) {
     const findings = scanTracked(dir);
     const out = report(findings, [], json);
     if (out) console.log(out); else console.log('security-check: no exposed secrets found in tracked files');
+    return findings.length ? 1 : 0;
+  }
+
+  if (argv.includes('--range')) {
+    const findings = checkRange(dir, argv[argv.indexOf('--range') + 1] ?? '');
+    console.log(report(findings, [], json) || 'security-check: no exposed secrets found in the commits');
     return findings.length ? 1 : 0;
   }
 

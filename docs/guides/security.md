@@ -21,6 +21,7 @@ Read before touching auth, data access, uploads, payments, or anything reachable
 ## Automatic checks and the security agent
 
 - `scripts/security-check.mjs` scans the staged change for exposed secrets (private keys, cloud and API tokens, credentials in URLs, hard-coded passwords) and for secret-looking files (`.env`, keys, certificates, credential files). A `PreToolUse` hook runs it on every `git commit` made through Claude Code and blocks the commit on a finding; `scripts/gate.sh` runs the same scan. Findings carry the file, line, rule and length, never the value. A line with `security-check: ignore` is skipped, for test fixtures and docs.
+- The `security` job in `.github/workflows/gate.yml` runs on every pull request, on `main` and weekly. It scans every tracked file (`--tracked`) and, in a pull request, each commit (`--range`), so it also covers commits made without the hook.
 - A commit that touches a sensitive path (dependency manifests, CI, infra, migrations, auth, payments, webhooks, uploads, `.claude/`) waits for a review by the `sys-security-check` agent (`docs/agents/sys-security-check.md`).
 - Full scans, their reports (`security/SECURITY_LOG_<date>.md`) and the priority-ordered `security/SECURITY_ROADMAP.md` come from that agent, on request. It reports and routes; it never fixes or touches data.
 
