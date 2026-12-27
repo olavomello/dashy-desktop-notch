@@ -9,7 +9,7 @@
 
 **Stack:** C# / .NET 10 / WPF
 
-**Status:** planning. There is no application code yet.
+**Status:** in development. The notch opens, collapses and follows the chosen monitor. The modules come next.
 
 ## Contents
 
@@ -30,13 +30,20 @@ git clone https://github.com/olavomello/windows-free-notch.git
 cd windows-free-notch
 ```
 
-The commands below apply once the solution exists.
 
 | Task | Command |
 |---|---|
 | Install | `dotnet restore` |
-| Run locally | _fill in_ |
+| Run locally | `dotnet run --project src/Dashy.App` |
 | Build | `dotnet build` |
+| Test | `dotnet test` |
+
+Open the notch by resting the pointer on it or with `Ctrl+Alt+D`. Settings and Exit are in the tray icon menu.
+
+| Variable | Use |
+|---|---|
+| `DASHY_DOTNET` | Path of the .NET 10 `dotnet` for `scripts/gate.sh`, when the one on `PATH` is older |
+| `DASHY_DATA_FOLDER` | Folder for settings and the log, instead of `%APPDATA%\Dashy` |
 
 ## Verify your work
 
@@ -54,6 +61,8 @@ bash scripts/gate.sh --release   # plus release-mode checks
 | `AGENTS.md` | Binding rules for every agent. Section 0 holds this project's name, purpose, stack and knobs |
 | `CLAUDE.md` | One line importing `AGENTS.md` for Claude Code |
 | `AGENT_TEAM.md` | How agents create and coordinate other agents |
+| `src/` | The app: `Dashy.Core` (rules), `Dashy.Windows` (system integration), `Dashy.App` (interface) |
+| `tests/` | Automated tests, one project for each part of the app |
 | `docs/` | Task taxonomy, ADRs (`docs/adr/`), agent definitions (`docs/agents/`), guides (`docs/guides/`) |
 | `scripts/` | The gate, agent-team tooling, the execution log and report, ADR and skill helpers |
 | `ai-dash/` | Static monitoring dashboard for agents, tokens and work done |
