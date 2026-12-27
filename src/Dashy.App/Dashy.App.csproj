@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Only for the tray icon, which WPF does not offer. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Dashy</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The manifest declares per-monitor scaling, which WPF reads from there. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+    <InternalsVisibleTo Include="Dashy.App.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Dashy.Core\Dashy.Core.csproj" />
+    <ProjectReference Include="..\Dashy.Windows\Dashy.Windows.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,37 @@
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using Dashy.Core.Platform;
+
+namespace Dashy.App.Shell;
+
+internal static class NativeWindow
+{
+    private const int ExtendedStyle = -20;
+    private const long ToolWindow = 0x80;
+    private const long NoActivate = 0x08000000;
+    private const uint KeepZOrder = 0x0004;
+    private const uint DoNotActivate = 0x0010;
+
+    /// <summary>Stops the window from ever taking focus and hides it from Alt+Tab.</summary>
+    public static void MakePassive(IntPtr window) =>
+        SetWindowLongPtr(window, ExtendedStyle, GetWindowLongPtr(window, ExtendedStyle) | (nint)(ToolWindow | NoActivate));
+
+    /// <summary>Moves the window using physical pixels, which stay exact across monitors with different scaling.</summary>
+    public static void Move(IntPtr window, ScreenRect target)
+    {
+        if (!SetWindowPos(window, 0, target.X, target.Y, target.Width, target.Height, KeepZOrder | DoNotActivate))
+        {
+            throw new Win32Exception();
+        }
+    }
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static extern nint GetWindowLongPtr(IntPtr window, int index);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    private static extern nint SetWindowLongPtr(IntPtr window, int index, nint value);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
+}

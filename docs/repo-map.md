@@ -1,4 +1,34 @@
-<!-- built-from: <git-sha> -->
+<!-- built-from: a2c72d1 -->
 # Repo map
 
-Keep under ~150 lines. Directories, entry points, key modules. Refresh only the areas that changed.
+`Dashy.App` draws, `Dashy.Core` decides, `Dashy.Windows` listens to the system.
+
+## Entry points
+
+- `src/Dashy.App/App.xaml.cs`: single instance, creates the services and connects everything.
+- `scripts/gate.sh`, configured by `.agents/gate.conf`: the one verification command.
+
+## `src/Dashy.Core` (no Windows or WPF)
+
+- `Notch/NotchStateResolver.cs`: state precedence, a pure function of `NotchInputs`.
+- `Notch/NotchController.cs`: collects events and raises state changes. `HoverIntent.cs` holds the pointer delays.
+- `Notch/NotchPlacement.cs`: which monitor and where on its top edge.
+- `Settings/`: `AppSettings` and `SettingsStore` (JSON file, safe writes).
+- `Platform/`: interfaces implemented by `Dashy.Windows`.
+
+## `src/Dashy.Windows`
+
+- `MonitorService.cs`, `WindowCoverageService.cs`, `GlobalShortcutService.cs`, `StartupService.cs`.
+- `AppWindows/CoverageRules.cs`: what counts as maximized or fullscreen. `WindowFilter.cs`: windows to ignore.
+- `Interop/`: native declarations and the hidden message window.
+
+## `src/Dashy.App`
+
+- `Hosting/NotchHost.cs`: connects services, controller and window. `SettingsSession.cs`: applies and saves changes.
+- `Shell/NotchShape.cs`: the fluid outline. `NotchLayout.cs`: size of each state. `NotchWindow.xaml`: the notch.
+- `Settings/SettingsWindow.xaml`: settings. `Strings.cs`: every text shown to the user.
+
+## Notes
+
+- `tests/` mirrors `src/`. The 80% coverage floor is enforced for `Dashy.Core` only.
+- Folders named `coverage` are ignored by git, so do not use that name for code.

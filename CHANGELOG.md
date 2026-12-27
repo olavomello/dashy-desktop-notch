@@ -6,3 +6,5 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 ## [Unreleased]
 ### Added
 - Initial project structure from ai-project-starter.
+- Notch with a clock that opens on hover or with a global shortcut, turns into a thin strip under maximized windows and hides under fullscreen ones.
+- Tray icon and settings for monitor, shortcut and starting with Windows.

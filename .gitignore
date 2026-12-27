@@ -2,7 +2,6 @@
 .agents/state/*
 !.agents/state/.gitkeep
 .agents/media/log.txt
-.agents/gate.conf
 .agents/locks/
 .agents/worktrees/
 .agents/log/
@@ -50,3 +49,9 @@ Thumbs.db
 *.key
 *.p12
 *.pfx
+
+# .NET build output and test results
+bin/
+obj/
+TestResults/
+coverage.*
