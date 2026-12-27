@@ -5,6 +5,7 @@
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 ![UI: WPF](https://img.shields.io/badge/UI-WPF-0C54C2)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **Stack:** C# / .NET 10 / WPF
 
@@ -25,8 +26,8 @@
 **Prerequisites:** Windows, the .NET 10 SDK, `git` and `node` 18 or newer. Shell scripts (`scripts/*.sh`) need `bash`; on Windows use **Git Bash** (the `bash` on PATH in PowerShell is the WSL stub and fails with `execvpe(/bin/bash) failed`).
 
 ```bash
-git clone <your-repo-url>
-cd <your-repo>
+git clone https://github.com/olavomello/windows-free-notch.git
+cd windows-free-notch
 ```
 
 The commands below apply once the solution exists.
@@ -88,7 +89,7 @@ node scripts/ai-dash.mjs   # serves ai-dash/ on 127.0.0.1, with a Settings area
 
 ## License
 
-_Choose a license and state it here (or add a `LICENSE` file)._
+[MIT](LICENSE)
 
 ---
 
