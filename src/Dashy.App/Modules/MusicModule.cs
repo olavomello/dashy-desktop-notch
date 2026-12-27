@@ -3,6 +3,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Dashy.App.Hosting;
 using Dashy.App.Panel;
+using Dashy.App.Spotify;
 using Dashy.Core.Media;
 using Dashy.Core.Notch;
 
@@ -14,15 +15,17 @@ internal sealed class MusicModule : INotchModule
     private readonly MusicView _view = new();
     private readonly MusicActivity _activityView = new();
     private readonly IMediaService _media;
+    private readonly SpotifyPlayer _spotify;
     private readonly ErrorLog _log;
     private byte[]? _coverBytes;
     private ImageSource? _cover;
 
-    public MusicModule(IMediaService media, SpotifyLink spotify, ErrorLog log)
+    public MusicModule(IMediaService media, SpotifyPlayer spotify, ErrorLog log)
     {
-        (_media, _log) = (media, log);
+        (_media, _spotify, _log) = (media, spotify, log);
         _view.Requested += async (_, command) => await _media.SendAsync(command);
         _view.OpenRequested += async (_, _) => _view.ShowOpened(await spotify.OpenAsync());
+        spotify.Changed += OnSpotifyChanged;
         _media.Changed += OnMediaChanged;
         Update();
     }
@@ -47,7 +50,13 @@ internal sealed class MusicModule : INotchModule
 
     public bool HasFailed { get; private set; }
 
-    public void Dispose() => _media.Changed -= OnMediaChanged;
+    public void Dispose()
+    {
+        _media.Changed -= OnMediaChanged;
+        _spotify.Changed -= OnSpotifyChanged;
+    }
+
+    private void OnSpotifyChanged(object? sender, EventArgs e) => _view.ShowSpotify(_spotify.IsOpen);
 
     private void OnMediaChanged(object? sender, EventArgs e) => _dispatcher.BeginInvoke(Update);
 

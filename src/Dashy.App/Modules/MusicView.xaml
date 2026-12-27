@@ -34,11 +34,14 @@
           <TextBlock x:Name="PositionText" Grid.Row="1" Margin="0,4,0,0" FontSize="11" Foreground="{DynamicResource Muted}" />
           <TextBlock x:Name="DurationText" Grid.Row="1" Margin="0,4,0,0" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource Muted}" />
         </Grid>
-        <StackPanel Margin="0,6,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
-          <Button x:Name="PreviousButton" Style="{DynamicResource IconButton}" Content="&#xE892;" AutomationProperties.Name="{x:Static app:Strings.PreviousTrack}" />
-          <Button x:Name="ToggleButton" Width="36" Margin="12,0" FontSize="18" Style="{DynamicResource IconButton}" />
-          <Button x:Name="NextButton" Style="{DynamicResource IconButton}" Content="&#xE893;" AutomationProperties.Name="{x:Static app:Strings.NextTrack}" />
-        </StackPanel>
+        <Grid Margin="0,6,0,0">
+          <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+            <Button x:Name="PreviousButton" Style="{DynamicResource IconButton}" Content="&#xE892;" AutomationProperties.Name="{x:Static app:Strings.PreviousTrack}" />
+            <Button x:Name="ToggleButton" Width="36" Margin="12,0" FontSize="18" Style="{DynamicResource IconButton}" />
+            <Button x:Name="NextButton" Style="{DynamicResource IconButton}" Content="&#xE893;" AutomationProperties.Name="{x:Static app:Strings.NextTrack}" />
+          </StackPanel>
+          <Button x:Name="MoreButton" HorizontalAlignment="Right" Style="{DynamicResource IconButton}" Content="&#xE8A7;" ToolTip="{x:Static app:Strings.ShowSpotify}" Visibility="Collapsed" AutomationProperties.Name="{x:Static app:Strings.ShowSpotify}" />
+        </Grid>
       </StackPanel>
     </Grid>
   </Grid>

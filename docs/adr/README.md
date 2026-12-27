@@ -2,10 +2,11 @@
 
 - [1. Record architecture decisions](./0001-record-architecture-decisions.md) — ?
 - [2. Enforce project rules with Claude Code hooks instead of convention-only text](./0002-enforce-project-rules-with-claude-code-hooks-instead-of-convention-only-text.md) — ?
-- [3. Measure real session usage with an optional Claude Code mod](./0003-measure-real-session-usage-with-an-optional-claude-code-mod.md) — Accepted
-- [4. Show live subagent activity from Claude Code hooks](./0004-show-live-subagent-activity-from-claude-code-hooks.md) — Accepted
-- [5. Offer AI Dash as a small desktop window, downloaded on first use](./0005-offer-ai-dash-as-a-small-desktop-window-downloaded-on-first-use.md) — Accepted. Approved by Olavo Mello (Administrator) on 2026-10-19; the approval was given in chat and recorded here by the agent at the Administrator's instruction.
-- [6. Use C# .NET 10 and WPF for the desktop app](./0006-use-c-net-10-and-wpf-for-the-desktop-app.md) — Accepted
-- [7. Verify .NET code in the gate and in CI on Windows](./0007-verify-net-code-in-the-gate-and-in-ci-on-windows.md) — Accepted
-- [8. Read the calendar from its private iCal link, without a calendar library](./0008-read-the-calendar-from-its-private-ical-link-without-a-calendar-library.md) — Accepted
-- [9. Sign in with Google to read the calendar](./0009-sign-in-with-google-to-read-the-calendar.md) — Accepted
+- [3. Measure real session usage with an optional Claude Code mod](./0003-measure-real-session-usage-with-an-optional-claude-code-mod.md) — ?
+- [4. Show live subagent activity from Claude Code hooks](./0004-show-live-subagent-activity-from-claude-code-hooks.md) — ?
+- [5. Offer AI Dash as a small desktop window, downloaded on first use](./0005-offer-ai-dash-as-a-small-desktop-window-downloaded-on-first-use.md) — ?
+- [6. Use C# .NET 10 and WPF for the desktop app](./0006-use-c-net-10-and-wpf-for-the-desktop-app.md) — ?
+- [7. Verify .NET code in the gate and in CI on Windows](./0007-verify-net-code-in-the-gate-and-in-ci-on-windows.md) — ?
+- [8. Read the calendar from its private iCal link, without a calendar library](./0008-read-the-calendar-from-its-private-ical-link-without-a-calendar-library.md) — ?
+- [9. Sign in with Google to read the calendar](./0009-sign-in-with-google-to-read-the-calendar.md) — ?
+- [10. Play Spotify in a window of the app with WebView2](./0010-play-spotify-in-a-window-of-the-app-with-webview2.md) — Accepted

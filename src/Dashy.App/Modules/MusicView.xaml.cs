@@ -23,6 +23,7 @@ internal sealed partial class MusicView : UserControl
         IsVisibleChanged += (_, _) => UpdateProgressTimer();
         NothingText.Text = Strings.NothingPlaying;
         OpenButton.Click += (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty);
+        MoreButton.Click += (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty);
         PreviousButton.Click += (_, _) => Requested?.Invoke(this, MediaCommand.Previous);
         ToggleButton.Click += (_, _) => Requested?.Invoke(this, MediaCommand.Toggle);
         NextButton.Click += (_, _) => Requested?.Invoke(this, MediaCommand.Next);
@@ -32,6 +33,13 @@ internal sealed partial class MusicView : UserControl
 
     /// <summary>The user wants to open Spotify.</summary>
     public event EventHandler? OpenRequested;
+
+    /// <summary>Offers the way back to Spotify while it runs, and to open it again when it is gone.</summary>
+    public void ShowSpotify(bool isRunning)
+    {
+        MoreButton.Visibility = isRunning ? Visibility.Visible : Visibility.Collapsed;
+        NothingText.Text = Strings.NothingPlaying;
+    }
 
     /// <summary>Tells what to do after trying to open Spotify.</summary>
     public void ShowOpened(bool hasOpened) => NothingText.Text = hasOpened ? Strings.SpotifyOpened : Strings.SpotifyNotOpened;

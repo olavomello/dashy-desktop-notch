@@ -20,6 +20,10 @@
   <ItemGroup Condition="Exists('google-client.json')">
     <EmbeddedResource Include="google-client.json" LogicalName="google-client.json" />
   </ItemGroup>
+  <!-- Shows Spotify inside the app (ADR 0010). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Dashy.Core\Dashy.Core.csproj" />
     <ProjectReference Include="..\Dashy.Windows\Dashy.Windows.csproj" />
