@@ -27,7 +27,7 @@
 ## `src/Dashy.Windows`
 
 - `MonitorService.cs`, `WindowCoverageService.cs`, `GlobalShortcutService.cs`, `StartupService.cs`.
-- `MediaService.cs`: follows the current media session, read by a single loop.
+- `MediaService.cs`: follows the current media session. `PlayerLoop.cs`: one reading at a time, tried again when the player was not ready.
 - `VolumeService.cs`: volume of a player in the Windows mixer. `Audio/AudioInterop.cs`: its native declarations.
 - `SecretStore.cs`: one secret, encrypted for the current user.
 - `AppWindows/CoverageRules.cs`: what counts as maximized or fullscreen. `WindowFilter.cs`: windows to ignore.
