@@ -11,11 +11,13 @@ internal sealed partial class SettingsWindow : Window
     private readonly SettingsSession _session;
     private readonly IMonitorService _monitors;
 
-    public SettingsWindow(SettingsSession session, IMonitorService monitors)
+    public SettingsWindow(SettingsSession session, IMonitorService monitors, IReadOnlyList<string> failedModules)
     {
         (_session, _monitors) = (session, monitors);
         InitializeComponent();
         FillMonitors();
+        FailedModules.Text = $"{Strings.ModuleFailed}: {string.Join(", ", failedModules)}.";
+        FailedModules.Visibility = failedModules.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         ShortcutBox.Text = ShortcutText.Format(session.Current.Shortcut);
         StartupBox.IsChecked = session.IsStartupEnabled;
 

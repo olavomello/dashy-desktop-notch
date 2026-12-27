@@ -3,7 +3,17 @@ namespace Dashy.App;
 /// <summary>Every text shown to the user.</summary>
 internal static class Strings
 {
-    public const string EmptyPanel = "Os módulos vão aparecer aqui.";
+    /// <summary>Language of the texts, for dates written in words. Hours follow the Windows format.</summary>
+    public static readonly System.Globalization.CultureInfo Culture = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+
+    public const string EmptyPanel = "Nada por aqui agora.";
+    public const string Music = "Música";
+    public const string UntitledTrack = "Sem título";
+    public const string Play = "Tocar";
+    public const string Pause = "Pausar";
+    public const string PreviousTrack = "Faixa anterior";
+    public const string NextTrack = "Próxima faixa";
+    public const string ModuleFailed = "Indisponível neste computador";
     public const string OpenSettings = "Configurações";
     public const string StartWithWindows = "Iniciar com o Windows";
     public const string Exit = "Sair";

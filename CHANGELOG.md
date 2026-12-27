@@ -8,3 +8,4 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - Initial project structure from ai-project-starter.
 - Notch with a clock that opens on hover or with a global shortcut, turns into a thin strip under maximized windows and hides under fullscreen ones.
 - Tray icon and settings for monitor, shortcut and starting with Windows.
+- Music module: cover, title, artist, progress and controls for the player Windows reports as current, and a playing indicator on the closed notch.

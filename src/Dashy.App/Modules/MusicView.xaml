@@ -1,0 +1,38 @@
+<UserControl x:Class="Dashy.App.Modules.MusicView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Dashy.App">
+  <Grid VerticalAlignment="Center">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="132" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+    <Border Width="112" Height="112" HorizontalAlignment="Left" Background="{DynamicResource Raised}" CornerRadius="12">
+      <Grid>
+        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                   FontFamily="{DynamicResource Icons}" FontSize="32" Foreground="{DynamicResource Muted}" Text="&#xE8D6;" />
+        <Border x:Name="Cover" CornerRadius="12" />
+      </Grid>
+    </Border>
+    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+      <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+      <TextBlock x:Name="ArtistText" Margin="0,2,0,0" FontSize="13" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" />
+      <Grid x:Name="Progress" Margin="0,12,0,0">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="3" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Border x:Name="Track" Background="{DynamicResource Pressed}" CornerRadius="1.5" />
+        <Border x:Name="Played" HorizontalAlignment="Left" Background="{DynamicResource Accent}" CornerRadius="1.5" />
+        <TextBlock x:Name="PositionText" Grid.Row="1" Margin="0,4,0,0" FontSize="11" Foreground="{DynamicResource Muted}" />
+        <TextBlock x:Name="DurationText" Grid.Row="1" Margin="0,4,0,0" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource Muted}" />
+      </Grid>
+      <StackPanel Margin="0,6,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
+        <Button x:Name="PreviousButton" Style="{DynamicResource IconButton}" Content="&#xE892;" AutomationProperties.Name="{x:Static app:Strings.PreviousTrack}" />
+        <Button x:Name="ToggleButton" Width="36" Margin="12,0" FontSize="18" Style="{DynamicResource IconButton}" />
+        <Button x:Name="NextButton" Style="{DynamicResource IconButton}" Content="&#xE893;" AutomationProperties.Name="{x:Static app:Strings.NextTrack}" />
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</UserControl>

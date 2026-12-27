@@ -1,0 +1,32 @@
+using System.Windows;
+using Dashy.Core.Notch;
+
+namespace Dashy.App.Panel;
+
+/// <summary>One module of the notch. Used from the UI thread only.</summary>
+internal interface INotchModule : IDisposable
+{
+    ModuleKind Kind { get; }
+
+    string Name { get; }
+
+    /// <summary>Character of the Windows icon font.</summary>
+    string Glyph { get; }
+
+    /// <summary>What the open panel shows.</summary>
+    FrameworkElement View { get; }
+
+    /// <summary>What the closed notch shows during an activity. Null for modules that have none.</summary>
+    FrameworkElement? ActivityView { get; }
+
+    /// <summary>False hides the module, such as when no player is open.</summary>
+    bool IsAvailable { get; }
+
+    bool HasActivity { get; }
+
+    /// <summary>True when the module cannot work on this computer.</summary>
+    bool HasFailed { get; }
+
+    /// <summary>Raised when any of the properties above changes.</summary>
+    event EventHandler? Changed;
+}

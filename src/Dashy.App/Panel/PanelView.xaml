@@ -1,0 +1,28 @@
+<UserControl x:Class="Dashy.App.Panel.PanelView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Dashy.App"
+             Width="552"
+             Height="160">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="168" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+    <DockPanel>
+      <StackPanel x:Name="Tabs" Margin="-8,0,0,0" DockPanel.Dock="Bottom" Orientation="Horizontal" />
+      <StackPanel>
+        <TextBlock x:Name="ClockText" FontSize="32" FontWeight="SemiBold" />
+        <TextBlock x:Name="DateText" FontSize="13" Foreground="{DynamicResource Accent}" />
+      </StackPanel>
+    </DockPanel>
+    <ContentControl x:Name="ModuleArea" Grid.Column="1" Focusable="False" />
+    <TextBlock x:Name="EmptyText"
+               Grid.Column="1"
+               VerticalAlignment="Center"
+               FontSize="13"
+               Foreground="{DynamicResource Muted}"
+               Text="{x:Static app:Strings.EmptyPanel}" />
+  </Grid>
+</UserControl>

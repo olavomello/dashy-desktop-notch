@@ -1,0 +1,76 @@
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Dashy.App.Hosting;
+using Dashy.App.Panel;
+using Dashy.Core.Media;
+using Dashy.Core.Notch;
+
+namespace Dashy.App.Modules;
+
+internal sealed class MusicModule : INotchModule
+{
+    private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
+    private readonly MusicView _view = new();
+    private readonly MusicActivity _activityView = new();
+    private readonly IMediaService _media;
+    private readonly ErrorLog _log;
+    private byte[]? _coverBytes;
+    private ImageSource? _cover;
+
+    public MusicModule(IMediaService media, ErrorLog log)
+    {
+        (_media, _log) = (media, log);
+        _view.Requested += async (_, command) => await _media.SendAsync(command);
+        _media.Changed += OnMediaChanged;
+        Update();
+    }
+
+    public event EventHandler? Changed;
+
+    public ModuleKind Kind => ModuleKind.Music;
+
+    public string Name => Strings.Music;
+
+    public string Glyph => "\uE8D6";
+
+    public FrameworkElement View => _view;
+
+    public FrameworkElement ActivityView => _activityView;
+
+    public bool IsAvailable { get; private set; }
+
+    public bool HasActivity { get; private set; }
+
+    public bool HasFailed { get; private set; }
+
+    public void Dispose() => _media.Changed -= OnMediaChanged;
+
+    private void OnMediaChanged(object? sender, EventArgs e) => _dispatcher.BeginInvoke(Update);
+
+    private void Update()
+    {
+        if (_media.Failure is { } failure && !HasFailed)
+        {
+            HasFailed = true;
+            _log.Write("media", failure);
+        }
+
+        var current = _media.Current;
+        IsAvailable = current is not null;
+        HasActivity = current is { IsPlaying: true };
+        if (current is not null)
+        {
+            if (!ReferenceEquals(current.Cover, _coverBytes))
+            {
+                _coverBytes = current.Cover;
+                _cover = CoverImage.Decode(_coverBytes);
+            }
+
+            _view.Show(current, _cover);
+            _activityView.Show(_cover);
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+}

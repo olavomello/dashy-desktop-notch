@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media.Animation;
+using Dashy.App.Panel;
 using Dashy.Core.Notch;
 using Dashy.Core.Platform;
 
@@ -29,12 +30,14 @@ internal sealed partial class NotchWindow : Window
 
         var size = NotchLayout.SizeOf(_state);
         (Body.Width, Body.Height) = (size.Width, size.Height);
-        ClockText.Opacity = 1;
-        Panel.Opacity = 0;
+        HideNow(Panel);
+        HideNow(Activity);
 
         Body.MouseEnter += (_, _) => PointerEntered?.Invoke(this, EventArgs.Empty);
         Body.MouseLeave += (_, _) => PointerLeft?.Invoke(this, EventArgs.Empty);
     }
+
+    public PanelView Modules => Panel;
 
     public event EventHandler? PointerEntered;
 
@@ -48,9 +51,12 @@ internal sealed partial class NotchWindow : Window
 
     public void ShowTime(DateTime now)
     {
-        ClockText.Text = PanelClock.Text = now.ToString("t", CultureInfo.CurrentCulture);
-        PanelDate.Text = now.ToString("D", CultureInfo.CurrentCulture);
+        ClockText.Text = now.ToString("t", CultureInfo.CurrentCulture);
+        Panel.ShowTime(now);
     }
+
+    /// <summary>Chooses what the closed notch shows beside the clock.</summary>
+    public void SetActivity(FrameworkElement? view) => Activity.Content = view;
 
     public void ShowState(NotchState state)
     {
@@ -66,8 +72,9 @@ internal sealed partial class NotchWindow : Window
         height.Completed += (_, _) => HideWhenDone();
         Body.BeginAnimation(WidthProperty, Animate(size.Width, ResizeTime));
         Body.BeginAnimation(HeightProperty, height);
-        ClockText.BeginAnimation(OpacityProperty, Animate(NotchLayout.IsClockVisible(state) ? 1 : 0, FadeTime));
-        Panel.BeginAnimation(OpacityProperty, Animate(NotchLayout.IsPanelVisible(state) ? 1 : 0, FadeTime));
+        Fade(ClockText, NotchLayout.IsClockVisible(state));
+        Fade(Activity, state == NotchState.Activity);
+        Fade(Panel, NotchLayout.IsPanelVisible(state));
     }
 
     protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
@@ -83,6 +90,28 @@ internal sealed partial class NotchWindow : Window
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
         };
+
+    private static void HideNow(UIElement element) => (element.Opacity, element.Visibility) = (0, Visibility.Hidden);
+
+    /// <summary>Also hides what faded out, so nothing keeps animating or updating behind the notch.</summary>
+    private static void Fade(UIElement element, bool isVisible)
+    {
+        if (isVisible)
+        {
+            element.Visibility = Visibility.Visible;
+        }
+
+        element.IsHitTestVisible = isVisible;
+        var fade = Animate(isVisible ? 1 : 0, FadeTime);
+        fade.Completed += (_, _) =>
+        {
+            if (!element.IsHitTestVisible)
+            {
+                element.Visibility = Visibility.Hidden;
+            }
+        };
+        element.BeginAnimation(OpacityProperty, fade);
+    }
 
     private void HideWhenDone()
     {

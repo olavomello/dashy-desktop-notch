@@ -1,0 +1,16 @@
+<UserControl x:Class="Dashy.App.Modules.MusicActivity"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:modules="clr-namespace:Dashy.App.Modules">
+  <Grid>
+    <Border Width="20" Height="20" HorizontalAlignment="Left" Background="{DynamicResource Raised}" CornerRadius="5">
+      <Grid>
+        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                   FontFamily="{DynamicResource Icons}" FontSize="10" Foreground="{DynamicResource Muted}" Text="&#xE8D6;" />
+        <Border x:Name="Cover" CornerRadius="5" />
+      </Grid>
+    </Border>
+    <modules:MusicBars HorizontalAlignment="Right" VerticalAlignment="Center" />
+  </Grid>
+</UserControl>
