@@ -1,12 +1,14 @@
 using System.IO;
 using System.Net.Http;
 using System.Windows;
+using Dashy.App.Clips;
 using Dashy.App.Hosting;
 using Dashy.App.Modules;
 using Dashy.App.Panel;
 using Dashy.App.Settings;
 using Dashy.App.Shell;
 using Dashy.App.Spotify;
+using Dashy.Core.Clips;
 using Dashy.Core.Media;
 using Dashy.Core.Focus;
 using Dashy.Core.Settings;
@@ -92,7 +94,7 @@ public sealed partial class App : Application, IDisposable
             GoogleClient.Load() is { } client ? Own(new GoogleApi(client, new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false })) : null,
             TimeProvider.System,
             log));
-        var modules = CreateModules(folder, log, tray, calendar);
+        var modules = CreateModules(folder, log, tray, calendar, session);
         var signIn = Own(new SignInSession(calendar, page => Browser.Open(page, log), log));
         void ShowSettings() => OpenSettings(session, monitors, calendar, signIn, log, modules);
         signIn.Finished += (_, _) => ShowSettings();
@@ -111,7 +113,7 @@ public sealed partial class App : Application, IDisposable
         }
     }
 
-    private IReadOnlyList<INotchModule> CreateModules(string folder, ErrorLog log, TrayIcon tray, CalendarSession calendar)
+    private IReadOnlyList<INotchModule> CreateModules(string folder, ErrorLog log, TrayIcon tray, CalendarSession calendar, SettingsSession session)
     {
         var time = TimeProvider.System;
         return
@@ -123,6 +125,7 @@ public sealed partial class App : Application, IDisposable
                 time)),
             Own(new CalendarModule(calendar, log)),
             Own(new ShelfModule(DataFileFor<ShelfData>("shelf.json", Strings.Shelf, data => data.Sanitize()))),
+            Own(new ClipboardModule(session, new PinnedClips(new SecretStore(Path.Combine(folder, "pinned.dat"), "Dashy.Clipboard")), log, tray.Warn)),
         ];
 
         DataFile<T> DataFileFor<T>(string file, string name, Func<T, T> sanitize)

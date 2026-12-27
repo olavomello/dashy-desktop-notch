@@ -96,6 +96,9 @@ internal sealed partial class NotchWindow : Window
         ShowClock();
     }
 
+    /// <summary>Gives the keyboard back to the app the user was in, when they were typing here.</summary>
+    public void EndTyping() => EndTyping(isLeaving: false);
+
     public void ShowState(NotchState state)
     {
         _state = state;

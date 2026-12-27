@@ -20,7 +20,7 @@
 - `Shelf/FileShelf.cs`: references to files, newest first.
 - `Media/SteadyMediaService.cs`: hides the short gap Windows reports between tracks.
 - `Calendar/`: `IcsCalendar` (reads iCal text), `RecurrenceRule`, `IcsTime` (time zones), `MeetingLink`, `Agenda`, `GoogleCalendarPage` (settings page and its addresses).
-- `src/Dashy.App/Shell/ClipboardWatcher.cs`: reads copied text, only while settings wait for the calendar address.
+- `Clips/`: `Clip` (what was copied and its kind), `ClipHistory` (order, limits, search) and `PinnedClips` (the only ones saved).
 - `Storage/JsonStore.cs`: one value in a local JSON file, with safe writes. `Settings/`: `AppSettings`.
 - `Platform/`: interfaces implemented by `Dashy.Windows`.
 
@@ -39,6 +39,8 @@
 - `Hosting/SignInSession.cs`: the sign-in in progress. `GoogleSignIn.cs`: its steps in the browser. `GoogleApi.cs` and `CalendarDownloader.cs`: the only network access.
 - `Shell/NotchShape.cs`: the fluid outline. `NotchLayout.cs`: size of each state. `NotchWindow.xaml`: the notch, which takes focus only while the user types in it.
 - `Shell/FileDropTarget.cs`: files dragged in, never as a move. `FileIcon.cs`: Explorer's icon of a file.
+- `Shell/ClipboardWatcher.cs`: tells when something is copied, for the clipboard card and while settings wait for the calendar address.
+- `Clips/`: the clipboard card. `ClipData.cs` reads and writes the clipboard and leaves out what is private.
 - `Panel/`: the open notch. `INotchModule.cs` is what a module offers to it.
 - `Modules/`: one module, its view and its activity view per feature.
 - `Shell/Styles.xaml`: colors and buttons.
