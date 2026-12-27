@@ -18,3 +18,4 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - Sign in with Google to connect the calendar, with permission only to read events. The iCal link stays for other calendars.
 - Every text is in English, whatever the Windows language.
 - Music player icon always in the notch, and Spotify in a window of Dashy: sign in once, pick a song, close the window and control it from the notch.
+- A mascot in the open notch, whose face follows the timer, tasks, calendar and music.

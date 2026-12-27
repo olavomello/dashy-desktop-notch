@@ -3,6 +3,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:Dashy.App"
+             xmlns:panel="clr-namespace:Dashy.App.Panel"
              Width="552"
              Height="160">
   <Grid>
@@ -12,10 +13,11 @@
     </Grid.ColumnDefinitions>
     <DockPanel>
       <StackPanel x:Name="Tabs" Margin="-8,0,0,0" DockPanel.Dock="Bottom" Orientation="Horizontal" />
-      <StackPanel>
+      <StackPanel DockPanel.Dock="Top">
         <TextBlock x:Name="ClockText" FontSize="32" FontWeight="SemiBold" />
         <TextBlock x:Name="DateText" FontSize="13" Foreground="{DynamicResource Accent}" />
       </StackPanel>
+      <panel:MascotView x:Name="Mascot" Margin="-10,3,0,-7" HorizontalAlignment="Left" IsHitTestVisible="False" />
     </DockPanel>
     <ContentControl x:Name="ModuleArea" Grid.Column="1" Focusable="False" />
     <TextBlock x:Name="EmptyText"

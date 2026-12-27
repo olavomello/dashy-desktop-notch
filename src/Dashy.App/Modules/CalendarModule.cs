@@ -20,7 +20,7 @@ internal sealed class CalendarModule : INotchModule
     {
         (_session, _log) = (session, log);
         _view.ConnectRequested += (_, _) => ConnectRequested?.Invoke(this, EventArgs.Empty);
-        _view.JoinRequested += (_, link) => Browser.Open(link, _log); // Core only offers known meeting services.
+        _view.JoinRequested += (_, link) => Join(link);
         _view.IsVisibleChanged += (_, _) => Update();
         _session.Changed += OnSessionChanged;
         _tick.Tick += (_, _) => Update();
@@ -29,6 +29,8 @@ internal sealed class CalendarModule : INotchModule
     }
 
     public event EventHandler? Changed;
+
+    public event EventHandler<MascotMood>? Reacted;
 
     /// <summary>The user wants to set up the calendar.</summary>
     public event EventHandler? ConnectRequested;
@@ -51,11 +53,22 @@ internal sealed class CalendarModule : INotchModule
 
     public bool HasFailed => false;
 
+    public MascotMood? Mood { get; private set; }
+
     public void Dispose()
     {
         _tick.Stop();
         _session.Changed -= OnSessionChanged;
     }
+
+    /// <param name="link">Core only offers known meeting services.</param>
+    private void Join(Uri link) => Reacted?.Invoke(this, Browser.Open(link, _log) ? MascotMood.Action : MascotMood.Confused);
+
+    private MascotMood? CurrentMood(bool isEventClose) =>
+        isEventClose ? MascotMood.Alert
+        : _session.Status.HasFailed ? MascotMood.Confused
+        : _session.IsConnected && _session.Status.UpdatedAt is null ? MascotMood.Thinking
+        : null;
 
     private void OnSessionChanged(object? sender, EventArgs e) => Update();
 
@@ -74,9 +87,10 @@ internal sealed class CalendarModule : INotchModule
             _activityView.Show(close.Title.Length > 0 ? close.Title : Strings.EventUntitled, EventText.Countdown(close, now));
         }
 
-        if (HasActivity != close is not null)
+        var mood = CurrentMood(close is not null);
+        if (HasActivity != close is not null || Mood != mood)
         {
-            HasActivity = !HasActivity;
+            (HasActivity, Mood) = (close is not null, mood);
             Changed?.Invoke(this, EventArgs.Empty);
         }
     }
