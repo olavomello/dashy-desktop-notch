@@ -1,4 +1,5 @@
 using System.Windows.Threading;
+using Dashy.App.Modules;
 using Dashy.App.Panel;
 using Dashy.App.Shell;
 using Dashy.Core.Notch;
@@ -18,7 +19,9 @@ internal sealed class NotchHost : IDisposable
     private readonly IGlobalShortcutService _shortcuts;
     private readonly SettingsSession _session;
     private readonly IReadOnlyList<INotchModule> _modules;
+    private readonly FileDropTarget _drops;
     private INotchModule? _active;
+    private NotchState _shown;
     private string? _monitorId;
 
     public NotchHost(
@@ -33,6 +36,9 @@ internal sealed class NotchHost : IDisposable
         _window.PointerEntered += (_, _) => _controller.PointerEntered();
         _window.PointerLeft += (_, _) => _controller.PointerLeft();
         _window.TypingChanged += (_, isTyping) => _controller.SetEditing(isTyping);
+        _drops = new FileDropTarget(_window.DropArea);
+        _drops.DragChanged += (_, isOver) => _controller.SetReceivingFile(isOver);
+        _drops.Dropped += OnFilesDropped;
         _controller.StateChanged += (_, _) => ShowState();
         _monitors.Changed += OnPlacementChanged;
         _session.Changed += OnPlacementChanged;
@@ -78,13 +84,24 @@ internal sealed class NotchHost : IDisposable
         UpdateActivity();
     }
 
+    private void OnFilesDropped(object? sender, IReadOnlyList<string> paths)
+    {
+        _modules.OfType<ShelfModule>().FirstOrDefault()?.Add(paths);
+        _controller.FileDropped();
+    }
+
     private void ShowState()
     {
-        if (_controller.State == NotchState.Open && _active is { } active)
+        if (_controller.State == NotchState.Receiving)
+        {
+            _window.Modules.Select(ModuleKind.Shelf);
+        }
+        else if (_controller.State == NotchState.Open && _shown != NotchState.Receiving && _active is { } active)
         {
             _window.Modules.Select(active.Kind);
         }
 
+        _shown = _controller.State;
         _window.ShowState(_controller.State);
     }
 

@@ -29,6 +29,13 @@ internal static class Strings
     public const string Dismiss = "Dispensar";
     public const string NewTask = "Nova tarefa";
     public const string RemoveTask = "Remover tarefa";
+    public const string Shelf = "Prateleira";
+    public const string ShelfEmpty = "Arraste arquivos para cá";
+    public const string ShelfOneFile = "1 item";
+    public const string ShelfManyFiles = "{0} itens";
+    public const string ShelfClear = "Limpar";
+    public const string ShelfRemove = "Tirar da prateleira";
+    public const string ShelfMissing = "não encontrado";
     public const string TimerData = "Timer";
     public const string TaskData = "Tarefas";
     public const string DataWasInvalid = "o arquivo estava inválido. Guardei uma cópia e comecei do zero.";

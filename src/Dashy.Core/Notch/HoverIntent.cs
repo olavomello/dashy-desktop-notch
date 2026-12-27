@@ -8,6 +8,7 @@ public sealed class HoverIntent : IDisposable
 {
     public static readonly TimeSpan OpenDelay = TimeSpan.FromMilliseconds(150);
     public static readonly TimeSpan CloseDelay = TimeSpan.FromMilliseconds(300);
+    public static readonly TimeSpan HoldTime = TimeSpan.FromSeconds(2);
 
     private readonly SynchronizationContext? _context = SynchronizationContext.Current;
     private readonly TimeProvider _time;
@@ -23,6 +24,14 @@ public sealed class HoverIntent : IDisposable
     public void PointerEntered() => Schedule(true, OpenDelay);
 
     public void PointerLeft() => Schedule(false, CloseDelay);
+
+    /// <summary>Active at once, for when the pointer is known to be there. It ends by itself unless the pointer moves.</summary>
+    public void Hold()
+    {
+        Cancel();
+        IsActive = true;
+        Schedule(false, HoldTime);
+    }
 
     /// <summary>Returns to inactive at once, without raising <see cref="Changed"/>.</summary>
     public void Reset()

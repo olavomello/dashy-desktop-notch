@@ -45,6 +45,13 @@ public sealed class NotchController : IDisposable
 
     public void SetReceivingFile(bool isReceiving) => Update(_inputs with { IsReceivingFile = isReceiving });
 
+    /// <summary>Keeps the notch open for a moment, so the user sees where the file went.</summary>
+    public void FileDropped()
+    {
+        _hover.Hold();
+        Update(_inputs with { IsReceivingFile = false, IsOpenedByPointer = true });
+    }
+
     public void SetEditing(bool isEditing) => Update(_inputs with { IsEditing = isEditing });
 
     public void Dispose()
