@@ -1,6 +1,9 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using Dashy.App.Hosting;
+using Dashy.App.Shell;
+using Dashy.Core.Calendar;
 using Dashy.Core.Platform;
 
 namespace Dashy.App.Settings;
@@ -11,10 +14,18 @@ internal sealed partial class SettingsWindow : Window
     private readonly SettingsSession _session;
     private readonly IMonitorService _monitors;
     private readonly CalendarSession _calendar;
+    private readonly Func<Uri, bool> _openPage;
+    private ClipboardWatcher? _clipboard;
 
-    public SettingsWindow(SettingsSession session, IMonitorService monitors, CalendarSession calendar, IReadOnlyList<string> failedModules)
+    /// <param name="openPage">Opens a page in the browser. False when it could not.</param>
+    public SettingsWindow(
+        SettingsSession session,
+        IMonitorService monitors,
+        CalendarSession calendar,
+        Func<Uri, bool> openPage,
+        IReadOnlyList<string> failedModules)
     {
-        (_session, _monitors, _calendar) = (session, monitors, calendar);
+        (_session, _monitors, _calendar, _openPage) = (session, monitors, calendar, openPage);
         InitializeComponent();
         FillMonitors();
         ShowCalendar();
@@ -24,9 +35,19 @@ internal sealed partial class SettingsWindow : Window
         StartupBox.IsChecked = session.IsStartupEnabled;
 
         MonitorBox.SelectionChanged += (_, _) => Report(_session.ChooseMonitor(((MonitorChoice)MonitorBox.SelectedItem).Id));
-        CalendarButton.Click += OnCalendarClicked;
+        OpenGoogleButton.Click += OnOpenGoogleClicked;
+        SaveButton.Click += (_, _) => Connect(CalendarBox.Password);
+        DisconnectButton.Click += (_, _) => Report(_calendar.RemoveLink());
+        _calendar.Changed += OnCalendarChanged;
         StartupBox.Click += OnStartupClicked;
         ShortcutBox.PreviewKeyDown += OnShortcutKeyDown;
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _calendar.Changed -= OnCalendarChanged;
+        StopWaiting();
+        base.OnClosed(e);
     }
 
     private void FillMonitors()
@@ -45,20 +66,60 @@ internal sealed partial class SettingsWindow : Window
 
     private void ShowCalendar()
     {
-        CalendarBox.Clear();
-        CalendarBox.Visibility = CalendarHint.Visibility = _calendar.HasLink ? Visibility.Collapsed : Visibility.Visible;
-        CalendarSaved.Visibility = _calendar.HasLink ? Visibility.Visible : Visibility.Collapsed;
-        CalendarButton.Content = _calendar.HasLink ? Strings.Disconnect : Strings.Save;
+        var status = _calendar.Status;
+        ConnectArea.Visibility = _calendar.HasLink ? Visibility.Collapsed : Visibility.Visible;
+        ConnectedArea.Visibility = _calendar.HasLink ? Visibility.Visible : Visibility.Collapsed;
+        CalendarStatusText.Text = status.UpdatedAt is not null
+            ? string.Format(CultureInfo.InvariantCulture, Strings.CalendarConnected, status.Events.Count)
+            : status.HasFailed ? Strings.CalendarUnreachable : Strings.CalendarChecking;
     }
 
-    private void OnCalendarClicked(object sender, RoutedEventArgs e)
+    private void OnCalendarChanged(object? sender, EventArgs e) => ShowCalendar();
+
+    private void OnOpenGoogleClicked(object sender, RoutedEventArgs e)
     {
-        var problem = _calendar.HasLink ? _calendar.RemoveLink() : _calendar.SetLink(CalendarBox.Password);
+        if (!_openPage(GoogleCalendarPage.For(EmailBox.Text)))
+        {
+            Report(Strings.CalendarNoBrowser);
+            return;
+        }
+
+        Report(null);
+        CalendarSteps.Text = $"{Strings.CalendarSteps}\n\n{Strings.CalendarWaiting}";
+        _clipboard ??= new ClipboardWatcher(this, OnCopied);
+    }
+
+    private void OnCopied(string text)
+    {
+        switch (GoogleCalendarPage.Identify(text))
+        {
+            case GoogleAddress.Secret:
+                Connect(text);
+                Activate();
+                break;
+            case GoogleAddress.Public:
+                Report(Strings.CalendarIsPublic);
+                Activate();
+                break;
+        }
+    }
+
+    private void Connect(string link)
+    {
+        var problem = _calendar.SetLink(link);
         Report(problem);
         if (problem is null)
         {
-            ShowCalendar();
+            CalendarBox.Clear();
+            StopWaiting();
         }
+    }
+
+    private void StopWaiting()
+    {
+        _clipboard?.Dispose();
+        _clipboard = null;
+        CalendarSteps.Text = Strings.CalendarSteps;
     }
 
     private void OnStartupClicked(object sender, RoutedEventArgs e)

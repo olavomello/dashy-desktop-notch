@@ -17,15 +17,30 @@
     <TextBox x:Name="ShortcutBox" IsReadOnly="True" />
     <TextBlock Margin="0,6,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.ShortcutHint}" TextWrapping="Wrap" />
     <CheckBox x:Name="StartupBox" Margin="0,18,0,0" Content="{x:Static app:Strings.StartWithWindows}" />
-    <Label Margin="0,18,0,0" Padding="0,0,0,6" Content="A_genda" Target="{Binding ElementName=CalendarBox}" />
-    <DockPanel>
-      <Button x:Name="CalendarButton" Margin="8,0,0,0" DockPanel.Dock="Right" />
-      <Grid>
-        <PasswordBox x:Name="CalendarBox" />
-        <TextBlock x:Name="CalendarSaved" VerticalAlignment="Center" Text="{x:Static app:Strings.CalendarLinkSaved}" />
-      </Grid>
+    <TextBlock Margin="0,22,0,8" FontSize="16" FontWeight="SemiBold" Text="{x:Static app:Strings.Calendar}" />
+    <DockPanel x:Name="ConnectedArea">
+      <Button x:Name="DisconnectButton" Margin="8,0,0,0" Content="{x:Static app:Strings.Disconnect}" DockPanel.Dock="Right" />
+      <TextBlock x:Name="CalendarStatusText" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
     </DockPanel>
-    <TextBlock x:Name="CalendarHint" Margin="0,6,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.CalendarLinkHint}" TextWrapping="Wrap" />
+    <StackPanel x:Name="ConnectArea">
+      <Label Padding="0,0,0,6" Content="{x:Static app:Strings.CalendarEmail}" Target="{Binding ElementName=EmailBox}" />
+      <DockPanel>
+        <Button x:Name="OpenGoogleButton" Margin="8,0,0,0" Content="{x:Static app:Strings.CalendarOpenGoogle}" DockPanel.Dock="Right" />
+        <TextBox x:Name="EmailBox" />
+      </DockPanel>
+      <TextBlock x:Name="CalendarSteps" Margin="0,6,0,0" FontSize="12" Text="{x:Static app:Strings.CalendarSteps}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <Expander Margin="0,8,0,0" Header="{x:Static app:Strings.CalendarOtherWays}">
+        <StackPanel Margin="0,8,0,0">
+          <TextBlock FontSize="12" Text="{x:Static app:Strings.CalendarNoSecret}" TextWrapping="Wrap" />
+          <Label Margin="0,12,0,0" Padding="0,0,0,6" Content="{x:Static app:Strings.CalendarPaste}" Target="{Binding ElementName=CalendarBox}" />
+          <DockPanel>
+            <Button x:Name="SaveButton" Margin="8,0,0,0" Content="{x:Static app:Strings.Save}" DockPanel.Dock="Right" />
+            <PasswordBox x:Name="CalendarBox" />
+          </DockPanel>
+        </StackPanel>
+      </Expander>
+      <TextBlock Margin="0,8,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.CalendarPrivacy}" TextWrapping="Wrap" />
+    </StackPanel>
     <TextBlock x:Name="FailedModules" Margin="0,18,0,0" Opacity="0.7" TextWrapping="Wrap" />
     <TextBlock x:Name="Message" Margin="0,16,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Visibility="Collapsed"
                AutomationProperties.LiveSetting="Assertive" />
