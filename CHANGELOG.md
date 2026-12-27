@@ -22,6 +22,8 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - Clipboard card: what you copied lately as cards that look like the text, link, color, image or file. Search, filter by kind, click to copy, drag out or pin.
 - Volume of the player in the music card, with mute and the mouse wheel.
 - Ten color themes for the notch, in the settings.
+- A soft bell when a timer ends.
 
 ### Fixed
 - The music card no longer stops until a restart when a player gives an empty answer. It tries again by itself.
+- The cursor of a new task starts where the hint starts, not over it.

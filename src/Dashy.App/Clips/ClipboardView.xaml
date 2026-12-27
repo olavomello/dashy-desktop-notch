@@ -136,7 +136,7 @@
           <Grid>
             <TextBlock x:Name="Hint" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"
                        Text="{x:Static app:Strings.ClipSearch}" TextTrimming="CharacterEllipsis" />
-            <TextBox x:Name="SearchBox" Padding="4,0" FontSize="12" Style="{DynamicResource PlainTextBox}" AutomationProperties.Name="{x:Static app:Strings.ClipSearch}" />
+            <TextBox x:Name="SearchBox" FontSize="12" Style="{DynamicResource PlainTextBox}" AutomationProperties.Name="{x:Static app:Strings.ClipSearch}" />
           </Grid>
         </DockPanel>
       </Border>

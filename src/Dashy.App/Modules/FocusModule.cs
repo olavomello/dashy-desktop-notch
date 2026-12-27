@@ -13,6 +13,7 @@ internal sealed class FocusModule : INotchModule
     private static readonly TimeSpan TickMargin = TimeSpan.FromMilliseconds(15);
 
     private readonly DispatcherTimer _tick = new();
+    private readonly SoundPlayer _doneSound = OpenDoneSound();
     private readonly FocusActivity _activityView = new();
     private readonly FocusTimer _timer;
     private readonly FocusView _view;
@@ -28,7 +29,7 @@ internal sealed class FocusModule : INotchModule
 
         _timer.Changed += (_, _) => timerFile.Save(_timer.State);
         _timer.Changed += (_, _) => ShowTimer();
-        _timer.Finished += (_, _) => SystemSounds.Asterisk.Play();
+        _timer.Finished += (_, _) => _doneSound.Play();
         _tasks.Changed += (_, _) => taskFile.Save(_tasks.Data);
         _tasks.Changed += (_, _) => _view.ShowTasks();
         _tasks.Changed += (_, _) => ReactToTasks();
@@ -59,7 +60,15 @@ internal sealed class FocusModule : INotchModule
 
     public MascotMood? Mood { get; private set; }
 
-    public void Dispose() => _tick.Stop();
+    public void Dispose()
+    {
+        _tick.Stop();
+        _doneSound.Dispose();
+    }
+
+    /// <summary>A soft bell of three notes, for when a timer ends.</summary>
+    internal static SoundPlayer OpenDoneSound() =>
+        new(Application.GetResourceStream(new Uri("pack://application:,,,/Dashy;component/Assets/Sounds/TimerDone.wav")).Stream);
 
     private void Tick()
     {
