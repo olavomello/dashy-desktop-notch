@@ -1,6 +1,6 @@
 # Dashy v1 design
 
-**Status:** draft, waiting for the Administrator's review.
+**Status:** approved by the Administrator on 2026-12-27, with fluid edges and a movable notch added.
 
 Dashy is one lean notch for Windows with four modules: music, focus and tasks, calendar and a file
 shelf. It is built for personal use first. It competes by being small and well made, not by feature count.
@@ -29,7 +29,14 @@ Rules:
 - Transparent areas let clicks through to the window behind.
 - It appears on the primary monitor. The user can choose another one. If that monitor is unplugged, it
   returns to the primary one.
-- Look: black, rounded lower corners and one accent color.
+- Look: black, fluid edges and one accent color.
+- **Fluid edges:** the top corners flare outward, so the notch flows out of the screen edge instead of
+  looking pasted on. The bottom corners are larger, soft continuous curves, not plain circular arcs. The
+  shape stays fluid in every frame of the open and close animation. Starting values from the prototype: a
+  12 px flare, and a bottom curve of 62% of the height, up to 30 px.
+- **Movable (Phase 6):** the user can press and drag the notch to move it out of the way. It slides along the
+  top edge, because its shape is attached to that edge. The position is remembered for each monitor and can
+  be reset to the center from the tray menu. A short movement threshold keeps clicks from becoming drags.
 
 ## Modules
 
@@ -96,6 +103,9 @@ The Administrator judged the animation good. Frames were counted as produced by 
 display. Not confirmed yet: keeping focus on a real click, file drag, other display scales and a second
 monitor. Phase 1 checks the window items and Phase 4 the drag.
 
+The fluid edges were measured afterwards, redrawing the shape in every frame: 56 frames per second and 6%
+late, the same as plain rounded corners.
+
 Consequence: continuous animations, such as the music bars, are limited to 20 frames per second.
 
 ## Phases
@@ -110,7 +120,7 @@ Each phase gets its own implementation plan.
 | 3. Focus and tasks | Full module | Timers and tasks survive an app restart |
 | 4. File shelf | Drag in and out | Works with Explorer, a browser and email |
 | 5. Calendar | Full module | Recurring events and time zones are correct |
-| 6. Finish | Animation polish, resource use, installer | A week of use without a crash |
+| 6. Finish | Movable notch, animation polish, resource use, installer | A week of use without a crash |
 
 ## Risks and prerequisites
 
