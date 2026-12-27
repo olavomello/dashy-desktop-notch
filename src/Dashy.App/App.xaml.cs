@@ -6,6 +6,7 @@ using Dashy.App.Modules;
 using Dashy.App.Panel;
 using Dashy.App.Settings;
 using Dashy.App.Shell;
+using Dashy.App.Spotify;
 using Dashy.Core.Media;
 using Dashy.Core.Focus;
 using Dashy.Core.Settings;
@@ -59,6 +60,12 @@ public sealed partial class App : Application, IDisposable
             ? folder
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Dashy");
 
+    /// <summary>Mostly a cache, so it does not follow the user to other computers.</summary>
+    private static string SpotifyFolder() =>
+        Environment.GetEnvironmentVariable(DataFolderVariable) is { Length: > 0 } folder
+            ? Path.Combine(folder, "Spotify")
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Dashy", "Spotify");
+
     private T Own<T>(T resource)
         where T : IDisposable
     {
@@ -109,7 +116,7 @@ public sealed partial class App : Application, IDisposable
         var time = TimeProvider.System;
         return
         [
-            Own(new MusicModule(Own(new SteadyMediaService(new MediaService(), TimeProvider.System)), new SpotifyLink(AppLinks.HasAppAsync, link => Browser.Open(link, log), log), log)),
+            Own(new MusicModule(Own(new SteadyMediaService(new MediaService(), TimeProvider.System)), Own(new SpotifyPlayer(SpotifyFolder(), page => Browser.Open(page, log), log)), log)),
             Own(new FocusModule(
                 DataFileFor<FocusState>("timer.json", Strings.TimerData, state => state.Sanitize()),
                 DataFileFor<TaskData>("tasks.json", Strings.TaskData, data => data.Sanitize()),

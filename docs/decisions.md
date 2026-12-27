@@ -10,3 +10,4 @@ Append only. One line each: `YYYY-MM-DD — decision — reason`.
 - 2026-12-27 — Sign in with Google is the main way to connect the calendar, read-only and without a package — the iCal link is hidden in company accounts (ADR 0009)
 - 2026-12-27 — Every text of the app and of its pages is always in English, whatever the Windows language — asked by the Administrator
 - 2026-12-27 — Spotify is controlled through Windows, without its Web API — the API needs a Premium account and allows 5 users per app in development mode, and the Windows media session already works for everyone
+- 2026-12-27 — Spotify runs in a window of Dashy with WebView2 instead of the browser — asked by the Administrator (ADR 0010)
