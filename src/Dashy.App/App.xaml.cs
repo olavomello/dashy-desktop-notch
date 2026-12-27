@@ -86,7 +86,9 @@ public sealed partial class App : Application, IDisposable
             TimeProvider.System,
             log));
         var modules = CreateModules(folder, log, tray, calendar);
-        void ShowSettings() => OpenSettings(session, monitors, calendar, log, modules);
+        var signIn = Own(new SignInSession(calendar, page => Browser.Open(page, log), log));
+        void ShowSettings() => OpenSettings(session, monitors, calendar, signIn, log, modules);
+        signIn.Finished += (_, _) => ShowSettings();
         var notch = Own(new NotchHost(monitors, coverage, shortcuts, session, modules));
         notch.ProblemFound += (_, problem) => tray.Warn(problem);
         tray.CenterRequested += (_, _) => notch.Center();
@@ -136,12 +138,13 @@ public sealed partial class App : Application, IDisposable
         }
     }
 
-    private void OpenSettings(SettingsSession session, MonitorService monitors, CalendarSession calendar, ErrorLog log, IReadOnlyList<INotchModule> modules)
+    private void OpenSettings(
+        SettingsSession session, MonitorService monitors, CalendarSession calendar, SignInSession signIn, ErrorLog log, IReadOnlyList<INotchModule> modules)
     {
         if (_settingsWindow is null)
         {
             _settingsWindow = new SettingsWindow(
-                session, monitors, calendar, page => Browser.Open(page, log), log, [.. modules.Where(m => m.HasFailed).Select(m => m.Name)]);
+                session, monitors, calendar, signIn, page => Browser.Open(page, log), [.. modules.Where(m => m.HasFailed).Select(m => m.Name)]);
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             _settingsWindow.Show();
         }

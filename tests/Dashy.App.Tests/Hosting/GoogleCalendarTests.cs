@@ -87,6 +87,47 @@ public sealed class GoogleCalendarTests : IDisposable
     }
 
     [Fact]
+    public async Task A_finished_sign_in_connects_the_calendar()
+    {
+        using var signIn = SignIn(Browser(state => $"code=certo&state={state}"));
+        var finished = 0;
+        signIn.Finished += (_, _) => finished++;
+
+        await signIn.StartAsync();
+
+        Assert.True(_session.IsConnected);
+        Assert.Null(signIn.Problem);
+        Assert.False(signIn.IsRunning);
+        Assert.Equal(1, finished);
+    }
+
+    [Fact]
+    public async Task A_refused_sign_in_tells_why()
+    {
+        using var signIn = SignIn(Browser(state => $"error=access_denied&state={state}"));
+
+        await signIn.StartAsync();
+
+        Assert.False(_session.IsConnected);
+        Assert.Equal(Strings.SignInRefused, signIn.Problem);
+    }
+
+    [Fact]
+    public async Task A_cancelled_sign_in_says_nothing_and_can_start_again()
+    {
+        using var signIn = SignIn(_ => true);
+        signIn.Finished += (_, _) => Assert.Fail("There is no result to show.");
+        var running = signIn.StartAsync();
+        Assert.True(signIn.IsRunning);
+
+        signIn.Cancel();
+        await running;
+
+        Assert.False(signIn.IsRunning);
+        Assert.Null(signIn.Problem);
+    }
+
+    [Fact]
     public async Task Shows_events_from_every_page_and_reuses_the_access()
     {
         Assert.Null(_session.SetGoogle("duradouro"));
@@ -146,6 +187,8 @@ public sealed class GoogleCalendarTests : IDisposable
         Assert.Equal(new GoogleClient("a", "b"), GoogleClient.Parse(file));
         Assert.Null(GoogleClient.Parse(other));
     }
+
+    private SignInSession SignIn(Func<Uri, bool> browser) => new(_session, browser, new ErrorLog(Path.Combine(_folder, "dashy.log")));
 
     private sealed class FakeGoogle : HttpMessageHandler
     {
