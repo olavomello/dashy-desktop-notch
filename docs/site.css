@@ -1,0 +1,69 @@
+:root {
+  --sky: #cfdff2;
+  --paper: #f3f7fc;
+  --ink: #13233d;
+  --quiet: #47597a;
+  --link: #1846b8;
+  --notch: #000;
+  --notch-quiet: #a9b4c6;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(var(--sky), var(--paper) 34rem);
+  color: var(--ink);
+  font: 1.0625rem/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+a { color: var(--link); text-underline-offset: .2em; }
+a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+
+h1, h2 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; line-height: 1.15; text-wrap: balance; }
+
+/* The notch hangs from the top edge, with the same flowing shoulders as the app. */
+.notch {
+  position: relative;
+  width: min(46rem, calc(100% - 4rem));
+  margin: 0 auto;
+  padding: 1.5rem 2.25rem 1.75rem;
+  border-radius: 0 0 2rem 2rem;
+  background: var(--notch);
+  color: #fff;
+}
+.notch::before, .notch::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.notch::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 1.47rem, var(--notch) 1.5rem); }
+.notch::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 1.47rem, var(--notch) 1.5rem); }
+
+.modules { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 2.5rem; padding: 0; list-style: none; }
+.modules strong { display: block; font-weight: 600; }
+.modules span { color: var(--notch-quiet); font-size: .9375rem; line-height: 1.45; display: block; }
+
+.slim { width: 13rem; padding: .5rem 1rem .65rem; border-radius: 0 0 1.25rem 1.25rem; text-align: center; }
+.slim a { color: #fff; text-decoration: none; font-weight: 600; }
+.slim a:focus-visible { outline-color: #fff; }
+
+main { width: min(42rem, calc(100% - 3rem)); margin: 0 auto; padding: 4rem 0; }
+.home h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); font-weight: 650; letter-spacing: -.02em; }
+.lead { margin-top: 1.25rem; font-size: 1.25rem; line-height: 1.5; color: var(--quiet); }
+main h2 { margin: 2.5rem 0 .5rem; font-size: 1.375rem; }
+main p + p, main ul, main ul + p { margin-top: .75rem; }
+main ul { padding-left: 1.25rem; }
+main li + li { margin-top: .35rem; }
+.policy h1 { font-size: 2.25rem; }
+.date { color: var(--quiet); }
+
+footer { width: min(42rem, calc(100% - 3rem)); margin: 0 auto; padding: 0 0 3rem; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
+
+@media (max-width: 36rem) {
+  .notch:not(.slim) { padding: 1.25rem 1.5rem 1.5rem; }
+  .modules { grid-template-columns: 1fr; gap: 1rem; }
+  main { padding: 2.75rem 0; }
+}
