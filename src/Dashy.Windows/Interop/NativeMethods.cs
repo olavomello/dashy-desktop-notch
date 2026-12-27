@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace Dashy.Windows.Interop;
 
@@ -82,6 +83,20 @@ internal static class NativeMethods
     internal static extern uint GetWindowThreadProcessId(nint window, out uint processId);
 
     [DllImport(User32, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    internal static extern int GetWindowTextW(nint window, [Out] char[] text, int capacity);
+
+    [DllImport(User32, ExactSpelling = true)]
+    internal static extern nint GetWindow(nint window, uint relation);
+
+    [DllImport(User32, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool SetForegroundWindow(nint window);
+
+    [DllImport(User32, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool ShowWindow(nint window, int command);
+
+    [DllImport(User32, CharSet = CharSet.Unicode, ExactSpelling = true)]
     internal static extern int GetClassNameW(nint window, [Out] char[] name, int capacity);
 
     [DllImport(User32, ExactSpelling = true)]
@@ -109,6 +124,23 @@ internal static class NativeMethods
     [DllImport(User32, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool UnhookWinEvent(nint hook);
+
+    // Processes
+
+    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    internal static extern SafeFileHandle CreateToolhelp32Snapshot(uint flags, uint process);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool Process32FirstW(SafeFileHandle snapshot, ref ProcessEntry entry);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool Process32NextW(SafeFileHandle snapshot, ref ProcessEntry entry);
+
+    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool GetNamedPipeClientProcessId(SafePipeHandle pipe, out uint process);
 
     // Monitors
 

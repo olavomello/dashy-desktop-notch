@@ -1,8 +1,10 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
+using Dashy.App.Agents;
 using Dashy.App.Hosting;
 using Dashy.App.Shell;
+using Dashy.Core.Agents;
 using Dashy.Core.Calendar;
 using Dashy.Core.Platform;
 using Dashy.Core.Settings;
@@ -16,6 +18,7 @@ internal sealed partial class SettingsWindow : Window
     private readonly IMonitorService _monitors;
     private readonly CalendarSession _calendar;
     private readonly SignInSession _signIn;
+    private readonly IReadOnlyList<AgentConnection> _agents;
     private readonly Func<Uri, bool> _openPage;
     private ClipboardWatcher? _clipboard;
 
@@ -25,15 +28,17 @@ internal sealed partial class SettingsWindow : Window
         IMonitorService monitors,
         CalendarSession calendar,
         SignInSession signIn,
+        IReadOnlyList<AgentConnection> agents,
         Func<Uri, bool> openPage,
         IReadOnlyList<string> failedModules)
     {
-        (_session, _monitors, _calendar, _signIn, _openPage) = (session, monitors, calendar, signIn, openPage);
+        (_session, _monitors, _calendar, _signIn, _agents, _openPage) = (session, monitors, calendar, signIn, agents, openPage);
         InitializeComponent();
         MaxHeight = SystemParameters.WorkArea.Height; // It scrolls on small screens.
         FillMonitors();
         ShowCalendar();
         ShowSignIn();
+        ShowAgents();
         FailedModules.Text = $"{Strings.ModuleFailed}: {string.Join(", ", failedModules)}.";
         FailedModules.Visibility = failedModules.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         ShortcutBox.Text = ShortcutText.Format(session.Current.Shortcut);
@@ -157,6 +162,19 @@ internal sealed partial class SettingsWindow : Window
         _clipboard?.Dispose();
         _clipboard = null;
         CalendarSteps.Text = Strings.CalendarSteps;
+    }
+
+    private void ShowAgents() => AgentList.ItemsSource = _agents.Select(a => new AgentChoice(a)).ToList();
+
+    private void OnAgentClicked(object sender, RoutedEventArgs e)
+    {
+        var agent = ((AgentChoice)((FrameworkElement)sender).DataContext).Connection;
+        var isConnecting = !agent.HasEntries;
+        var problem = isConnecting ? agent.Connect() : agent.Disconnect();
+        Report(problem);
+        AgentHint.Text = problem is not null || !isConnecting ? Strings.AgentsPrivacy
+            : agent.Agent == AgentKind.Codex ? Strings.AgentCodexTrust : Strings.AgentClaudeNext;
+        ShowAgents();
     }
 
     private void OnStartupClicked(object sender, RoutedEventArgs e)

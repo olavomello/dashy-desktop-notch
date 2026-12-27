@@ -23,6 +23,7 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - Volume of the player in the music card, with mute and the mouse wheel.
 - Ten color themes for the notch, in the settings.
 - A soft bell when a timer ends.
+- Agents card: what Claude Code and Codex are doing, and their permission requests, which open the notch and can be allowed or denied there. Each agent is connected in the settings.
 
 ### Fixed
 - The music card no longer stops until a restart when a player gives an empty answer. It tries again by itself.

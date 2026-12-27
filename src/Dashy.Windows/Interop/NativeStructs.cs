@@ -111,3 +111,20 @@ internal struct DisplayTargetName
     [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
     public string DevicePath;
 }
+
+[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+internal struct ProcessEntry
+{
+    public uint Size;
+    public uint Usage;
+    public uint Id;
+    public nuint DefaultHeap;
+    public uint Module;
+    public uint Threads;
+    public uint Parent;
+    public int Priority;
+    public uint Flags;
+
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
+    public string Name;
+}

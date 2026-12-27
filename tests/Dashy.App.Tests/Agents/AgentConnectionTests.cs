@@ -1,0 +1,74 @@
+using System.IO;
+using Dashy.App.Agents;
+using Dashy.App.Hosting;
+using Dashy.Core.Agents;
+
+namespace Dashy.App.Tests.Agents;
+
+public sealed class AgentConnectionTests : IDisposable
+{
+    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("dashy-agents-");
+    private readonly string _path;
+    private readonly AgentConnection _connection;
+
+    public AgentConnectionTests()
+    {
+        _path = Path.Combine(_folder.FullName, "settings.json");
+        _connection = new AgentConnection(AgentKind.Claude, _path, @"C:\Dashy\Dashy.Hook.exe", new ErrorLog(Path.Combine(_folder.FullName, "log")));
+    }
+
+    public void Dispose() => _folder.Delete(recursive: true);
+
+    [Fact]
+    public void Keeps_a_copy_of_the_file_from_before()
+    {
+        File.WriteAllText(_path, """{"theme":"dark"}""");
+
+        Assert.Null(_connection.Connect());
+        Assert.Null(_connection.Connect());
+
+        Assert.True(_connection.IsConnected);
+        Assert.Contains("dark", File.ReadAllText(_path), StringComparison.Ordinal);
+        Assert.Equal("""{"theme":"dark"}""", File.ReadAllText(_path + ".before-dashy"));
+
+        Assert.Null(_connection.Disconnect());
+        Assert.False(_connection.HasEntries);
+        Assert.Equal(2, _folder.GetFiles().Length);
+    }
+
+    [Fact]
+    public void Starts_the_file_when_there_is_none()
+    {
+        Assert.False(_connection.IsConnected);
+        Assert.Null(_connection.Connect());
+        Assert.True(_connection.IsConnected);
+    }
+
+    [Fact]
+    public void Leaves_a_file_it_does_not_understand_alone()
+    {
+        File.WriteAllText(_path, "{ // mine\n}");
+
+        Assert.Contains(_path, _connection.Connect(), StringComparison.Ordinal);
+
+        Assert.Equal("{ // mine\n}", File.ReadAllText(_path));
+        Assert.DoesNotContain(_folder.GetFiles(), f => f.Extension == ".tmp");
+    }
+
+    [Fact]
+    public void Says_when_the_file_cannot_be_written()
+    {
+        File.WriteAllText(_path, "{}");
+        using (File.Open(_path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Assert.NotNull(_connection.Connect());
+        }
+
+        Assert.Equal("{}", File.ReadAllText(_path));
+        Assert.DoesNotContain(_folder.GetFiles(), f => f.Extension == ".tmp");
+    }
+
+    [Fact]
+    public void Knows_when_the_agent_is_not_there() =>
+        Assert.False(new AgentConnection(AgentKind.Codex, Path.Combine(_folder.FullName, "none", "hooks.json"), "", new ErrorLog("")).IsFound);
+}
