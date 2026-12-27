@@ -7,4 +7,5 @@ public enum ModuleKind
     Calendar,
     Shelf,
     Clipboard,
+    Agents,
 }

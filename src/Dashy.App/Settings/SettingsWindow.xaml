@@ -95,6 +95,22 @@
         </Expander>
         <TextBlock Margin="0,8,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.CalendarPrivacy}" TextWrapping="Wrap" />
       </StackPanel>
+      <TextBlock Margin="0,22,0,8" FontSize="16" FontWeight="SemiBold" Text="{x:Static app:Strings.Agents}" />
+      <ItemsControl x:Name="AgentList" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <DockPanel Margin="0,0,0,8">
+              <Button Margin="8,0,0,0" MinWidth="96" Click="OnAgentClicked" Content="{Binding Action}" DockPanel.Dock="Right" IsEnabled="{Binding CanAct}"
+                      AutomationProperties.Name="{Binding ActionName}" />
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}" />
+                <TextBlock FontSize="12" Opacity="0.7" Text="{Binding Status}" />
+              </StackPanel>
+            </DockPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock x:Name="AgentHint" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.AgentsPrivacy}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
       <TextBlock x:Name="FailedModules" Margin="0,18,0,0" Opacity="0.7" TextWrapping="Wrap" />
       <TextBlock x:Name="Message" Margin="0,16,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Visibility="Collapsed"
                  AutomationProperties.LiveSetting="Assertive" />

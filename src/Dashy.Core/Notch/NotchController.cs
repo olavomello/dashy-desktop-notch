@@ -18,10 +18,18 @@ public sealed class NotchController : IDisposable
 
     public NotchState State { get; private set; } = NotchState.Rest;
 
+    public bool IsEditing => _inputs.IsEditing;
+
     public void PointerEntered() => _hover.PointerEntered();
 
     public void PointerLeft()
     {
+        // The user saw what it opened for and left. A quick pass on the way to somewhere else does not count.
+        if (_inputs.IsAlerting && _hover.IsActive)
+        {
+            Update(_inputs with { IsAlerting = false, IsOpenedByPointer = true });
+        }
+
         // Opened by shortcut and then visited: leaving closes it like any other visit.
         if (_inputs.IsOpenedByShortcut)
         {
@@ -39,8 +47,11 @@ public sealed class NotchController : IDisposable
     {
         var open = State is not (NotchState.Open or NotchState.Receiving);
         _hover.Reset();
-        Update(_inputs with { IsOpenedByShortcut = open, IsOpenedByPointer = false, IsEditing = false });
+        Update(_inputs with { IsOpenedByShortcut = open, IsOpenedByPointer = false, IsEditing = false, IsAlerting = false });
     }
+
+    /// <summary>Opens by itself until the user visits it or the reason is gone. Never over a fullscreen app.</summary>
+    public void SetAlert(bool isAlerting) => Update(_inputs with { IsAlerting = isAlerting });
 
     public void SetCoverage(WindowCoverage coverage) => Update(_inputs with { Coverage = coverage });
 

@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Dashy.App/Dashy.App.csproj" />
     <Project Path="src/Dashy.Core/Dashy.Core.csproj" />
+    <Project Path="src/Dashy.Hook/Dashy.Hook.csproj" />
     <Project Path="src/Dashy.Windows/Dashy.Windows.csproj" />
   </Folder>
   <Folder Name="/tests/">

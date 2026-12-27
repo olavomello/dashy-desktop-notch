@@ -17,7 +17,7 @@ public static class NotchStateResolver
             return NotchState.Receiving;
         }
 
-        if (inputs.IsOpenedByPointer || inputs.IsOpenedByShortcut || inputs.IsEditing)
+        if (inputs.IsOpenedByPointer || inputs.IsOpenedByShortcut || inputs.IsEditing || inputs.IsAlerting)
         {
             return NotchState.Open;
         }

@@ -45,6 +45,9 @@
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Back" Property="Opacity" Value="0.85" />
             </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Back" Property="Opacity" Value="0.35" />
+            </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -110,9 +113,9 @@
     <Setter Property="FontSize" Value="15" />
     <Setter Property="Foreground" Value="{DynamicResource Muted}" />
     <Setter Property="Height" Value="30" />
-    <Setter Property="Margin" Value="2,0" />
+    <Setter Property="Margin" Value="1,0" />
     <Setter Property="Template" Value="{StaticResource NotchButtonTemplate}" />
-    <Setter Property="Width" Value="32" />
+    <Setter Property="Width" Value="28" />
     <Style.Triggers>
       <Trigger Property="IsChecked" Value="True">
         <Setter Property="Foreground" Value="{DynamicResource Accent}" />

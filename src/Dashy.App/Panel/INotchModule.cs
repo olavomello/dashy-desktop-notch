@@ -39,6 +39,13 @@ internal interface INotchModule : IDisposable
     /// <summary>Raised when any of the properties above changes.</summary>
     event EventHandler? Changed;
 
+    /// <summary>The user is needed now, so the notch opens by itself for as long as the activity lasts.</summary>
+    event EventHandler? Called
+    {
+        add { }
+        remove { }
+    }
+
     /// <summary>The user got what they came for, so the keyboard goes back to the app they were using.</summary>
     event EventHandler? Finished
     {

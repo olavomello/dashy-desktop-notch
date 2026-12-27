@@ -29,6 +29,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Dashy.Core\Dashy.Core.csproj" />
+    <!-- Put next to the app, for the agents to run (ADR 0011). -->
+    <ProjectReference Include="..\Dashy.Hook\Dashy.Hook.csproj" />
     <ProjectReference Include="..\Dashy.Windows\Dashy.Windows.csproj" />
   </ItemGroup>
 </Project>

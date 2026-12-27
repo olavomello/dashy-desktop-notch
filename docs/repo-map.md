@@ -23,6 +23,7 @@
 - `Clips/`: `Clip` (what was copied and its kind), `ClipHistory` (order, limits, search) and `PinnedClips` (the only ones saved).
 - `Storage/JsonStore.cs`: one value in a local JSON file, with safe writes. `Settings/`: `AppSettings` and `CardTheme`.
 - `Platform/`: interfaces implemented by `Dashy.Windows`.
+- `Agents/`: events, requests and sessions of coding agents. `AgentHooks.cs`: the entries in their settings files.
 
 ## `src/Dashy.Windows`
 
@@ -31,7 +32,12 @@
 - `VolumeService.cs`: volume of a player in the Windows mixer. `Audio/AudioInterop.cs`: its native declarations.
 - `SecretStore.cs`: one secret, encrypted for the current user.
 - `AppWindows/CoverageRules.cs`: what counts as maximized or fullscreen. `WindowFilter.cs`: windows to ignore.
+- `Agents/AgentPipe.cs`: where agents talk to Dashy. `AgentProcess.cs`: the program and window behind a session.
 - `Interop/`: native declarations and the hidden message window.
+
+## `src/Dashy.Hook`
+
+- `Program.cs`: the console program that agents run. It passes an event to Dashy and prints the answer (ADR 0011).
 
 ## `src/Dashy.App`
 
@@ -42,6 +48,7 @@
 - `Shell/FileDropTarget.cs`: files dragged in, never as a move. `FileIcon.cs`: Explorer's icon of a file.
 - `Shell/ClipboardWatcher.cs`: tells when something is copied, for the clipboard card and while settings wait for the calendar address.
 - `Clips/`: the clipboard card. `ClipData.cs` reads and writes the clipboard and leaves out what is private.
+- `Agents/`: the agents card. `AgentDesk.cs` holds each request until the user answers. `AgentConnection.cs` changes the files of the agents.
 - `Panel/`: the open notch. `INotchModule.cs` is what a module offers to it.
 - `Modules/`: one module, its view and its activity view per feature.
 - `Shell/Styles.xaml`: buttons, fields and tabs.

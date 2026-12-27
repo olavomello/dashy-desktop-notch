@@ -1,4 +1,5 @@
 using System.Windows.Threading;
+using Dashy.App.Agents;
 using Dashy.App.Modules;
 using Dashy.App.Panel;
 using Dashy.App.Shell;
@@ -54,6 +55,7 @@ internal sealed class NotchHost : IDisposable
             _window.Modules.Add(module);
             module.Changed += OnModuleChanged;
             module.Reacted += OnReacted;
+            module.Called += OnCalled;
             module.Finished += OnModuleFinished;
         }
 
@@ -78,6 +80,7 @@ internal sealed class NotchHost : IDisposable
         {
             module.Changed -= OnModuleChanged;
             module.Reacted -= OnReacted;
+            module.Called -= OnCalled;
             module.Finished -= OnModuleFinished;
         }
 
@@ -108,6 +111,17 @@ internal sealed class NotchHost : IDisposable
     }
 
     private void OnReacted(object? sender, MascotMood mood) => _window.Modules.React(mood);
+
+    private void OnCalled(object? sender, EventArgs e)
+    {
+        // Never under the user's typing.
+        if (!_controller.IsEditing)
+        {
+            _window.Modules.Select(((INotchModule)sender!).Kind);
+        }
+
+        _controller.SetAlert(true);
+    }
 
     private void OnModuleFinished(object? sender, EventArgs e) => _window.EndTyping();
 
@@ -152,7 +166,7 @@ internal sealed class NotchHost : IDisposable
 
     private void UpdateActivity()
     {
-        var kind = ActivityResolver.Resolve(IsActive(ModuleKind.Calendar), IsActive(ModuleKind.Focus), IsActive(ModuleKind.Music));
+        var kind = ActivityResolver.Resolve(IsActive(ModuleKind.Agents), IsActive(ModuleKind.Calendar), IsActive(ModuleKind.Focus), IsActive(ModuleKind.Music));
         var active = _modules.FirstOrDefault(m => m.Kind == kind);
         if (active != _active)
         {
@@ -164,6 +178,10 @@ internal sealed class NotchHost : IDisposable
         }
 
         _controller.SetActivity(active is not null);
+        if (kind != ModuleKind.Agents)
+        {
+            _controller.SetAlert(false);
+        }
 
         bool IsActive(ModuleKind candidate) => _modules.Any(m => m.Kind == candidate && m.HasActivity);
     }
@@ -185,7 +203,9 @@ internal sealed class NotchHost : IDisposable
     {
         if (_monitorId is { } id)
         {
-            _controller.SetCoverage(_coverage.GetCoverage(id));
+            var coverage = _coverage.GetCoverage(id);
+            _controller.SetCoverage(coverage);
+            _modules.OfType<AgentsModule>().FirstOrDefault()?.SetReachable(coverage != WindowCoverage.Fullscreen);
         }
     }
 }

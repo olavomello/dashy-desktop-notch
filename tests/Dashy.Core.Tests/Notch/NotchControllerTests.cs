@@ -30,6 +30,49 @@ public sealed class NotchControllerTests : IDisposable
     }
 
     [Fact]
+    public void An_alert_opens_it_until_the_user_visits_it()
+    {
+        _controller.SetAlert(true);
+        Assert.Equal(NotchState.Open, _controller.State);
+
+        _controller.PointerEntered();
+        _controller.PointerLeft();
+        _time.Advance(1000);
+        Assert.Equal(NotchState.Open, _controller.State);
+
+        OpenByPointer();
+        _controller.PointerLeft();
+        Assert.Equal(NotchState.Open, _controller.State);
+        _time.Advance(300);
+        Assert.Equal(NotchState.Rest, _controller.State);
+    }
+
+    [Fact]
+    public void An_alert_that_ends_closes_it_unless_the_pointer_is_there()
+    {
+        _controller.SetAlert(true);
+        _controller.SetAlert(false);
+        Assert.Equal(NotchState.Rest, _controller.State);
+
+        _controller.SetAlert(true);
+        OpenByPointer();
+        _controller.SetAlert(false);
+        Assert.Equal(NotchState.Open, _controller.State);
+    }
+
+    [Fact]
+    public void An_alert_can_be_closed_by_the_shortcut_and_stays_hidden_over_fullscreen()
+    {
+        _controller.SetAlert(true);
+        _controller.ToggleByShortcut();
+        Assert.Equal(NotchState.Rest, _controller.State);
+
+        _controller.SetCoverage(WindowCoverage.Fullscreen);
+        _controller.SetAlert(true);
+        Assert.Equal(NotchState.Hidden, _controller.State);
+    }
+
+    [Fact]
     public void A_brief_pass_does_not_open_it()
     {
         _controller.PointerEntered();

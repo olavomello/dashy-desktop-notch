@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="..\Dashy.Core.Tests\ManualTime.cs" Link="ManualTime.cs" />
     <ProjectReference Include="..\..\src\Dashy.App\Dashy.App.csproj" />
   </ItemGroup>
   <ItemGroup>

@@ -9,6 +9,9 @@ public sealed record NotchInputs
 
     public bool IsOpenedByShortcut { get; init; }
 
+    /// <summary>Something needs an answer, so the notch opened by itself.</summary>
+    public bool IsAlerting { get; init; }
+
     /// <summary>The user is typing in the notch, so it must not close under the text.</summary>
     public bool IsEditing { get; init; }
 

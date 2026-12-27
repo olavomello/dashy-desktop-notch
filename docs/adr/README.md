@@ -9,4 +9,5 @@
 - [7. Verify .NET code in the gate and in CI on Windows](./0007-verify-net-code-in-the-gate-and-in-ci-on-windows.md) — ?
 - [8. Read the calendar from its private iCal link, without a calendar library](./0008-read-the-calendar-from-its-private-ical-link-without-a-calendar-library.md) — ?
 - [9. Sign in with Google to read the calendar](./0009-sign-in-with-google-to-read-the-calendar.md) — ?
-- [10. Play Spotify in a window of the app with WebView2](./0010-play-spotify-in-a-window-of-the-app-with-webview2.md) — Accepted
+- [10. Play Spotify in a window of the app with WebView2](./0010-play-spotify-in-a-window-of-the-app-with-webview2.md) — ?
+- [11. Let coding agents talk to Dashy through their hooks and a local pipe](./0011-let-coding-agents-talk-to-dashy-through-their-hooks-and-a-local-pipe.md) — Accepted

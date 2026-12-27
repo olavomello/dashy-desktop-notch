@@ -22,6 +22,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $Destination = [IO.Path]::GetFullPath($Destination).TrimEnd('\')
 $exe = Join-Path $Destination 'Dashy.exe'
+$old = "$Destination.old"
 $shortcut = Join-Path $ShortcutFolder 'Dashy.lnk'
 # Proves that a folder was made by this script, so nothing else is ever deleted.
 $marker = Join-Path $Destination '.dashy-install'
@@ -39,6 +40,39 @@ function Assert-OwnFolder {
     }
 }
 
+# A connected agent may be running Dashy.Hook.exe for a moment. The folder can be moved away even so, and what is
+# in use is removed when it is free.
+function Move-InstalledFolder {
+    if (Test-Path $old) {
+        Remove-OldFolder
+        if (Test-Path $old) {
+            throw 'Nothing was changed.'
+        }
+    }
+
+    Move-Item $Destination $old
+}
+
+function Remove-OldFolder {
+    if (-not (Test-Path (Join-Path $old '.dashy-install'))) {
+        throw "The folder $old is in the way. Remove it and try again."
+    }
+
+    for ($try = 1; $try -le 20; $try++) {
+        try {
+            # The marker goes last, so a folder left behind is still known as ours.
+            Get-ChildItem $old -Force | Where-Object Name -ne '.dashy-install' | Remove-Item -Recurse -Force
+            Remove-Item $old -Recurse -Force
+            return
+        }
+        catch {
+            Start-Sleep -Milliseconds 500
+        }
+    }
+
+    Write-Warning "Some files in $old are still in use. Close your agents and run this again."
+}
+
 function Install-App {
     $project = Join-Path $PSScriptRoot '..\src\Dashy.App\Dashy.App.csproj'
     $build = "$Destination.new"
@@ -54,7 +88,7 @@ function Install-App {
 
         New-Item -ItemType File -Path (Join-Path $build '.dashy-install') | Out-Null
         if (Test-Path $Destination) {
-            Remove-Item $Destination -Recurse -Force
+            Move-InstalledFolder
         }
 
         Move-Item $build $Destination
@@ -69,6 +103,10 @@ function Install-App {
     $link.TargetPath = $exe
     $link.WorkingDirectory = $Destination
     $link.Save()
+    if (Test-Path $old) {
+        Remove-OldFolder
+    }
+
     Write-Output "Installed in $Destination. Open Dashy from the Start menu."
 }
 
@@ -76,6 +114,9 @@ function Uninstall-App {
     if (-not (Test-Path $marker)) {
         throw "There is no installation in $Destination."
     }
+
+    # Takes Dashy out of the settings of the connected agents.
+    Start-Process $exe -ArgumentList 'agent-disconnect' -Wait
 
     $startup = (Get-ItemProperty $runKey -Name Dashy -ErrorAction SilentlyContinue).Dashy
     if ($startup -eq "`"$exe`"") {
@@ -86,7 +127,8 @@ function Uninstall-App {
         Remove-Item $shortcut
     }
 
-    Remove-Item $Destination -Recurse -Force
+    Move-InstalledFolder
+    Remove-OldFolder
     Write-Output "Removed. Your settings and tasks are still in $(Join-Path $env:APPDATA 'Dashy')."
 }
 

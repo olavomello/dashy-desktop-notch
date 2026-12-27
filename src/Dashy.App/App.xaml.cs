@@ -1,6 +1,7 @@
 using System.IO;
 using System.Net.Http;
 using System.Windows;
+using Dashy.App.Agents;
 using Dashy.App.Clips;
 using Dashy.App.Hosting;
 using Dashy.App.Modules;
@@ -16,13 +17,14 @@ using Dashy.Core.Settings;
 using Dashy.Core.Shelf;
 using Dashy.Core.Storage;
 using Dashy.Windows;
+using Dashy.Windows.Agents;
 
 namespace Dashy.App;
 
 public sealed partial class App : Application, IDisposable
 {
-    /// <summary>Optional folder for settings and the log, instead of the user's application data.</summary>
-    private const string DataFolderVariable = "DASHY_DATA_FOLDER";
+    /// <summary>What the uninstaller asks for, before the files are gone.</summary>
+    private const string DisconnectVerb = "agent-disconnect";
 
     private readonly Stack<IDisposable> _resources = new();
     private Mutex? _singleInstance;
@@ -42,6 +44,12 @@ public sealed partial class App : Application, IDisposable
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args is [DisconnectVerb])
+        {
+            Shutdown(DisconnectAgents());
+            return;
+        }
+
         _singleInstance = new Mutex(initiallyOwned: false, @"Local\Dashy.SingleInstance", out var isFirst);
         if (!isFirst)
         {
@@ -58,16 +66,15 @@ public sealed partial class App : Application, IDisposable
         base.OnExit(e);
     }
 
-    private static string DataFolder() =>
-        Environment.GetEnvironmentVariable(DataFolderVariable) is { Length: > 0 } folder
-            ? folder
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Dashy");
-
     /// <summary>Mostly a cache, so it does not follow the user to other computers.</summary>
     private static string SpotifyFolder() =>
-        Environment.GetEnvironmentVariable(DataFolderVariable) is { Length: > 0 } folder
+        Environment.GetEnvironmentVariable(DataFolder.Variable) is { Length: > 0 } folder
             ? Path.Combine(folder, "Spotify")
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Dashy", "Spotify");
+
+    /// <summary>Returns how many could not be disconnected.</summary>
+    private static int DisconnectAgents() =>
+        AgentConnection.All(new ErrorLog(Path.Combine(DataFolder.Path, "dashy.log"))).Count(a => a.HasEntries && a.Disconnect() is not null);
 
     private T Own<T>(T resource)
         where T : IDisposable
@@ -78,7 +85,7 @@ public sealed partial class App : Application, IDisposable
 
     private void Compose()
     {
-        var folder = DataFolder();
+        var folder = DataFolder.Path;
         var log = new ErrorLog(Path.Combine(folder, "dashy.log"));
         DispatcherUnhandledException += (_, e) => log.Write("unhandled", e.Exception);
 
@@ -98,7 +105,8 @@ public sealed partial class App : Application, IDisposable
             log));
         var modules = CreateModules(folder, log, tray, calendar, session);
         var signIn = Own(new SignInSession(calendar, page => Browser.Open(page, log), log));
-        void ShowSettings() => OpenSettings(session, monitors, calendar, signIn, log, modules);
+        var agents = AgentConnection.All(log);
+        void ShowSettings() => OpenSettings(session, monitors, calendar, signIn, agents, log, modules);
         signIn.Finished += (_, _) => ShowSettings();
         var notch = Own(new NotchHost(monitors, coverage, shortcuts, session, modules));
         notch.ProblemFound += (_, problem) => tray.Warn(problem);
@@ -106,6 +114,7 @@ public sealed partial class App : Application, IDisposable
 
         tray.SettingsRequested += (_, _) => ShowSettings();
         modules.OfType<CalendarModule>().Single().ConnectRequested += (_, _) => ShowSettings();
+        modules.OfType<AgentsModule>().Single().ConnectRequested += (_, _) => ShowSettings();
         tray.ExitRequested += (_, _) => Shutdown();
         tray.StartupToggled += (_, _) => WarnIf(tray, session.SetStartup(!session.IsStartupEnabled));
         WarnIf(tray, ProblemWith(loaded.Status));
@@ -142,6 +151,7 @@ public sealed partial class App : Application, IDisposable
             Own(new CalendarModule(calendar, log)),
             Own(new ShelfModule(DataFileFor<ShelfData>("shelf.json", Strings.Shelf, data => data.Sanitize()))),
             Own(new ClipboardModule(session, new PinnedClips(new SecretStore(Path.Combine(folder, "pinned.dat"), "Dashy.Clipboard")), log, tray.Warn)),
+            Own(new AgentsModule(AgentPipe.NameFor(folder), AgentConnection.All(log), time, log)),
         ];
 
         DataFile<T> DataFileFor<T>(string file, string name, Func<T, T> sanitize)
@@ -165,12 +175,12 @@ public sealed partial class App : Application, IDisposable
     }
 
     private void OpenSettings(
-        SettingsSession session, MonitorService monitors, CalendarSession calendar, SignInSession signIn, ErrorLog log, IReadOnlyList<INotchModule> modules)
+        SettingsSession session, MonitorService monitors, CalendarSession calendar, SignInSession signIn, IReadOnlyList<AgentConnection> agents, ErrorLog log, IReadOnlyList<INotchModule> modules)
     {
         if (_settingsWindow is null)
         {
             _settingsWindow = new SettingsWindow(
-                session, monitors, calendar, signIn, page => Browser.Open(page, log), [.. modules.Where(m => m.HasFailed).Select(m => m.Name)]);
+                session, monitors, calendar, signIn, agents, page => Browser.Open(page, log), [.. modules.Where(m => m.HasFailed).Select(m => m.Name)]);
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             _settingsWindow.Show();
         }
