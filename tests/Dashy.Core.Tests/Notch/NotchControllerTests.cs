@@ -167,4 +167,15 @@ public sealed class NotchControllerTests : IDisposable
 
         Assert.Equal(NotchState.Open, _controller.State);
     }
+
+    [Fact]
+    public void Dragging_does_not_open_it()
+    {
+        _controller.PointerEntered();
+        _time.Advance(100);
+        _controller.DragStarted();
+        _time.Advance(1000);
+
+        Assert.Equal(NotchState.Rest, _controller.State);
+    }
 }

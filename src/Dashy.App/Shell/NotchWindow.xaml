@@ -15,7 +15,7 @@
         Topmost="True"
         UseLayoutRounding="True"
         WindowStyle="None">
-  <shell:NotchBody x:Name="Body" HorizontalAlignment="Center" VerticalAlignment="Top">
+  <shell:NotchBody x:Name="Body" HorizontalAlignment="Left" VerticalAlignment="Top">
     <Grid>
       <TextBlock x:Name="ClockText"
                  HorizontalAlignment="Center"

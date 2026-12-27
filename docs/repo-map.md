@@ -6,17 +6,19 @@
 ## Entry points
 
 - `src/Dashy.App/App.xaml.cs`: single instance, creates the services and connects everything.
+- `scripts/install.ps1`: installs, updates or removes the app for the current user.
 - `scripts/gate.sh`, configured by `.agents/gate.conf`: the one verification command.
 
 ## `src/Dashy.Core` (no Windows or WPF)
 
 - `Notch/NotchStateResolver.cs`: state precedence, a pure function of `NotchInputs`.
 - `Notch/NotchController.cs`: collects events and raises state changes. `HoverIntent.cs` holds the pointer delays.
-- `Notch/NotchPlacement.cs`: which monitor and where on its top edge.
+- `Notch/NotchPlacement.cs`: which monitor, where on its top edge, and dragging along it.
 - `Notch/ActivityResolver.cs`: which module the closed notch shows.
 - `Media/`: what is playing and its position over time.
 - `Focus/`: `FocusTimer` (Pomodoro and one-off timer, by end time) and `TaskList`.
 - `Shelf/FileShelf.cs`: references to files, newest first.
+- `Media/SteadyMediaService.cs`: hides the short gap Windows reports between tracks.
 - `Calendar/`: `IcsCalendar` (reads iCal text), `RecurrenceRule`, `IcsTime` (time zones), `MeetingLink`, `Agenda`.
 - `Storage/JsonStore.cs`: one value in a local JSON file, with safe writes. `Settings/`: `AppSettings`.
 - `Platform/`: interfaces implemented by `Dashy.Windows`.

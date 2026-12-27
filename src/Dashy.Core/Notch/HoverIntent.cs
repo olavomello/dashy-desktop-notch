@@ -23,6 +23,9 @@ public sealed class HoverIntent : IDisposable
 
     public void PointerEntered() => Schedule(true, OpenDelay);
 
+    /// <summary>Forgets a pointer that just arrived, without closing what is open.</summary>
+    public void Ignore() => Cancel();
+
     public void PointerLeft() => Schedule(false, CloseDelay);
 
     /// <summary>Active at once, for when the pointer is known to be there. It ends by itself unless the pointer moves.</summary>

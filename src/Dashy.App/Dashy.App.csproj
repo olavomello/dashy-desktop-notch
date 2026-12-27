@@ -6,6 +6,7 @@
     <!-- Only for the tray icon, which WPF does not offer. -->
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>Dashy</AssemblyName>
+    <ApplicationIcon>Dashy.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- The manifest declares per-monitor scaling, which WPF reads from there. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>

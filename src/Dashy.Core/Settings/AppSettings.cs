@@ -20,6 +20,11 @@ public sealed record AppSettings
 
     public double GetPosition(string monitorId) => Positions.GetValueOrDefault(monitorId, CenterPosition);
 
+    public AppSettings WithPosition(string monitorId, double position) => this with
+    {
+        Positions = position == CenterPosition ? Positions.Remove(monitorId) : Positions.SetItem(monitorId, position),
+    };
+
     /// <summary>Replaces values that a hand-edited file could make unusable.</summary>
     internal AppSettings Sanitize() => this with
     {

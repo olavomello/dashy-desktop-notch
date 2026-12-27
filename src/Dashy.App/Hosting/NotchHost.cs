@@ -4,6 +4,7 @@ using Dashy.App.Panel;
 using Dashy.App.Shell;
 using Dashy.Core.Notch;
 using Dashy.Core.Platform;
+using Dashy.Core.Settings;
 
 namespace Dashy.App.Hosting;
 
@@ -35,6 +36,8 @@ internal sealed class NotchHost : IDisposable
         _clock = new MinuteClock(_window.ShowTime);
         _window.PointerEntered += (_, _) => _controller.PointerEntered();
         _window.PointerLeft += (_, _) => _controller.PointerLeft();
+        _window.DragStarted += (_, _) => _controller.DragStarted();
+        _window.Moved += (_, position) => MoveTo(position);
         _window.TypingChanged += (_, isTyping) => _controller.SetEditing(isTyping);
         _drops = new FileDropTarget(_window.DropArea);
         _drops.DragChanged += (_, isOver) => _controller.SetReceivingFile(isOver);
@@ -55,6 +58,11 @@ internal sealed class NotchHost : IDisposable
         Place();
         _window.ShowState(_controller.State);
     }
+
+    /// <summary>Raised with a message when the new position could not be saved.</summary>
+    public event EventHandler<string>? ProblemFound;
+
+    public void Center() => MoveTo(AppSettings.CenterPosition);
 
     public void Dispose()
     {
@@ -77,6 +85,14 @@ internal sealed class NotchHost : IDisposable
     private void OnCoverageChanged(object? sender, EventArgs e) => _dispatcher.BeginInvoke(UpdateCoverage);
 
     private void OnShortcutPressed(object? sender, EventArgs e) => _dispatcher.BeginInvoke(_controller.ToggleByShortcut);
+
+    private void MoveTo(double position)
+    {
+        if (_monitorId is { } id && _session.MoveNotch(id, position) is { } problem)
+        {
+            ProblemFound?.Invoke(this, problem);
+        }
+    }
 
     private void OnModuleChanged(object? sender, EventArgs e)
     {

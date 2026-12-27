@@ -21,6 +21,8 @@ internal sealed class SettingsSession(
 
     public string? ChooseMonitor(string? monitorId) => Apply(Current with { MonitorId = monitorId });
 
+    public string? MoveNotch(string monitorId, double position) => Apply(Current.WithPosition(monitorId, position));
+
     public string? ChangeShortcut(Shortcut shortcut)
     {
         if (shortcut.Modifiers == ShortcutModifiers.None)
