@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ApplicationIcon>..\Dashy.App\Dashy.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dashy.Desktop.Tests" />
+  </ItemGroup>
+  <!-- The interface for macOS and Linux (ADR 0014). -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <!-- Its only job is to report each build to the makers of Avalonia, so it stays out. -->
+    <PackageReference Include="Avalonia.BuildServices" Version="12.0.0" ExcludeAssets="all" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- Files of the Windows app that do not depend on WPF. Both apps are built from the same ones. -->
+  <ItemGroup>
+    <Compile Include="..\Dashy.App\Strings.cs" Link="Shared\Strings.cs" />
+    <Compile Include="..\Dashy.App\Hosting\*.cs" Exclude="..\Dashy.App\Hosting\NotchHost.cs" Link="Shared\%(Filename)%(Extension)" />
+    <Compile Include="..\Dashy.App\Modules\ClockFormat.cs;..\Dashy.App\Modules\EventText.cs;..\Dashy.App\Modules\FocusText.cs" Link="Shared\%(Filename)%(Extension)" />
+    <Compile Include="..\Dashy.App\Shell\Browser.cs" Link="Shared\Browser.cs" />
+    <AvaloniaResource Include="..\Dashy.App\Dashy.ico" Link="Assets\Dashy.ico" />
+    <AvaloniaResource Include="..\Dashy.App\Assets\Mascot\01\*.png" Link="Assets\Mascot\%(Filename)%(Extension)" />
+    <Content Include="..\Dashy.App\Assets\Sounds\TimerDone.wav" Link="TimerDone.wav" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Not in the repository. Without it the app cannot sign in to Google (ADR 0009). -->
+  <ItemGroup Condition="Exists('..\Dashy.App\google-client.json')">
+    <EmbeddedResource Include="..\Dashy.App\google-client.json" LogicalName="google-client.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Dashy.Core\Dashy.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Installs, opens, uses and removes Dashy on macOS or Linux, and takes pictures of the screen.
+# Made for CI. It uses the real place of the installation, so it refuses to run over an existing one.
+#
+#   bash scripts/try-desktop.sh <folder for the pictures>
+set -euo pipefail
+
+pictures="${1:?Say where to put the pictures.}"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+mkdir -p "$pictures"
+DASHY_DATA_FOLDER="$(mktemp -d)"
+export DASHY_DATA_FOLDER
+log="$pictures/app.txt"
+
+fail() { echo "FAILED: $1" >&2; cat "$log" "$DASHY_DATA_FOLDER/dashy.log" >&2 2> /dev/null || true; exit 1; }
+
+if [ "$(uname -s)" = "Darwin" ]; then
+  app="$HOME/Applications/Dashy.app"
+  program="$app/Contents/MacOS/Dashy.Desktop"
+  picture() { screencapture -x "$pictures/$1.png" || echo "No picture: this computer does not allow it."; }
+  # In points, from the top left.
+  point_at() {
+    swift - "$1" "$2" << 'SWIFT'
+import CoreGraphics
+import Foundation
+let size = CGDisplayBounds(CGMainDisplayID())
+let x = size.width / 2 + Double(CommandLine.arguments[1])!
+let target = CGPoint(x: x, y: Double(CommandLine.arguments[2])!)
+for step in 0...10 {
+    let p = CGPoint(x: target.x, y: target.y + Double(10 - step))
+    CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
+    usleep(20_000)
+}
+SWIFT
+  }
+  top=40
+else
+  app="${XDG_DATA_HOME:-$HOME/.local/share}/dashy"
+  program="$app/Dashy.Desktop"
+  export DISPLAY=:97
+  Xvfb :97 -screen 0 1280x720x24 > /dev/null 2>&1 &
+  sleep 2
+  openbox > /dev/null 2>&1 &
+  sleep 1
+  xsetroot -solid "#507090"
+  picture() { import -window root "$pictures/$1.png"; }
+  point_at() { xdotool mousemove $((640 + $1)) $(($2 + 12)); sleep 0.1; xdotool mousemove $((640 + $1)) "$2"; }
+  top=10
+fi
+
+[ ! -e "$app" ] || fail "There is already an installation in $app."
+bash "$here/install.sh"
+[ -x "$program" ] || fail "The program is not there."
+
+"$program" > "$log" 2>&1 &
+pid=$!
+trap 'kill $pid 2> /dev/null || true' EXIT
+sleep 8
+kill -0 $pid || fail "It closed by itself."
+picture 1-closed
+
+if bash "$here/install.sh" --uninstall 2> /dev/null; then fail "It was removed while running."; fi
+
+# A second copy leaves at once.
+"$program" > /dev/null 2>&1 &
+second=$!
+sleep 5
+if kill -0 $second 2> /dev/null; then kill $second; fail "Two copies are running."; fi
+
+point_at 0 $top
+sleep 2
+picture 2-open
+
+if [ "$(uname -s)" = "Linux" ]; then
+  # A task, typed as a person would.
+  xdotool mousemove 850 40 click 1
+  sleep 1
+  xdotool type "Write from Linux"
+  xdotool key Return
+  sleep 1
+  picture 3-typed
+  grep -q "Write from Linux" "$DASHY_DATA_FOLDER/tasks.json" || fail "The task was not saved."
+  xdotool key Escape
+  # The calendar, and then away.
+  xdotool mousemove 412 166 click 1
+  sleep 1
+  picture 4-calendar
+  xdotool mousemove 640 600
+  sleep 2
+  picture 5-closed-again
+fi
+
+kill -0 $pid || fail "It closed while in use."
+[ ! -s "$DASHY_DATA_FOLDER/dashy.log" ] || fail "Something went wrong."
+kill $pid
+wait $pid 2> /dev/null || true
+
+bash "$here/install.sh"
+[ ! -e "$app.old" ] || fail "The update left the old version behind."
+bash "$here/install.sh" --uninstall
+[ ! -e "$app" ] || fail "It was not removed."
+echo "All good."

@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Dashy.App"
+             xmlns:focus="using:Dashy.Core.Focus"
+             xmlns:shell="using:Dashy.Desktop.Shell"
+             x:Class="Dashy.Desktop.Modules.FocusView"
+             x:ClassModifier="internal">
+  <Grid ColumnDefinitions="148,20,*">
+    <StackPanel x:Name="IdlePanel" VerticalAlignment="Center" Spacing="8">
+      <Button x:Name="StartFocusButton" Classes="notch accent" Height="32" HorizontalAlignment="Stretch" Content="{x:Static app:Strings.StartFocus}" />
+      <Button x:Name="StartBreakButton" Classes="notch text" Height="32" HorizontalAlignment="Stretch" Content="{x:Static app:Strings.StartBreak}" />
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button x:Name="LessButton" Classes="notch icon" AutomationProperties.Name="{x:Static app:Strings.LessMinutes}">
+          <shell:Icon Kind="Less" />
+        </Button>
+        <Button x:Name="StartCustomButton" Grid.Column="1" Classes="notch text" Height="32" Margin="4,0" Padding="0" HorizontalAlignment="Stretch" />
+        <Button x:Name="MoreButton" Grid.Column="2" Classes="notch icon" AutomationProperties.Name="{x:Static app:Strings.MoreMinutes}">
+          <shell:Icon Kind="More" />
+        </Button>
+      </Grid>
+    </StackPanel>
+
+    <StackPanel x:Name="TimerPanel" VerticalAlignment="Center">
+      <TextBlock x:Name="KindText" Classes="muted" HorizontalAlignment="Center" FontSize="13" />
+      <TextBlock x:Name="RemainingText" HorizontalAlignment="Center" FontSize="36" FontWeight="SemiBold" FontFeatures="+tnum" />
+      <StackPanel x:Name="RunningButtons" Margin="0,8,0,0" HorizontalAlignment="Center" Orientation="Horizontal" Spacing="12">
+        <Button x:Name="PauseButton" Classes="notch icon">
+          <shell:Icon x:Name="PauseIcon" />
+        </Button>
+        <Button x:Name="StopButton" Classes="notch icon" AutomationProperties.Name="{x:Static app:Strings.StopTimer}">
+          <shell:Icon Kind="Stop" />
+        </Button>
+      </StackPanel>
+      <DockPanel x:Name="FinishedButtons" Margin="0,8,0,0">
+        <Button x:Name="DismissButton" Classes="notch icon" Margin="4,0,0,0" DockPanel.Dock="Right" AutomationProperties.Name="{x:Static app:Strings.Dismiss}">
+          <shell:Icon Kind="Close" />
+        </Button>
+        <Button x:Name="NextButton" Classes="notch accent" Height="32" HorizontalAlignment="Stretch" />
+      </DockPanel>
+    </StackPanel>
+
+    <DockPanel Grid.Column="2">
+      <Border Height="30" Background="{DynamicResource Raised}" CornerRadius="8" DockPanel.Dock="Top">
+        <TextBox x:Name="NewTaskBox" Classes="notch" PlaceholderText="{x:Static app:Strings.NewTask}" AutomationProperties.Name="{x:Static app:Strings.NewTask}" />
+      </Border>
+      <ScrollViewer Margin="0,6,0,0">
+        <ItemsControl x:Name="Tasks">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="focus:TaskItem">
+              <DockPanel Classes="row" Height="28" Background="Transparent" ToolTip.Tip="{Binding Text}">
+                <Button Classes="notch icon" Click="OnTaskToggled" AutomationProperties.Name="{Binding Text}">
+                  <Panel>
+                    <shell:Icon Kind="Open" IsVisible="{Binding !IsDone}" />
+                    <shell:Icon Kind="Done" Classes="accent" IsVisible="{Binding IsDone}" />
+                  </Panel>
+                </Button>
+                <Button Classes="notch icon onhover" Click="OnTaskRemoved" DockPanel.Dock="Right" AutomationProperties.Name="{x:Static app:Strings.RemoveTask}">
+                  <shell:Icon Width="11" Height="11" Kind="Close" />
+                </Button>
+                <Panel Margin="4,0" VerticalAlignment="Center">
+                  <TextBlock FontSize="13" IsVisible="{Binding !IsDone}" Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted" FontSize="13" IsVisible="{Binding IsDone}" Text="{Binding Text}" TextDecorations="Strikethrough" TextTrimming="CharacterEllipsis" />
+                </Panel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Grid>
+</UserControl>

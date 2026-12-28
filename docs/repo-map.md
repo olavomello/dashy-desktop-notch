@@ -2,11 +2,13 @@
 # Repo map
 
 `Dashy.App` draws, `Dashy.Core` decides, `Dashy.Windows` listens to the system.
+`Dashy.Desktop` is a second app, for macOS and Linux (ADR 0014).
 
 ## Entry points
 
 - `src/Dashy.App/App.xaml.cs`: single instance, creates the services and connects everything.
 - `scripts/install.ps1`: installs, updates or removes the app for the current user.
+- `src/Dashy.Desktop/App.axaml.cs`: the same for macOS and Linux. `scripts/install.sh` installs it. `scripts/try-desktop.sh` installs, opens and removes it in CI, with pictures.
 - `scripts/gate.sh`, configured by `.agents/gate.conf`: the one verification command.
 
 ## `src/Dashy.Core` (no Windows or WPF)
@@ -21,7 +23,7 @@
 - `Media/SteadyMediaService.cs`: hides the short gap Windows reports between tracks.
 - `Calendar/`: `IcsCalendar` (reads iCal text), `RecurrenceRule`, `IcsTime` (time zones), `MeetingLink`, `Agenda`, `GoogleCalendarPage` (settings page and its addresses).
 - `Clips/`: `Clip` (what was copied and its kind), `ClipHistory` (order, limits, search) and `PinnedClips` (the only ones saved).
-- `Storage/JsonStore.cs`: one value in a local JSON file, with safe writes. `Settings/`: `AppSettings` and `CardTheme`.
+- `Storage/JsonStore.cs`: one value in a local JSON file, with safe writes. `Settings/`: `AppSettings`, `CardTheme` and `CardColors` (the colors of each theme, for both apps).
 - `Platform/`: interfaces implemented by `Dashy.Windows`.
 - `Agents/`: events, requests and sessions of coding agents. `AgentHooks.cs`: the entries in their settings files. `AgentLimit.cs`: how much of a plan is used. `AgentReply.cs`: the pieces of an answer.
 
@@ -55,6 +57,13 @@
 - `Shell/Styles.xaml`: buttons, fields and tabs.
 - `Themes/CardPalette.cs`: the colors of each theme, given to the app as resources. No view names a color of its own.
 - `Settings/SettingsWindow.xaml`: settings. `Strings.cs`: every text shown to the user.
+
+## `src/Dashy.Desktop`
+
+- Compiles the texts, settings, calendar and sign-in files of `Dashy.App`, listed in its project file. They must not use WPF.
+- `Integration/`: single instance, opening at login, the file with the calendar access and the bell.
+- `Shell/NotchWindow.axaml`: the notch, a window as big as its state. `Monitors.cs`: the screens. `FileDrop.cs`: files dragged in and out.
+- `Hosting/NotchHost.cs`, `Panel/`, `Modules/` and `Settings/`: same roles as in `Dashy.App`.
 
 ## Notes
 

@@ -27,6 +27,7 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - The agents card shows how much of each plan is used and when it starts over.
 - Copilot in the agents card: its sessions, and a notice when it asks for permission.
 - Ask Claude, Codex or Copilot from the notch and read the answer there, with a picture of the window you were using if you attach it. For ChatGPT and Gemini, Dashy copies the question and opens the site.
+- First test version for macOS and Linux, with the clock, focus and tasks, calendar, file shelf and themes, and a script to install, update and remove it.
 
 ### Fixed
 - The music card no longer stops until a restart when a player gives an empty answer. It tries again by itself.

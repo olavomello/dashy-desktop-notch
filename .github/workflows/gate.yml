@@ -45,3 +45,36 @@ jobs:
           else
             bash scripts/gate.sh
           fi
+  # The app for macOS and Linux, installed and opened on both (ADR 0014).
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      AVALONIA_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+      # The agents are only for Windows for now, and their tests use its paths.
+      - name: Rules
+        run: dotnet test tests/Dashy.Core.Tests --nologo -p:CollectCoverage=false --filter "FullyQualifiedName!~Dashy.Core.Tests.Agents"
+      - name: Interface
+        run: dotnet test tests/Dashy.Desktop.Tests --nologo
+      - name: Screen
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb openbox xdotool imagemagick
+      - name: Install, open, use and remove
+        run: bash scripts/try-desktop.sh "$RUNNER_TEMP/pictures"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.os }}
+          path: ${{ runner.temp }}/pictures
+          retention-days: 7

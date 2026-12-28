@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="using:Dashy.Desktop.Shell"
+        xmlns:panel="using:Dashy.Desktop.Panel"
+        x:Class="Dashy.Desktop.Shell.NotchWindow"
+        x:ClassModifier="internal"
+        Title="Dashy"
+        Background="Transparent"
+        CanResize="False"
+        Foreground="{DynamicResource Ink}"
+        ShowActivated="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        TransparencyLevelHint="Transparent"
+        WindowDecorations="None"
+        WindowStartupLocation="Manual"
+        X11Properties.NetWmWindowType="Utility">
+  <shell:NotchBody x:Name="Body" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{DynamicResource Surface}" DragDrop.AllowDrop="True">
+    <shell:NotchBody.Transitions>
+      <Transitions>
+        <DoubleTransition Property="Width" Duration="0:0:0.32" Easing="CubicEaseOut" />
+        <DoubleTransition Property="Height" Duration="0:0:0.32" Easing="CubicEaseOut" />
+        <ThicknessTransition Property="Margin" Duration="0:0:0.32" Easing="CubicEaseOut" />
+      </Transitions>
+    </shell:NotchBody.Transitions>
+    <Panel>
+      <Panel.Styles>
+        <Style Selector=":is(Control).fades">
+          <Setter Property="Transitions">
+            <Transitions>
+              <DoubleTransition Property="Opacity" Duration="0:0:0.14" />
+            </Transitions>
+          </Setter>
+        </Style>
+      </Panel.Styles>
+      <TextBlock x:Name="ClockText" Classes="fades" Margin="28,0" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" />
+      <ContentControl x:Name="ActivityArea" Classes="fades" Height="32" Margin="28,0" VerticalAlignment="Top" VerticalContentAlignment="Center" IsHitTestVisible="False" Opacity="0" />
+      <panel:PanelView x:Name="PanelArea" Classes="fades" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" />
+    </Panel>
+  </shell:NotchBody>
+</Window>
