@@ -18,7 +18,7 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
     public AgentKind Agent => agent;
 
     /// <summary>False when the agent was never used on this computer.</summary>
-    public bool IsFound => Directory.Exists(Path.GetDirectoryName(path));
+    public bool IsFound => Directory.Exists(AgentHooks.HasOwnFile(agent) ? Path.GetDirectoryName(Path.GetDirectoryName(path)) : Path.GetDirectoryName(path));
 
     /// <summary>True when the agent calls this copy of Dashy.</summary>
     public bool IsConnected => TryRead(out var json) && AgentHooks.IsConnected(json, agent, program);
@@ -30,13 +30,14 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
     [
         new(AgentKind.Claude, Path.Combine(FolderOf("CLAUDE_CONFIG_DIR", ".claude"), "settings.json"), Helper, log),
         new(AgentKind.Codex, Path.Combine(FolderOf("CODEX_HOME", ".codex"), "hooks.json"), Helper, log),
+        new(AgentKind.Copilot, Path.Combine(FolderOf("COPILOT_HOME", ".copilot"), "hooks", "dashy.json"), Helper, log),
     ];
 
     /// <summary>Null on success, or what to tell the user.</summary>
     public string? Connect() => Change(json => AgentHooks.Connect(json, agent, program));
 
     /// <summary>Null on success, or what to tell the user.</summary>
-    public string? Disconnect() => Change(json => AgentHooks.Disconnect(json ?? ""));
+    public string? Disconnect() => AgentHooks.HasOwnFile(agent) ? Delete() : Change(json => AgentHooks.Disconnect(json ?? ""));
 
     private static string FolderOf(string variable, string usual) =>
         Environment.GetEnvironmentVariable(variable) is { Length: > 0 } folder
@@ -58,6 +59,20 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
         }
     }
 
+    private string? Delete()
+    {
+        try
+        {
+            File.Delete(path);
+            return null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            log.Write("delete hooks", e);
+            return Tell(Strings.AgentFileFailed);
+        }
+    }
+
     private string? Change(Func<string?, string> change)
     {
         // The file may be a link to one kept elsewhere, which must stay a link.
@@ -65,6 +80,11 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
         var next = $"{target}.{Guid.NewGuid():N}.tmp";
         try
         {
+            if (AgentHooks.HasOwnFile(agent))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            }
+
             var before = File.Exists(target) ? File.ReadAllText(target) : null;
             File.WriteAllText(next, change(before), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
             if (before is null)

@@ -28,6 +28,14 @@ public class AgentEventTests
     [InlineData("""{"session_id":"s","hook_event_name":"SessionStart","source":"compact"}""")]
     public void Ignores_what_it_does_not_know(string json) => Assert.Null(AgentEvent.Parse(AgentKind.Claude, json));
 
+    [Theory]
+    [InlineData("permission_prompt", AgentEventKind.AskingThere)]
+    [InlineData("elicitation_dialog", AgentEventKind.AskingThere)]
+    [InlineData("shell_completed", null)]
+    public void Notifications_that_need_the_user_are_questions(string type, AgentEventKind? expected) => Assert.Equal(
+        expected,
+        AgentEvent.Parse(AgentKind.Copilot, $$"""{"hook_event_name":"Notification","sessionId":"a","cwd":"C:\\x","notification_type":"{{type}}"}""")?.Kind);
+
     [Fact]
     public void Shows_the_exact_command()
     {

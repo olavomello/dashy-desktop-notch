@@ -173,7 +173,12 @@ internal sealed partial class SettingsWindow : Window
         var problem = isConnecting ? agent.Connect() : agent.Disconnect();
         Report(problem);
         AgentHint.Text = problem is not null || !isConnecting ? Strings.AgentsPrivacy
-            : agent.Agent == AgentKind.Codex ? Strings.AgentCodexTrust : Strings.AgentClaudeNext;
+            : agent.Agent switch
+            {
+                AgentKind.Codex => Strings.AgentCodexTrust,
+                AgentKind.Copilot => Strings.AgentCopilotNext,
+                _ => Strings.AgentClaudeNext,
+            };
         ShowAgents();
     }
 

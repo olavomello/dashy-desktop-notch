@@ -7,6 +7,7 @@ public enum AgentKind
 {
     Claude,
     Codex,
+    Copilot,
 }
 
 public enum AgentEventKind
@@ -14,6 +15,9 @@ public enum AgentEventKind
     Started,
     Working,
     Asking,
+
+    /// <summary>It asked on its own screen, and the answer can only be given there.</summary>
+    AskingThere,
     Finished,
     Ended,
 }
@@ -30,7 +34,8 @@ public sealed record AgentEvent(AgentKind Agent, AgentEventKind Kind, string Ses
         {
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
-            if (root.ValueKind != JsonValueKind.Object || Text(root, "session_id") is not { Length: > 0 } session || KindOf(root) is not { } kind)
+            // Copilot writes it the second way in its notifications.
+            if (root.ValueKind != JsonValueKind.Object || (Text(root, "session_id") ?? Text(root, "sessionId")) is not { Length: > 0 } session || KindOf(root) is not { } kind)
             {
                 return null;
             }
@@ -55,6 +60,7 @@ public sealed record AgentEvent(AgentKind Agent, AgentEventKind Kind, string Ses
         "SessionStart" => Text(root, "source") == "compact" ? null : AgentEventKind.Started,
         "UserPromptSubmit" => AgentEventKind.Working,
         "PermissionRequest" => AgentEventKind.Asking,
+        "Notification" => Text(root, "notification_type") is "permission_prompt" or "elicitation_dialog" ? AgentEventKind.AskingThere : null,
         "Stop" or "StopFailure" or "Interrupt" => AgentEventKind.Finished,
         "SessionEnd" => AgentEventKind.Ended,
         _ => null,

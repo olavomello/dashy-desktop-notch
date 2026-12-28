@@ -4,57 +4,91 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:Dashy.App">
   <Grid>
-    <StackPanel x:Name="MessageArea" Margin="16,0" HorizontalAlignment="Center" VerticalAlignment="Center">
-      <TextBlock x:Name="MessageText" FontSize="13" Foreground="{DynamicResource Muted}" TextAlignment="Center" TextWrapping="Wrap" />
-      <Button x:Name="ConnectButton" Margin="0,12,0,0" HorizontalAlignment="Center" Style="{DynamicResource AccentButton}" Content="{x:Static app:Strings.AgentsConnect}" />
-    </StackPanel>
-
-    <DockPanel x:Name="SessionArea">
-      <TextBlock x:Name="ProblemText" Margin="0,4,0,0" DockPanel.Dock="Bottom" FontSize="11" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"
-                 AutomationProperties.LiveSetting="Polite" />
-      <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
-        <ItemsControl x:Name="Sessions" Focusable="False">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Button Height="38" Padding="8,0" HorizontalContentAlignment="Stretch" Background="Transparent" Click="OnSessionClicked" Cursor="Hand"
-                      ToolTip="{Binding Folder}" AutomationProperties.Name="{Binding AccessibleName}">
-                <Button.Style>
-                  <Style BasedOn="{StaticResource TextButton}" TargetType="Button">
-                    <Setter Property="Template">
-                      <Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                          <Border x:Name="Back" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" CornerRadius="8">
-                            <ContentPresenter VerticalAlignment="Center" />
-                          </Border>
-                          <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                              <Setter TargetName="Back" Property="Background" Value="{DynamicResource Raised}" />
-                            </Trigger>
-                          </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                      </Setter.Value>
-                    </Setter>
-                  </Style>
-                </Button.Style>
+    <DockPanel>
+      <ItemsControl x:Name="Meters" DockPanel.Dock="Bottom" Focusable="False">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Rows="1" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Padding="8,6,8,0" Background="Transparent" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
+              <StackPanel>
                 <DockPanel>
-                  <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Right" FontSize="11" Foreground="{DynamicResource Muted}" Text="{Binding Age}" />
-                  <TextBlock x:Name="Status" Margin="8,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Right" FontSize="12" Foreground="{DynamicResource Muted}" Text="{Binding Status}" />
-                  <StackPanel VerticalAlignment="Center">
-                    <TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding Project}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock FontSize="11" Foreground="{DynamicResource Muted}" Text="{Binding Agent}" />
-                  </StackPanel>
+                  <TextBlock DockPanel.Dock="Right" FontSize="11" FontWeight="SemiBold" Text="{Binding Percent}" />
+                  <TextBlock FontSize="11" Text="{Binding Agent}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
-              </Button>
-              <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding NeedsUser}" Value="True">
-                  <Setter TargetName="Status" Property="FontWeight" Value="SemiBold" />
-                  <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource Accent}" />
-                </DataTrigger>
-              </DataTemplate.Triggers>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </ScrollViewer>
+                <Grid Height="4" Margin="0,3">
+                  <Border Background="{DynamicResource Pressed}" CornerRadius="2" />
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="{Binding Filled}" />
+                      <ColumnDefinition Width="{Binding Free}" />
+                    </Grid.ColumnDefinitions>
+                    <Border Background="{DynamicResource Accent}" CornerRadius="2" />
+                  </Grid>
+                </Grid>
+                <TextBlock FontSize="11" Foreground="{DynamicResource Muted}" Text="{Binding Caption}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Grid>
+        <StackPanel x:Name="MessageArea" Margin="16,0" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock x:Name="MessageText" FontSize="13" Foreground="{DynamicResource Muted}" TextAlignment="Center" TextWrapping="Wrap" />
+          <Button x:Name="ConnectButton" Margin="0,12,0,0" HorizontalAlignment="Center" Style="{DynamicResource AccentButton}" Content="{x:Static app:Strings.AgentsConnect}" />
+        </StackPanel>
+
+        <DockPanel x:Name="SessionArea">
+          <TextBlock x:Name="ProblemText" Margin="0,4,0,0" DockPanel.Dock="Bottom" FontSize="11" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"
+                     AutomationProperties.LiveSetting="Polite" />
+          <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="Sessions" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Height="38" Padding="8,0" HorizontalContentAlignment="Stretch" Background="Transparent" Click="OnSessionClicked" Cursor="Hand"
+                          ToolTip="{Binding Folder}" AutomationProperties.Name="{Binding AccessibleName}">
+                    <Button.Style>
+                      <Style BasedOn="{StaticResource TextButton}" TargetType="Button">
+                        <Setter Property="Template">
+                          <Setter.Value>
+                            <ControlTemplate TargetType="Button">
+                              <Border x:Name="Back" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" CornerRadius="8">
+                                <ContentPresenter VerticalAlignment="Center" />
+                              </Border>
+                              <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                  <Setter TargetName="Back" Property="Background" Value="{DynamicResource Raised}" />
+                                </Trigger>
+                              </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                          </Setter.Value>
+                        </Setter>
+                      </Style>
+                    </Button.Style>
+                    <DockPanel>
+                      <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Right" FontSize="11" Foreground="{DynamicResource Muted}" Text="{Binding Age}" />
+                      <TextBlock x:Name="Status" Margin="8,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Right" FontSize="12" Foreground="{DynamicResource Muted}" Text="{Binding Status}" />
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding Project}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock FontSize="11" Foreground="{DynamicResource Muted}" Text="{Binding Agent}" />
+                      </StackPanel>
+                    </DockPanel>
+                  </Button>
+                  <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding NeedsUser}" Value="True">
+                      <Setter TargetName="Status" Property="FontWeight" Value="SemiBold" />
+                      <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource Accent}" />
+                    </DataTrigger>
+                  </DataTemplate.Triggers>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Grid>
     </DockPanel>
 
     <DockPanel x:Name="CallArea">

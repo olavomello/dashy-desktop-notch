@@ -21,11 +21,20 @@ internal sealed class AgentsModule : INotchModule
     private readonly AgentDesk _desk;
     private readonly TimeProvider _time;
     private readonly AgentPipe? _pipe;
+    private readonly AgentMeters _meters;
 
     /// <param name="pipeName">Where the agents call.</param>
-    public AgentsModule(string pipeName, IReadOnlyList<AgentConnection> connections, TimeProvider time, ErrorLog log)
+    /// <param name="readUsage">Asks an agent how much of the plan is used.</param>
+    public AgentsModule(
+        string pipeName,
+        IReadOnlyList<AgentConnection> connections,
+        Func<AgentKind, CancellationToken, Task<IReadOnlyList<AgentLimit>?>> readUsage,
+        TimeProvider time,
+        ErrorLog log)
     {
         (_connections, _time) = (connections, time);
+        _meters = new AgentMeters(readUsage, () => connections.Where(c => c.IsConnected).Select(c => c.Agent), time, log);
+        _meters.Changed += (_, _) => ShowMeters();
         _board = new AgentBoard(time);
         _desk = new AgentDesk(_board, time);
         _board.Changed += (_, _) => Show();
@@ -69,7 +78,7 @@ internal sealed class AgentsModule : INotchModule
 
     public bool IsAvailable => !HasFailed;
 
-    public bool HasActivity => _board.Calls.Count > 0;
+    public bool HasActivity => _board.Waiting > 0;
 
     public bool HasFailed { get; }
 
@@ -81,6 +90,7 @@ internal sealed class AgentsModule : INotchModule
     public void Dispose()
     {
         _minute.Stop();
+        _meters.Dispose();
         _pipe?.Dispose();
     }
 
@@ -117,12 +127,19 @@ internal sealed class AgentsModule : INotchModule
         }
 
         Show();
+        if (_view.IsVisible)
+        {
+            ShowMeters();
+            _ = _meters.RefreshAsync();
+        }
     }
+
+    private void ShowMeters() => _view.ShowMeters([.. _meters.Current.Select(m => new AgentMeter(m.Agent, m.Limits, _time.GetUtcNow()))]);
 
     private void Show()
     {
         _view.Show(_board.Calls, _board.Sessions, _time.GetUtcNow(), () => _connections.Any(c => c.IsConnected));
-        _activityView.Show(AgentText.Waiting(_board.Calls.Count));
+        _activityView.Show(AgentText.Waiting(_board.Waiting));
         Changed?.Invoke(this, EventArgs.Empty);
     }
 }

@@ -20,6 +20,23 @@ public sealed class AgentConnectionTests : IDisposable
     public void Dispose() => _folder.Delete(recursive: true);
 
     [Fact]
+    public void Copilot_gets_a_file_that_goes_away_again()
+    {
+        var home = _folder.CreateSubdirectory("copilot").FullName;
+        var path = Path.Combine(home, "hooks", "dashy.json");
+        var copilot = new AgentConnection(AgentKind.Copilot, path, @"C:\Dashy\Dashy.Hook.exe", new ErrorLog(Path.Combine(_folder.FullName, "log")));
+        Assert.True(copilot.IsFound);
+
+        Assert.Null(copilot.Connect());
+        Assert.Null(copilot.Connect());
+        Assert.True(copilot.IsConnected);
+
+        Assert.Null(copilot.Disconnect());
+        Assert.False(copilot.HasEntries);
+        Assert.Empty(Directory.GetFiles(Path.Combine(home, "hooks")));
+    }
+
+    [Fact]
     public void Keeps_a_copy_of_the_file_from_before()
     {
         File.WriteAllText(_path, """{"theme":"dark"}""");

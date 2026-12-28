@@ -75,6 +75,15 @@ internal static class Strings
     public const string Agents = "Agents";
     public const string AgentClaude = "Claude Code";
     public const string AgentCodex = "Codex";
+    public const string AgentCopilot = "Copilot";
+    public const string AgentLimitSession = "Session";
+    public const string AgentLimitWeek = "Week";
+    public const string AgentLimitMonth = "Month";
+    public const string AgentLimitChat = "Chat";
+    public const string AgentLimitPremium = "Premium requests";
+    public const string AgentLimitScope = "{0}, {1}";
+    public const string AgentLimitUntil = "{0} until {1}";
+    public const string AgentLimitLine = "{0}: {1} used";
     public const string AgentsConnectHint = "See what your coding agents are doing and answer their requests here.";
     public const string AgentsConnect = "Connect an agent";
     public const string AgentsEmpty = "No sessions yet. They show up here when you use a connected agent.";
@@ -98,9 +107,10 @@ internal static class Strings
     public const string AgentConnected = "Connected";
     public const string AgentNotFound = "Not found on this computer";
     public const string AgentConnect = "Connect";
-    public const string AgentsPrivacy = "Connecting adds Dashy to the hooks of the agent, in its settings file, and keeps a copy of that file next to it. Nothing leaves this computer, and Dashy never approves anything by itself.";
+    public const string AgentsPrivacy = "Connecting adds Dashy to the hooks of the agent, in its settings file, and keeps a copy of that file next to it. To show your usage, Dashy asks the program of the agent. Dashy itself sends nothing out of this computer, and it never approves anything by itself.";
     public const string AgentCodexTrust = "One more step: open Codex, go to its hooks and trust the ones from Dashy. Until then Codex ignores them.";
     public const string AgentClaudeNext = "Claude Code is connected. Sessions already open may need to be restarted.";
+    public const string AgentCopilotNext = "Copilot is connected, from its next session on. Dashy tells you when it asks for permission, and you answer in Copilot.";
     public const string AgentFileUnknown = "Nothing was changed: Dashy could not understand {0}.";
     public const string AgentFileFailed = "Nothing was changed: could not write {0}.";
     public const string CardTheme = "Card _theme";

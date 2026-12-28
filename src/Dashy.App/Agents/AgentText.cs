@@ -10,6 +10,7 @@ internal static class AgentText
     {
         AgentKind.Claude => Strings.AgentClaude,
         AgentKind.Codex => Strings.AgentCodex,
+        AgentKind.Copilot => Strings.AgentCopilot,
         _ => throw new ArgumentOutOfRangeException(nameof(agent), agent, null),
     };
 
@@ -33,6 +34,27 @@ internal static class AgentText
         },
         NameOf(call.Session.Agent),
         call.Request.Tool);
+
+    public static string NameOf(AgentLimit limit)
+    {
+        var name = limit.Kind switch
+        {
+            AgentLimitKind.Session => Strings.AgentLimitSession,
+            AgentLimitKind.Week => Strings.AgentLimitWeek,
+            AgentLimitKind.Month => Strings.AgentLimitMonth,
+            AgentLimitKind.Chat => Strings.AgentLimitChat,
+            AgentLimitKind.PremiumRequests => Strings.AgentLimitPremium,
+            _ => throw new ArgumentOutOfRangeException(nameof(limit), limit.Kind, null),
+        };
+        return limit.Scope is null ? name : Format(Strings.AgentLimitScope, name, limit.Scope);
+    }
+
+    /// <summary>Rounded down, so only a limit that is really over says 100.</summary>
+    public static string PercentOf(AgentLimit limit) => Format("{0}%", Math.Floor(limit.Used));
+
+    /// <summary>The time when it is within a day, and the date otherwise. Null when unknown.</summary>
+    public static string? ResetOf(AgentLimit limit, DateTimeOffset now) =>
+        limit.ResetsAt?.ToLocalTime().ToString(limit.ResetsAt - now < TimeSpan.FromDays(1) ? "h:mm tt" : "MMM d", CultureInfo.InvariantCulture);
 
     public static string Waiting(int calls) => Format(Strings.AgentsWaiting, calls);
 

@@ -151,7 +151,7 @@ public sealed partial class App : Application, IDisposable
             Own(new CalendarModule(calendar, log)),
             Own(new ShelfModule(DataFileFor<ShelfData>("shelf.json", Strings.Shelf, data => data.Sanitize()))),
             Own(new ClipboardModule(session, new PinnedClips(new SecretStore(Path.Combine(folder, "pinned.dat"), "Dashy.Clipboard")), log, tray.Warn)),
-            Own(new AgentsModule(AgentPipe.NameFor(folder), AgentConnection.All(log), time, log)),
+            Own(new AgentsModule(AgentPipe.NameFor(folder), AgentConnection.All(log), new AgentUsage(folder, time).ReadAsync, time, log)),
         ];
 
         DataFile<T> DataFileFor<T>(string file, string name, Func<T, T> sanitize)
