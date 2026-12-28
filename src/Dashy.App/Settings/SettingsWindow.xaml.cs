@@ -8,6 +8,7 @@ using Dashy.Core.Agents;
 using Dashy.Core.Calendar;
 using Dashy.Core.Platform;
 using Dashy.Core.Settings;
+using Dashy.Windows;
 
 namespace Dashy.App.Settings;
 
@@ -39,6 +40,7 @@ internal sealed partial class SettingsWindow : Window
         ShowCalendar();
         ShowSignIn();
         ShowAgents();
+        AgentHint.Text = AboutAgents;
         FailedModules.Text = $"{Strings.ModuleFailed}: {string.Join(", ", failedModules)}.";
         FailedModules.Visibility = failedModules.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         ShortcutBox.Text = ShortcutText.Format(session.Current.Shortcut);
@@ -62,6 +64,9 @@ internal sealed partial class SettingsWindow : Window
         ShortcutBox.PreviewKeyDown += OnShortcutKeyDown;
         Report(calendar.IsConnected ? null : _signIn.Problem);
     }
+
+    /// <summary>The Store removes an app without letting it clean up first.</summary>
+    private static string AboutAgents => StorePackage.IsPresent ? $"{Strings.AgentsPrivacy} {Strings.AgentsBeforeRemoving}" : Strings.AgentsPrivacy;
 
     protected override void OnClosed(EventArgs e)
     {
@@ -173,7 +178,7 @@ internal sealed partial class SettingsWindow : Window
         var isConnecting = !agent.HasEntries;
         var problem = isConnecting ? agent.Connect() : agent.Disconnect();
         Report(problem);
-        AgentHint.Text = problem is not null || !isConnecting ? Strings.AgentsPrivacy
+        AgentHint.Text = problem is not null || !isConnecting ? AboutAgents
             : agent.Agent switch
             {
                 AgentKind.Codex => Strings.AgentCodexTrust,

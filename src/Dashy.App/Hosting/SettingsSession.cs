@@ -49,6 +49,10 @@ internal sealed class SettingsSession(
             startup.SetEnabled(enabled);
             return null;
         }
+        catch (StartupBlockedException)
+        {
+            return Strings.StartupBlocked;
+        }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or SecurityException)
         {
             log.Write("startup", e);

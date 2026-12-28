@@ -82,6 +82,14 @@ public sealed class SettingsSessionTests : IDisposable
         Assert.DoesNotContain("someone", File.ReadAllText(LogPath));
     }
 
+    [Fact]
+    public void Tells_when_only_Windows_can_turn_the_start_on()
+    {
+        _startup.Error = new StartupBlockedException();
+
+        Assert.Equal(Strings.StartupBlocked, _session.SetStartup(true));
+    }
+
     private sealed class FakeShortcuts : IGlobalShortcutService
     {
         public event EventHandler? Pressed

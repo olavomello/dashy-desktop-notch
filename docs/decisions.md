@@ -21,3 +21,4 @@ Append only. One line each: `YYYY-MM-DD — decision — reason`.
 - 2026-12-27 — Installers for each system are made and published by CI, not signed for now — asked by the Administrator, signing needs paid accounts (ADR 0015)
 - 2026-12-27 — The films of the mascot are one PNG each with the frames side by side, cut from the videos with a transparent background — WPF cannot play transparent video, and this needs no new dependency
 - 2026-12-28 — Gemini is followed through the hooks of Antigravity, which replaced the Gemini CLI for personal accounts in June 2026; it has no hook for permission requests, so Dashy does not answer for it (extends ADR 0011)
+- 2026-12-28 — Dashy also goes to the Microsoft Store, as a package the Store signs and updates — asked by the Administrator, no warning and no fee for individuals (ADR 0017)
