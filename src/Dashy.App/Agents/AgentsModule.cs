@@ -17,6 +17,7 @@ internal sealed class AgentsModule : INotchModule
     private readonly AgentsActivity _activityView = new();
     private readonly AgentsView _view = new();
     private readonly IReadOnlyList<AgentConnection> _connections;
+    private readonly HashSet<AgentKind> _disconnected = [];
     private readonly AgentBoard _board;
     private readonly AgentDesk _desk;
     private readonly TimeProvider _time;
@@ -51,6 +52,11 @@ internal sealed class AgentsModule : INotchModule
         _view.OpenRequested += (_, session) => Open(session);
         _view.ConnectRequested += (_, _) => ConnectRequested?.Invoke(this, EventArgs.Empty);
         _view.IsVisibleChanged += (_, _) => Refresh();
+        foreach (var connection in connections)
+        {
+            connection.Changed += OnConnectionChanged;
+        }
+
         _minute.Tick += (_, _) => Refresh();
         _minute.Start();
         try
@@ -101,13 +107,37 @@ internal sealed class AgentsModule : INotchModule
     public void Dispose()
     {
         _minute.Stop();
+        foreach (var connection in _connections)
+        {
+            connection.Changed -= OnConnectionChanged;
+        }
+
         _meters.Dispose();
         _question.Dispose();
         _pipe?.Dispose();
     }
 
     private Task<AgentAnswer> ReceiveAsync(AgentEvent happened, int process, CancellationToken gone) =>
-        _dispatcher.InvokeAsync(() => _desk.ReceiveAsync(happened, process, gone)).Task.Unwrap();
+        _dispatcher.InvokeAsync(() => _disconnected.Contains(happened.Agent) ? Task.FromResult(AgentAnswer.None) : _desk.ReceiveAsync(happened, process, gone)).Task.Unwrap();
+
+    /// <summary>The notch shows at once what the user changed in the settings.</summary>
+    private void OnConnectionChanged(object? sender, EventArgs e)
+    {
+        var connection = (AgentConnection)sender!;
+        if (connection.IsConnected)
+        {
+            _disconnected.Remove(connection.Agent);
+        }
+        else
+        {
+            // A session that is already open goes on calling until it ends.
+            _disconnected.Add(connection.Agent);
+            _desk.Forget(connection.Agent);
+        }
+
+        Show();
+        _ = _meters.RefreshAsync();
+    }
 
     private void Answer(AgentAnswer answer)
     {
@@ -146,7 +176,7 @@ internal sealed class AgentsModule : INotchModule
         }
     }
 
-    private void ShowMeters() => _view.ShowMeters([.. _meters.Current.Select(m => new AgentMeter(m.Agent, m.Limits, _time.GetUtcNow()))]);
+    private void ShowMeters() => _view.ShowMeters([.. _meters.Current.Select(p => new AgentMeter(p, _time.GetUtcNow()))]);
 
     private void Show()
     {

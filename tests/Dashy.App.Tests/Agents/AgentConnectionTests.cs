@@ -37,6 +37,20 @@ public sealed class AgentConnectionTests : IDisposable
     }
 
     [Fact]
+    public void Tells_when_it_changed()
+    {
+        var changes = new List<bool>();
+        _connection.Changed += (_, _) => changes.Add(_connection.IsConnected);
+        Assert.Null(_connection.Connect());
+        Assert.Null(_connection.Disconnect());
+        Assert.Equal([true, false], changes);
+
+        File.WriteAllText(_path, "not json");
+        Assert.NotNull(_connection.Connect());
+        Assert.Equal(2, changes.Count);
+    }
+
+    [Fact]
     public void Gemini_needs_Antigravity()
     {
         var home = _folder.CreateSubdirectory(".gemini");

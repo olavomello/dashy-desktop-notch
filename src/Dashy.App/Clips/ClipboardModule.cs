@@ -55,7 +55,7 @@ internal sealed class ClipboardModule : INotchModule
 
     public bool HasFailed { get; private set; }
 
-    public MascotMood? Mood => _view.IsSearching ? MascotMood.Focused : null;
+    public MascotMood? Mood => _view.IsSearching ? MascotMood.Searching : null;
 
     public void Dispose()
     {

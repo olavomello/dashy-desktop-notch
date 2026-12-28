@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 The format follows Keep a Changelog, and this project adheres to Semantic Versioning.
 
 ## [Unreleased]
+### Added
+- The mascot has a film for a Pomodoro with music playing.
+### Fixed
+- An agent shows up in the notch as soon as it is connected, first as checking, and leaves as soon as it is disconnected.
 
 ## [1.0.0] - 2026-12-28
 ### Added

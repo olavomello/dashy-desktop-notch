@@ -132,6 +132,9 @@ internal static class Strings
     public const string AgentYourTurn = "Your turn";
     public const string AgentNotConnected = "Not connected";
     public const string AgentConnected = "Connected";
+    public const string AgentChecking = "Checking…";
+    public const string AgentCheckingHint = "Reading how much of the plan is used.";
+    public const string AgentConnectedHint = "Connected. It has no usage to show now. Its sessions show up here when you use it.";
     public const string AgentNotFound = "Not found on this computer";
     public const string AgentConnect = "Connect";
     public const string AgentsPrivacy = "Connecting adds Dashy to the hooks of the agent, in its settings file, and keeps a copy of that file next to it. To show your usage and to ask your questions, Dashy uses the program of the agent. Dashy itself sends nothing out of this computer, and it never approves anything by itself.";

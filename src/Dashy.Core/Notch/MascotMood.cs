@@ -22,6 +22,8 @@ public enum MascotMood
     Angry,
     Updating,
     Calendar,
+    FocusedWithMusic,
+    Searching,
 }
 
 /// <summary>Decides which face fits what is going on.</summary>
@@ -33,13 +35,17 @@ public static class MascotMoods
     /// <summary>What matters most comes first.</summary>
     private static readonly MascotMood[] Priority =
     [
-        MascotMood.Updating, MascotMood.Listening, MascotMood.Urgent, MascotMood.Celebrating, MascotMood.Alert, MascotMood.Focused,
+        MascotMood.Updating, MascotMood.Listening, MascotMood.Urgent, MascotMood.Celebrating, MascotMood.Alert, MascotMood.Focused, MascotMood.Searching,
         MascotMood.Timer, MascotMood.Thinking, MascotMood.Music, MascotMood.Sleeping, MascotMood.Confused, MascotMood.Exhausted,
     ];
 
     /// <summary>One face for everything that is going on at once.</summary>
     public static MascotMood Choose(IReadOnlyCollection<MascotMood> moods) =>
-        Priority.FirstOrDefault(moods.Contains, MascotMood.Neutral);
+        Priority.FirstOrDefault(moods.Contains, MascotMood.Neutral) switch
+        {
+            MascotMood.Focused when moods.Contains(MascotMood.Music) => MascotMood.FocusedWithMusic,
+            var mood => mood,
+        };
 
     /// <summary>Null when the timer and the tasks ask for no special face.</summary>
     public static MascotMood? Of(FocusState timer, TimeSpan remaining, int openTasks) => timer.Phase switch

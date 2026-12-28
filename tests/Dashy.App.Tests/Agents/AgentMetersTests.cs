@@ -51,7 +51,7 @@ public sealed class AgentMetersTests : IDisposable
         Assert.All(_meters.Current, m => Assert.Equal(AgentLimitKind.Week, Assert.Single(m.Limits).Kind));
 
         _time.Advance((int)AgentMeters.Old.TotalMilliseconds);
-        Assert.Empty(_meters.Current);
+        Assert.All(_meters.Current, m => Assert.Empty(m.Limits));
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class AgentMetersTests : IDisposable
         _time.Advance((int)AgentMeters.Fresh.TotalMilliseconds);
         _answer = () => throw new IOException("closed");
         await _meters.RefreshAsync();
-        Assert.Equal(2, _meters.Current.Count);
+        Assert.All(_meters.Current, m => Assert.NotEmpty(m.Limits));
     }
 
     [Fact]
@@ -74,18 +74,48 @@ public sealed class AgentMetersTests : IDisposable
     }
 
     [Fact]
-    public async Task Agents_without_limits_are_not_shown()
+    public async Task Agents_without_limits_are_shown_as_connected()
     {
         _answer = () => null;
         await _meters.RefreshAsync();
-        Assert.Empty(_meters.Current);
+
+        Assert.Equal(2, _meters.Current.Count);
+        var meter = new AgentMeter(_meters.Current[0], _time.GetUtcNow());
+        Assert.Equal((false, false, "Connected"), (meter.HasLimit, meter.IsChecking, meter.Caption));
+    }
+
+    [Fact]
+    public async Task Shows_an_agent_at_once_while_it_is_asked()
+    {
+        var answer = new TaskCompletionSource<IReadOnlyList<AgentLimit>?>();
+        using var meters = new AgentMeters((_, _) => answer.Task, () => [AgentKind.Copilot], _time, new ErrorLog(Path.Combine(Path.GetTempPath(), $"dashy-{Guid.NewGuid():N}.log")));
+        var refreshing = meters.RefreshAsync();
+        Assert.Equal("Checking…", new AgentMeter(Assert.Single(meters.Current), _time.GetUtcNow()).Caption);
+
+        answer.SetResult([new(AgentLimitKind.Month, null, 12, null)]);
+        await refreshing;
+        Assert.Equal("12%", new AgentMeter(Assert.Single(meters.Current), _time.GetUtcNow()).Percent);
+    }
+
+    [Fact]
+    public async Task Asks_at_once_an_agent_that_was_connected_again()
+    {
+        _connected = [AgentKind.Codex];
+        await _meters.RefreshAsync();
+        _connected = [];
+        await _meters.RefreshAsync();
+        _connected = [AgentKind.Codex];
+        await _meters.RefreshAsync();
+
+        Assert.Equal(2, _asked.Count);
+        Assert.NotEmpty(Assert.Single(_meters.Current).Limits);
     }
 
     [Fact]
     public void Meter_tells_the_fullest_limit()
     {
         var now = new DateTimeOffset(2026, 12, 27, 18, 0, 0, TimeSpan.Zero);
-        var meter = new AgentMeter(AgentKind.Claude, [new(AgentLimitKind.Week, "Opus", 9, now.AddDays(3)), new(AgentLimitKind.Session, null, 99.6, null)], now);
+        var meter = new AgentMeter(new(AgentKind.Claude, [new(AgentLimitKind.Week, "Opus", 9, now.AddDays(3)), new(AgentLimitKind.Session, null, 99.6, null)], false), now);
 
         Assert.Equal(("Claude Code", "99%", "Session"), (meter.Agent, meter.Percent, meter.Caption));
         Assert.StartsWith("Claude Code\nWeek, Opus until Dec 30: 9% used\nSession: 99% used", meter.Tip, StringComparison.Ordinal);
