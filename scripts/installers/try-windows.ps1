@@ -15,7 +15,7 @@ $folder = Join-Path $env:LOCALAPPDATA 'Programs\Dashy'
 $exe = Join-Path $folder 'Dashy.exe'
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Dashy.lnk'
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-New-Item -ItemType Directory -Force $Pictures | Out-Null
+$Pictures = (New-Item -ItemType Directory -Force $Pictures).FullName
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 
 function Assert($Condition, $Message) {
