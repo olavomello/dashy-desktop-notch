@@ -23,7 +23,7 @@ body {
 
 img { display: block; max-width: 100%; height: auto; }
 a { color: var(--accent); text-underline-offset: .2em; }
-:is(a, pre):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 h1, h2, h3 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; line-height: 1.12; text-wrap: balance; }
 p { text-wrap: pretty; }
 
@@ -117,10 +117,14 @@ label input:focus-visible + span { outline: 3px solid var(--accent); outline-off
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
 .home .two h2 { font-size: 1.625rem; }
 
-pre { overflow-x: auto; margin: 1.5rem 0; padding: 1.25rem 1.5rem; border-radius: 1rem; background: var(--surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent); }
 code { white-space: nowrap; font-family: "Cascadia Mono", Consolas, monospace; font-size: .9375rem; }
-pre code { white-space: pre; }
-#install h3 { margin: 2.25rem 0 .35rem; }
+
+.downloads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin: 2.75rem 0; }
+.downloads h3 { font-size: 1.5rem; }
+.downloads .button { display: inline-block; margin: 1.1rem 0 .9rem; }
+.downloads ol { margin-top: 1rem; padding-left: 1.25rem; }
+.downloads li + li { margin-top: .5rem; }
+#install > p + p { margin-top: .9rem; }
 
 .policy, .policy + footer { width: min(42rem, calc(100% - 3rem)); }
 .policy { padding: 3.5rem 0; }
@@ -134,7 +138,7 @@ pre code { white-space: pre; }
 footer { padding: 1.5rem 0 3rem; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
 
 @media (max-width: 56rem) {
-  .hero, .themes, .cards { grid-template-columns: 1fr; }
+  .hero, .themes, .cards, .downloads { grid-template-columns: 1fr; }
   .hero { gap: 1.75rem; }
   .home .hero { padding-top: 1.5rem; }
   .hero h1 img { border-radius: 1rem; }
