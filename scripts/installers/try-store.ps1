@@ -104,13 +104,24 @@ Write-Output "Music: $media"
 # An agent asks for permission, from outside the package. It waits for the user, so Dashy got it.
 $request = Join-Path $env:TEMP 'request.json'
 [IO.File]::WriteAllText($request, '{"hook_event_name":"PermissionRequest","session_id":"try","cwd":"C:\\work\\sample","tool_name":"Bash","tool_input":{"command":"echo hello"}}')
-foreach ($way in @{ File = 'cmd.exe'; Arguments = "/d /c `"`"$alias`" claude < `"$request`"`"" }, @{ File = 'C:\Program Files\Git\bin\bash.exe'; Arguments = "-c `"'$($alias -replace '\\', '/')' claude < '$($request -replace '\\', '/')'`"" }) {
-    $asking = Start-Process $way.File -ArgumentList $way.Arguments -PassThru -WindowStyle Hidden
-    Start-Sleep 4
-    Assert (-not $asking.HasExited) "Dashy did not get what an agent asked through $($way.File)."
-    Save-Picture "store-2-agent-$([IO.Path]::GetFileNameWithoutExtension($way.File))"
+$ways = [ordered]@{
+    'bash' = 'C:\Program Files\Git\bin\bash.exe', "-c `"'$($alias -replace '\\', '/')' claude < '$($request -replace '\\', '/')'`""
+    'cmd' = 'cmd.exe', "/d /c `"`"$alias`" claude < `"$request`"`""
+}
+foreach ($way in $ways.Keys) {
+    $said = Join-Path $Pictures "store-agent-$way"
+    $asking = Start-Process $ways[$way][0] -ArgumentList $ways[$way][1] -PassThru -WindowStyle Hidden -RedirectStandardOutput "$said.out.txt" -RedirectStandardError "$said.err.txt"
+    $null = $asking.Handle
+    Start-Sleep 5
+    Save-Picture "store-2-agent-$way"
+    if ($asking.HasExited) {
+        Write-Output "$($ways[$way]) ended with $($asking.ExitCode) after $(($asking.ExitTime - $asking.StartTime).TotalSeconds) s."
+        Get-Content "$said.*.txt" | Write-Output
+        Assert $false "Dashy did not get what an agent asked through $way."
+    }
+
     taskkill /PID $asking.Id /T /F | Out-Null
-    Start-Sleep 2
+    Start-Sleep 3
 }
 
 Assert (Get-Process -Name Dashy -ErrorAction SilentlyContinue) 'It closed while in use.'
