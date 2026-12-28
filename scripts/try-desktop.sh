@@ -2,10 +2,13 @@
 # Installs, opens, uses and removes Dashy on macOS or Linux, and takes pictures of the screen.
 # Made for CI. It uses the real place of the installation, so it refuses to run over an existing one.
 #
-#   bash scripts/try-desktop.sh <folder for the pictures>
+#   bash scripts/try-desktop.sh <folder for the pictures> [Dashy-....dmg or .deb]
+#
+# Without a package it uses scripts/install.sh.
 set -euo pipefail
 
 pictures="${1:?Say where to put the pictures.}"
+package="${2:-}"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mkdir -p "$pictures"
 DASHY_DATA_FOLDER="$(mktemp -d)"
@@ -14,8 +17,33 @@ log="$pictures/app.txt"
 
 fail() { echo "FAILED: $1" >&2; cat "$log" "$DASHY_DATA_FOLDER/dashy.log" >&2 2> /dev/null || true; exit 1; }
 
+install() {
+  case "$package" in
+    "") bash "$here/install.sh" ;;
+    *.deb) sudo apt-get install -y -qq --reinstall "$(realpath "$package")" ;;
+    *.dmg)
+      # What people do with the mouse: open it and drag the app.
+      hdiutil attach -quiet -nobrowse -mountpoint "$DASHY_DATA_FOLDER.disk" "$package"
+      rm -rf "$app"
+      cp -R "$DASHY_DATA_FOLDER.disk/Dashy.app" /Applications/
+      hdiutil detach -quiet "$DASHY_DATA_FOLDER.disk"
+      codesign --verify --deep --strict "$app"
+      ;;
+    *) fail "Unknown package: $package" ;;
+  esac
+}
+
+uninstall() {
+  case "$package" in
+    "") bash "$here/install.sh" --uninstall ;;
+    *.deb) sudo apt-get remove -y -qq dashy ;;
+    *.dmg) rm -rf "$app" ;;
+  esac
+}
+
 if [ "$(uname -s)" = "Darwin" ]; then
   app="$HOME/Applications/Dashy.app"
+  if [ -n "$package" ]; then app="/Applications/Dashy.app"; fi
   program="$app/Contents/MacOS/Dashy.Desktop"
   picture() { screencapture -x "$pictures/$1.png" || echo "No picture: this computer does not allow it."; }
   # In points, from the top left.
@@ -38,6 +66,7 @@ SWIFT
   echo '{ "Theme": "Lavender" }' > "$DASHY_DATA_FOLDER/settings.json"
 else
   app="${XDG_DATA_HOME:-$HOME/.local/share}/dashy"
+  if [ -n "$package" ]; then app="/opt/dashy"; fi
   program="$app/Dashy.Desktop"
   export DISPLAY=:97
   Xvfb :97 -screen 0 1280x720x24 > /dev/null 2>&1 &
@@ -55,7 +84,7 @@ else
 fi
 
 [ ! -e "$app" ] || fail "There is already an installation in $app."
-bash "$here/install.sh"
+install
 [ -x "$program" ] || fail "The program is not there."
 
 "$program" > "$log" 2>&1 &
@@ -65,7 +94,7 @@ sleep 8
 kill -0 $pid || fail "It closed by itself."
 picture 1-closed
 
-if bash "$here/install.sh" --uninstall 2> /dev/null; then fail "It was removed while running."; fi
+if [ -z "$package" ] && uninstall 2> /dev/null; then fail "It was removed while running."; fi
 
 # A second copy leaves at once.
 "$program" > /dev/null 2>&1 &
@@ -105,8 +134,8 @@ kill -0 $pid || fail "It closed while in use."
 kill $pid
 wait $pid 2> /dev/null || true
 
-bash "$here/install.sh"
+install
 [ ! -e "$app.old" ] || fail "The update left the old version behind."
-bash "$here/install.sh" --uninstall
+uninstall
 [ ! -e "$app" ] || fail "It was not removed."
 echo "All good."
