@@ -1,0 +1,90 @@
+<UserControl x:Class="Dashy.App.Agents.AskView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Dashy.App">
+  <Grid>
+    <DockPanel x:Name="WritingArea">
+      <Border MinHeight="30" Background="{DynamicResource Raised}" CornerRadius="8" DockPanel.Dock="Top">
+        <DockPanel>
+          <Button x:Name="SendButton" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="0,1" Style="{DynamicResource IconButton}" Content="&#xE724;"
+                  ToolTip="{x:Static app:Strings.AskSend}" AutomationProperties.Name="{x:Static app:Strings.AskSend}" />
+          <Button x:Name="PictureButton" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="0,1" Style="{DynamicResource IconButton}" Content="&#xE722;"
+                  ToolTip="{x:Static app:Strings.AskPicture}" AutomationProperties.Name="{x:Static app:Strings.AskPicture}" />
+          <Grid>
+            <TextBlock x:Name="Hint" Margin="10,0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource Muted}" IsHitTestVisible="False" />
+            <TextBox x:Name="QuestionBox" AcceptsReturn="True" MaxLength="8000" MaxLines="2" Style="{DynamicResource PlainTextBox}" TextWrapping="Wrap" />
+          </Grid>
+        </DockPanel>
+      </Border>
+      <DockPanel x:Name="Options">
+        <DockPanel Margin="0,6,0,0" DockPanel.Dock="Top">
+          <Button x:Name="CancelButton" DockPanel.Dock="Right" Height="24" Style="{DynamicResource IconButton}" FontSize="11" Content="&#xE711;"
+                  ToolTip="{x:Static app:Strings.AskCancel}" AutomationProperties.Name="{x:Static app:Strings.AskCancel}" />
+          <ItemsControl x:Name="Targets" Focusable="False" AutomationProperties.Name="{x:Static app:Strings.AskWho}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <RadioButton Height="24" Margin="0,0,4,0" Padding="8,0" Checked="OnTargetChosen" Content="{Binding Name}" Focusable="False" FontSize="12"
+                             GroupName="AskTarget" Loaded="OnTargetLoaded" Template="{DynamicResource NotchButtonTemplate}">
+                  <RadioButton.Style>
+                    <Style TargetType="RadioButton">
+                      <Setter Property="Background" Value="Transparent" />
+                      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+                      <Style.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                          <Setter Property="Background" Value="{DynamicResource Raised}" />
+                          <Setter Property="FontWeight" Value="SemiBold" />
+                          <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+                        </Trigger>
+                      </Style.Triggers>
+                    </Style>
+                  </RadioButton.Style>
+                </RadioButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DockPanel>
+        <Border x:Name="PictureFrame" Margin="0,6,10,0" DockPanel.Dock="Left" CornerRadius="4" ToolTipService.InitialShowDelay="200">
+          <Border.ToolTip>
+            <ToolTip>
+              <Image x:Name="LargePicture" MaxWidth="720" MaxHeight="480" />
+            </ToolTip>
+          </Border.ToolTip>
+          <Image x:Name="Picture" MaxWidth="150" MaxHeight="80" VerticalAlignment="Top" />
+        </Border>
+        <StackPanel Margin="0,8,0,0">
+          <DockPanel x:Name="PictureLine" Margin="0,0,0,4">
+            <Button x:Name="RemoveButton" DockPanel.Dock="Right" Height="22" Padding="8,0" FontSize="11" Style="{DynamicResource TextButton}" Content="{x:Static app:Strings.AskRemove}" />
+            <TextBlock x:Name="PictureTitle" Margin="0,0,6,0" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+          <TextBlock x:Name="Note" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock x:Name="WaitingNote" Margin="0,4,0,0" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" AutomationProperties.LiveSetting="Assertive" />
+        </StackPanel>
+      </DockPanel>
+    </DockPanel>
+
+    <DockPanel x:Name="AnswerArea">
+      <DockPanel DockPanel.Dock="Top">
+        <TextBlock x:Name="AnswerFrom" Margin="0,0,8,0" DockPanel.Dock="Left" FontSize="13" FontWeight="SemiBold" />
+        <TextBlock x:Name="AskedText" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+      <DockPanel Margin="0,8,0,0" DockPanel.Dock="Bottom">
+        <Button x:Name="NewButton" Margin="6,0,0,0" DockPanel.Dock="Right" Style="{DynamicResource AccentButton}" />
+        <Button x:Name="CopyButton" Margin="6,0,0,0" DockPanel.Dock="Right" Style="{DynamicResource TextButton}" Content="{x:Static app:Strings.AskCopy}" />
+        <Button x:Name="StopButton" Margin="6,0,0,0" DockPanel.Dock="Right" Style="{DynamicResource TextButton}" Content="{x:Static app:Strings.AskStop}" />
+        <TextBlock x:Name="AnswerNote" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"
+                   AutomationProperties.LiveSetting="Polite" />
+      </DockPanel>
+      <Border Margin="0,8,0,0" Background="{DynamicResource Raised}" CornerRadius="8">
+        <ScrollViewer x:Name="AnswerScroll" Margin="10,6,4,6" Focusable="False" VerticalScrollBarVisibility="Auto">
+          <TextBlock x:Name="AnswerText" FontSize="13" TextWrapping="Wrap" />
+        </ScrollViewer>
+      </Border>
+    </DockPanel>
+  </Grid>
+</UserControl>

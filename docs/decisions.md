@@ -16,3 +16,4 @@ Append only. One line each: `YYYY-MM-DD — decision — reason`.
 - 2026-12-27 — The music card changes the volume of the player in the Windows mixer, and the one of the computer only when the player is not found there — media sessions offer no volume, and other apps should keep theirs
 - 2026-12-27 — Claude Code and Codex talk to Dashy through their hooks, a console helper and a local pipe; Dashy never answers by itself (ADR 0011)
 - 2026-12-27 — How much of a plan is used comes from the program of each agent, with its own sign-in; Dashy only hears when Copilot asks, and does not answer for it (ADR 0012)
+- 2026-12-27 — Quick questions go through the program of each agent with no tools; ChatGPT and Gemini get a copy and paste (ADR 0013)

@@ -13,6 +13,7 @@ internal sealed partial class AgentsView : UserControl
 
     private readonly DispatcherTimer _reading = new() { Interval = ReadingTime };
     private AgentCall? _shown;
+    private IReadOnlyList<AgentCall> _calls = [];
 
     public AgentsView()
     {
@@ -22,6 +23,7 @@ internal sealed partial class AgentsView : UserControl
         ThereButton.Click += (_, _) => Answered?.Invoke(this, AgentAnswer.None);
         ConnectButton.Click += (_, _) => ConnectRequested?.Invoke(this, EventArgs.Empty);
         DetailArea.ScrollChanged += (_, _) => ShowButtons();
+        Ask.LayoutChanged += (_, _) => Arrange();
         _reading.Tick += (_, _) =>
         {
             _reading.Stop();
@@ -38,11 +40,10 @@ internal sealed partial class AgentsView : UserControl
     /// <param name="hasConnection">Asked only when there is nothing else to show, since it reads files.</param>
     public void Show(IReadOnlyList<AgentCall> calls, IReadOnlyList<AgentSession> sessions, DateTimeOffset now, Func<bool> hasConnection)
     {
-        CallArea.Visibility = VisibleIf(calls.Count > 0);
-        SessionArea.Visibility = VisibleIf(calls.Count == 0 && sessions.Count > 0);
-        Meters.Visibility = VisibleIf(calls.Count == 0);
+        _calls = calls;
+        SessionArea.Visibility = VisibleIf(sessions.Count > 0);
         MessageArea.Visibility = VisibleIf(calls.Count == 0 && sessions.Count == 0);
-        ShowCall(calls);
+        Arrange();
         Sessions.ItemsSource = sessions.Select(s => new AgentRow(s, now)).ToList();
         if (MessageArea.Visibility == Visibility.Visible)
         {
@@ -63,6 +64,19 @@ internal sealed partial class AgentsView : UserControl
     }
 
     private static Visibility VisibleIf(bool condition) => condition ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>A request takes the whole module, but never from under what the user is typing.</summary>
+    private void Arrange()
+    {
+        var isCalling = _calls.Count > 0 && !Ask.IsTyping;
+        CallArea.Visibility = VisibleIf(isCalling);
+        Ask.Visibility = VisibleIf(!isCalling);
+        Rest.Visibility = VisibleIf(!isCalling && !Ask.IsExpanded);
+        AskRow.Height = Ask.IsExpanded ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+        RestRow.Height = Ask.IsExpanded ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        Ask.ShowWaiting(_calls.Count > 0 ? AgentText.Waiting(_calls.Count) : null);
+        ShowCall(isCalling ? _calls : []);
+    }
 
     private void ShowCall(IReadOnlyList<AgentCall> calls)
     {

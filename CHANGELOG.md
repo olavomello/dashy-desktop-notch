@@ -26,6 +26,7 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - Agents card: what Claude Code and Codex are doing, and their permission requests, which open the notch and can be allowed or denied there. Each agent is connected in the settings.
 - The agents card shows how much of each plan is used and when it starts over.
 - Copilot in the agents card: its sessions, and a notice when it asks for permission.
+- Ask Claude, Codex or Copilot from the notch and read the answer there, with a picture of the window you were using if you attach it. For ChatGPT and Gemini, Dashy copies the question and opens the site.
 
 ### Fixed
 - The music card no longer stops until a restart when a player gives an empty answer. It tries again by itself.
