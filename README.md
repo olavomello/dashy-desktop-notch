@@ -32,7 +32,7 @@
 
 Dashy sits at the top of the screen. Point at it and it opens; move away and it is small again. On Windows, it never takes the keyboard from the app you are using, turns into a thin strip over maximized windows and hides under fullscreen ones.
 
-**Status:** version 1.0, stable on Windows, where every card below works and is in daily use. macOS and Linux have a [first test version](#macos-and-linux) with part of them.
+**Status:** stable on Windows, where every card below works and is in daily use. macOS and Linux have a [first test version](#macos-and-linux) with part of them.
 
 ## Install
 
