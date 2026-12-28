@@ -46,6 +46,12 @@ function Get-Dashy {
 }
 
 Assert (-not (Test-Path $folder)) "There is already an installation in $folder."
+
+# What people see. It stops there, and the silent one goes on.
+$window = Start-Process $Setup -PassThru
+Start-Sleep 6
+Save-Picture '0-setup'
+taskkill /PID $window.Id /T /F | Out-Null
 Invoke-Setup $Setup 'install.log'
 Assert (Test-Path $exe) 'The program is not there.'
 Assert (Test-Path $shortcut) 'The shortcut is not there.'
@@ -73,6 +79,10 @@ Start-Sleep 5
 Assert (Get-Dashy) 'It does not open after an update.'
 
 # It leaves nothing behind, even when open and set to start with Windows.
+if (-not (Test-Path $runKey)) {
+    New-Item $runKey | Out-Null
+}
+
 Set-ItemProperty $runKey -Name Dashy -Value "`"$exe`""
 Invoke-Setup (Join-Path $folder 'unins000.exe') 'remove.log'
 Start-Sleep 5
