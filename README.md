@@ -23,7 +23,10 @@
   <a href="#development">Development</a>
 </p>
 
-![Dashy, the mascot and the open notch. Your desktop, in sync. Open source for Windows, Linux and macOS](docs/images/hero.webp)
+<picture>
+  <source srcset="docs/images/hero-film.webp" type="image/webp" media="(prefers-reduced-motion: no-preference)">
+  <img src="docs/images/hero.webp" width="100%" alt="Dashy, the mascot and the open notch. Your desktop, in sync. Open source for Windows, Linux and macOS">
+</picture>
 
 Dashy sits at the top of the screen. Point at it and it opens; move away and it is small again. On Windows, it never takes the keyboard from the app you are using, turns into a thin strip over maximized windows and hides under fullscreen ones.
 
@@ -110,7 +113,7 @@ On macOS the app goes to `~/Applications/Dashy.app`. On Linux it goes to `~/.loc
 | **Calendar** | Coming events from Google or an iCal address, with a button to join meetings |
 | **File shelf** | Drop files on the notch and drag them out later. It keeps references only and never moves the originals |
 | **Clipboard** | What you copied lately, as cards you can search, filter, pin, drag out or click to copy again |
-| **Agents** | What Claude Code, Codex and Copilot are doing, how much of each plan is used, permission requests, and quick questions |
+| **Agents** | What Claude Code, Codex, Copilot and Gemini are doing, how much of each plan is used, permission requests, and quick questions |
 
 <details>
 <summary><strong>Connect a calendar</strong></summary>
@@ -124,7 +127,7 @@ The sign-in needs a Google client of your own when you build the app. Create an 
 <details>
 <summary><strong>Connect your coding agents</strong></summary>
 
-To connect Claude Code, Codex or Copilot, open Settings and choose **Connect**. Dashy adds itself to the hooks of the agent and keeps a copy of that file. Codex also asks you to trust the new hooks. A request that you do not answer in 60 seconds is asked by the agent itself, as always. Requests of Copilot show up in the notch and are answered in Copilot.
+To connect Claude Code, Codex, Copilot or Gemini, open Settings and choose **Connect**. Dashy adds itself to the hooks of the agent and keeps a copy of that file. Codex also asks you to trust the new hooks. A request that you do not answer in 60 seconds is asked by the agent itself, as always. Requests of Copilot show up in the notch and are answered in Copilot. Gemini connects through Antigravity, its coding agent: you see when a session works and when it is your turn, and answer its requests there.
 
 </details>
 
