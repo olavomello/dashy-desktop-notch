@@ -2,17 +2,9 @@
 
 How to send Dashy to the Store, and the texts of its page there. Why it works this way: [ADR 0017](../adr/0017-offer-dashy-in-the-microsoft-store.md).
 
-## Once
+## Already done
 
-1. Open <https://storedeveloper.microsoft.com> and choose the individual account, which is free. It asks for a government ID and a selfie. The account belongs to the Administrator, so nobody else can do this step.
-2. In Partner Center, go to **Apps and games**, **New product**, **MSIX or PWA app**, and reserve the name `Dashy`. If it is taken, reserve `Dashy Notch` and change `DisplayName` in `scripts/installers/store/AppxManifest.xml`, in both places.
-3. In **Product identity**, copy the three values to `scripts/installers/store/identity.json`. They are public, not secrets:
-
-   | Partner Center | identity.json |
-   |---|---|
-   | Package/Identity/Name | `Name` |
-   | Package/Identity/Publisher | `Publisher` |
-   | Package/Properties/PublisherDisplayName | `PublisherName` |
+The Administrator has the individual account and reserved the name **Dashy Notch**. The values of **Product identity** are in `scripts/installers/store/identity.json`. They are public, not secrets. They and the name in `AppxManifest.xml` have to stay the same as in Partner Center, or the Store refuses the package.
 
 ## Each version
 
@@ -55,7 +47,7 @@ Answer the age questionnaire as a utility with no user content, purchases or loc
 
 **Description**
 
-> Dashy sits at the top of your screen. Point at it and it opens. Move away and it is small again.
+> Dashy Notch, or just Dashy, sits at the top of your screen. Point at it and it opens. Move away and it is small again.
 >
 > It never takes the keyboard from the app you are using, turns into a thin strip over maximized windows and hides under fullscreen ones. Drag it sideways if it is in the way.
 >

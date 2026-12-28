@@ -104,10 +104,6 @@ finally {
     }
 }
 
-if ($identity.Publisher -match '0{8}-') {
-    Write-Warning 'The Store does not take it yet: fill in scripts\installers\store\identity.json with the names from Partner Center.'
-}
-
 if (-not (Test-Path (Join-Path $root 'src\Dashy.App\google-client.json'))) {
     Write-Warning 'Without src\Dashy.App\google-client.json this one cannot sign in to Google.'
 }
