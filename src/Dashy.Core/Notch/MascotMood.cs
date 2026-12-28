@@ -20,6 +20,7 @@ public enum MascotMood
     Action,
     Timer,
     Angry,
+    Updating,
 }
 
 /// <summary>Decides which face fits what is going on.</summary>
@@ -31,7 +32,7 @@ public static class MascotMoods
     /// <summary>What matters most comes first.</summary>
     private static readonly MascotMood[] Priority =
     [
-        MascotMood.Listening, MascotMood.Urgent, MascotMood.Celebrating, MascotMood.Alert, MascotMood.Focused,
+        MascotMood.Updating, MascotMood.Listening, MascotMood.Urgent, MascotMood.Celebrating, MascotMood.Alert, MascotMood.Focused,
         MascotMood.Timer, MascotMood.Thinking, MascotMood.Music, MascotMood.Sleeping, MascotMood.Confused, MascotMood.Exhausted,
     ];
 

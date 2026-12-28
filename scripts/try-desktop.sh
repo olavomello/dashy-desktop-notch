@@ -135,6 +135,26 @@ kill $pid
 wait $pid 2> /dev/null || true
 
 install
+if [ "$(uname -s)" = "Darwin" ] && [ -n "$package" ]; then
+  # As Dashy updates itself, first with a file that is not an app.
+  update="$(cat "$here/../src/Dashy.Desktop/Integration/update-mac.sh")"
+  for image in "$log" "$package"; do
+    "$program" >> "$log" 2>&1 &
+    old=$!
+    sleep 3
+    /bin/sh -c "$update" dashy-update $old "$image" "$app" 2>> "$log" &
+    updating=$!
+    sleep 1
+    kill $old
+    wait $old 2> /dev/null || true
+    if wait $updating; then [ "$image" = "$package" ] || fail "It took a wrong file."; else [ "$image" = "$log" ] || fail "The update by itself failed."; fi
+    sleep 5
+    codesign --verify --deep --strict "$app" || fail "The update broke the app."
+    [ ! -e "$app.new" ] || fail "The update left the new version behind."
+    pkill -f "$program" || fail "It does not open by itself after an update."
+    sleep 1
+  done
+fi
 [ ! -e "$app.old" ] || fail "The update left the old version behind."
 uninstall
 [ ! -e "$app" ] || fail "It was not removed."

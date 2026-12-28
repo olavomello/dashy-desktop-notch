@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Threading;
 using Dashy.App.Agents;
 using Dashy.App.Modules;
@@ -25,6 +26,8 @@ internal sealed class NotchHost : IDisposable
     private INotchModule? _active;
     private NotchState _shown;
     private bool _hasGreeted;
+    private UIElement? _cover;
+    private bool _isCovered;
     private string? _monitorId;
 
     public NotchHost(
@@ -40,9 +43,13 @@ internal sealed class NotchHost : IDisposable
         _window.PointerLeft += (_, _) => _controller.PointerLeft();
         _window.DragStarted += (_, _) => _controller.DragStarted();
         _window.Moved += (_, position) => MoveTo(position);
-        _window.TypingChanged += (_, isTyping) => _controller.SetEditing(isTyping);
+        _window.TypingChanged += (_, isTyping) =>
+        {
+            _controller.SetEditing(isTyping);
+            ApplyCover();
+        };
         _drops = new FileDropTarget(_window.DropArea);
-        _drops.DragChanged += (_, isOver) => _controller.SetReceivingFile(isOver);
+        _drops.DragChanged += (_, isOver) => _controller.SetReceivingFile(isOver && !_isCovered);
         _drops.Dropped += OnFilesDropped;
         _controller.StateChanged += (_, _) => ShowState();
         _monitors.Changed += OnPlacementChanged;
@@ -70,6 +77,16 @@ internal sealed class NotchHost : IDisposable
 
     public void Center() => MoveTo(AppSettings.CenterPosition);
 
+    /// <summary>Opens the notch with only this in it, once the user stops typing. Null brings everything back.</summary>
+    public void Cover(UIElement? view)
+    {
+        _cover = view;
+        ApplyCover();
+    }
+
+    /// <summary>Opens the notch by itself, for something that waits for the user.</summary>
+    public void Call() => _controller.SetAlert(true);
+
     public void Dispose()
     {
         _monitors.Changed -= OnPlacementChanged;
@@ -87,6 +104,20 @@ internal sealed class NotchHost : IDisposable
         _clock.Dispose();
         _controller.Dispose();
         _window.Close();
+    }
+
+    private void ApplyCover()
+    {
+        if (_isCovered == _cover is not null || (_cover is not null && _controller.IsEditing))
+        {
+            return;
+        }
+
+        _isCovered = _cover is not null;
+        _window.Modules.Cover(_cover);
+        ShowMood();
+        UpdateCoverage();
+        _controller.SetAlert(_isCovered);
     }
 
     private void OnPlacementChanged(object? sender, EventArgs e) => _dispatcher.BeginInvoke(Place);
@@ -114,6 +145,11 @@ internal sealed class NotchHost : IDisposable
 
     private void OnCalled(object? sender, EventArgs e)
     {
+        if (_isCovered)
+        {
+            return;
+        }
+
         // Never under the user's typing.
         if (!_controller.IsEditing)
         {
@@ -129,6 +165,11 @@ internal sealed class NotchHost : IDisposable
 
     private void OnFilesDropped(object? sender, IReadOnlyList<string> paths)
     {
+        if (_isCovered)
+        {
+            return;
+        }
+
         _modules.OfType<ShelfModule>().FirstOrDefault()?.Add(paths);
         _controller.FileDropped();
     }
@@ -173,7 +214,7 @@ internal sealed class NotchHost : IDisposable
         }
 
         _controller.SetActivity(active is not null);
-        if (kind != ModuleKind.Agents)
+        if (kind != ModuleKind.Agents && !_isCovered)
         {
             _controller.SetAlert(false);
         }
@@ -200,7 +241,7 @@ internal sealed class NotchHost : IDisposable
         {
             var coverage = _coverage.GetCoverage(id);
             _controller.SetCoverage(coverage);
-            _modules.OfType<AgentsModule>().FirstOrDefault()?.SetReachable(coverage != WindowCoverage.Fullscreen);
+            _modules.OfType<AgentsModule>().FirstOrDefault()?.SetReachable(coverage != WindowCoverage.Fullscreen && !_isCovered);
         }
     }
 }

@@ -190,6 +190,15 @@ internal static class Strings
     public const string DataUnreadable = "could not read the file. Changes made now will not be saved.";
     public const string DataNotSaved = "could not save. Changes last only until Dashy closes.";
     public const string ModuleFailed = "Not available on this computer";
+    public const string UpdateTitle = "A new version is here";
+    public const string UpdateText = "Dashy {0} is downloaded and ready. It takes a few seconds, and everything stays as you left it.";
+    public const string UpdateNow = "Update now";
+    public const string UpdatingTitle = "Updating…";
+    public const string UpdatingText = "Dashy closes for a moment and opens again by itself.";
+    public const string UpdateFailedTitle = "The update did not work";
+    public const string UpdateFailedText = "Try again now, or go on with this version. Dashy tries again later.";
+    public const string UpdateRetry = "Try again";
+    public const string UpdateLater = "Not now";
     public const string OpenSettings = "Settings";
     public const string CenterNotch = "Center the notch";
     public const string StartWithWindows = "Start with Windows";

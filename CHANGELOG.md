@@ -5,6 +5,7 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 
 ## [Unreleased]
 ### Added
+- Dashy looks for new versions, downloads them by itself and shows a card to update. Settings, tasks and connections stay as they are.
 - The mascot plays along when you point at it, gets angry when you poke it too much, and gets bored or falls asleep after five minutes with nothing going on.
 
 ### Changed

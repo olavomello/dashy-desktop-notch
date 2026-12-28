@@ -76,7 +76,16 @@ Invoke-Setup $Setup 'update.log'
 Assert (-not (Get-Dashy)) 'The update left the old version running.'
 Start-Process $exe
 Start-Sleep 5
-Assert (Get-Dashy) 'It does not open after an update.'
+$old = Get-Dashy
+Assert $old 'It does not open after an update.'
+
+# The same, as Dashy updates itself. See SetupInstaller.cs.
+$process = Start-Process $Setup -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOCANCEL', '/OPEN=1' -PassThru
+$process.WaitForExit()
+Assert ($process.ExitCode -eq 0) "The update by itself ended with $($process.ExitCode)."
+Start-Sleep 5
+$new = Get-Dashy
+Assert ($new -and $new.Id -ne $old.Id) 'It does not open by itself after an update.'
 
 # It leaves nothing behind, even when open and set to start with Windows.
 if (-not (Test-Path $runKey)) {

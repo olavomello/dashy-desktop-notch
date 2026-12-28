@@ -47,7 +47,8 @@
 
 - `Hosting/NotchHost.cs`: connects services, controller and window. `SettingsSession.cs`: applies and saves changes. `DataFile.cs`: module data, with warnings.
 - `Hosting/CalendarSession.cs`: the connected calendar and its updates. `CalendarSource.cs`: iCal link or Google account.
-- `Hosting/SignInSession.cs`: the sign-in in progress. `GoogleSignIn.cs`: its steps in the browser. `GoogleApi.cs` and `CalendarDownloader.cs`: the only network access.
+- `Hosting/SignInSession.cs`: the sign-in in progress. `GoogleSignIn.cs`: its steps in the browser. `GoogleApi.cs`, `CalendarDownloader.cs` and `UpdateDownloader.cs`: the only network access.
+- `Hosting/UpdateSession.cs`: looks for new versions, downloads and installs them (ADR 0016). `Shell/SetupInstaller.cs`: how on Windows. In `Dashy.Desktop`, `Integration/PackageInstaller.cs`.
 - `Shell/NotchShape.cs`: the fluid outline. `NotchLayout.cs`: size of each state. `NotchWindow.xaml`: the notch, which takes focus only while the user types in it.
 - `Shell/FileDropTarget.cs`: files dragged in, never as a move. `FileIcon.cs`: Explorer's icon of a file.
 - `Shell/ClipboardWatcher.cs`: tells when something is copied, for the clipboard card and while settings wait for the calendar address.

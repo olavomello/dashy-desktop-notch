@@ -15,3 +15,4 @@
 - [13. Ask agents quick questions through their own programs, without tools](./0013-ask-agents-quick-questions-through-their-own-programs-without-tools.md) — ?
 - [14. Build a separate interface for macOS and Linux with Avalonia](./0014-build-a-separate-interface-for-macos-and-linux-with-avalonia.md) — ?
 - [15. Offer installers built by CI, without paid signing for now](./0015-offer-installers-built-by-ci-without-paid-signing-for-now.md) — Accepted
+- [16. Update the app by itself from GitHub Releases](./0016-update-the-app-by-itself-from-github-releases.md) — Accepted

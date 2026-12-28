@@ -128,6 +128,32 @@ public sealed class InterfaceTests(HeadlessApp app) : IClassFixture<HeadlessApp>
         window.Close();
     });
 
+    [Fact]
+    public Task An_update_covers_every_module_until_it_is_over() => app.Run(() =>
+    {
+        var (window, modules) = Open();
+        var update = new TextBlock { Text = "Update" };
+
+        window.Modules.Cover(update);
+        window.Modules.Select(modules[^1].Kind);
+        window.CaptureRenderedFrame()?.Dispose();
+        Assert.Contains(update, window.GetVisualDescendants());
+        Assert.DoesNotContain(window.GetVisualDescendants(), v => modules.Any(m => m.View == v));
+        Assert.All(window.GetVisualDescendants().OfType<RadioButton>(), tab => Assert.False(tab.IsEffectivelyEnabled));
+
+        window.Modules.Cover(null);
+        window.CaptureRenderedFrame()?.Dispose();
+        Assert.Contains(modules[^1].View, window.GetVisualDescendants());
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("/Applications/Dashy.app/Contents/MacOS/Dashy.Desktop", "/Applications/Dashy.app")]
+    [InlineData("/Users/ana/Applications/Dashy.app/Contents/MacOS/Dashy.Desktop", "/Users/ana/Applications/Dashy.app")]
+    [InlineData("/Volumes/Dashy/Dashy.app/Contents/MacOS/Dashy.Desktop", null)]
+    public void Knows_which_mac_app_to_replace(string program, string? expected) =>
+        Assert.Equal(expected, MacInstaller.AppOf(program, "/Users/ana"));
+
     [Theory]
     [InlineData(NotchState.Rest, 428, 30)]
     [InlineData(NotchState.Open, 188, 30)]

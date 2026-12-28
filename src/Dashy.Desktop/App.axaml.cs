@@ -12,6 +12,7 @@ using Dashy.Core.Shelf;
 using Dashy.Core.Storage;
 using Dashy.Desktop.Hosting;
 using Dashy.Desktop.Modules;
+using Dashy.Desktop.Panel;
 using Dashy.Desktop.Settings;
 using Dashy.Desktop.Shell;
 using Dashy.Desktop.Integration;
@@ -21,6 +22,7 @@ namespace Dashy.Desktop;
 internal sealed partial class App : Application
 {
     private readonly Stack<IDisposable> _resources = new();
+    private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromMinutes(1) };
     private SettingsWindow? _settings;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -54,6 +56,7 @@ internal sealed partial class App : Application
 
     private void Release()
     {
+        _updateTimer.Stop();
         while (_resources.TryPop(out var resource))
         {
             resource.Dispose();
@@ -100,7 +103,18 @@ internal sealed partial class App : Application
                 Own(new ShelfModule(DataFileFor<ShelfData>("shelf.json", Strings.Shelf, data => data.Sanitize()))),
             ]));
 
-        void ShowSettings() => OpenSettings(session, window, calendar, signIn);
+        var update = PackageInstaller.ForThisSystem() is { } installer ? WatchUpdates(installer, host, log, exit) : null;
+        void ShowSettings()
+        {
+            if (update is { Step: not UpdateStep.None })
+            {
+                host.Call();
+                return;
+            }
+
+            OpenSettings(session, window, calendar, signIn);
+        }
+
         signIn.Finished += (_, _) => ShowSettings();
         calendarModule.ConnectRequested += (_, _) => ShowSettings();
 
@@ -116,6 +130,24 @@ internal sealed partial class App : Application
         DataFile<T> DataFileFor<T>(string file, string name, Func<T, T> sanitize)
             where T : class, new() =>
             new(new JsonStore<T>(Path.Combine(folder, file), time, sanitize), name, log, window.Notify);
+    }
+
+    /// <summary>Looks for new versions, and lets nothing else be used while one waits to be installed.</summary>
+    private UpdateSession WatchUpdates(IUpdateInstaller installer, NotchHost notch, ErrorLog log, Action exit)
+    {
+        var update = Own(new UpdateSession(
+            Own(new UpdateDownloader(new HttpClientHandler { UseCookies = false })),
+            installer,
+            typeof(App).Assembly.GetName().Version!,
+            UpdateSession.DefaultFolder,
+            TimeProvider.System,
+            log));
+        var card = new UpdateView(update);
+        update.Changed += (_, _) => notch.Cover(update.Step == UpdateStep.None ? null : card);
+        update.ClosingNeeded += (_, _) => exit();
+        _updateTimer.Tick += async (_, _) => await update.CheckIfDueAsync();
+        _updateTimer.Start();
+        return update;
     }
 
     private void FollowTheme(SettingsSession session)
