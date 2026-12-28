@@ -39,6 +39,23 @@ public sealed class AgentDeskTests : IDisposable
     }
 
     [Fact]
+    public async Task Lets_go_of_an_agent_that_was_disconnected()
+    {
+        var asking = Ask();
+        foreach (var other in Enum.GetValues<AgentKind>().Except([_board.Sessions[0].Agent]))
+        {
+            _desk.Forget(other);
+        }
+
+        Assert.False(asking.IsCompleted);
+        _desk.Forget(_board.Sessions[0].Agent);
+
+        Assert.Equal(AgentAnswer.None, await asking);
+        Assert.Empty(_board.Sessions);
+        Assert.Equal(0, _board.Waiting);
+    }
+
+    [Fact]
     public async Task Never_allows_without_the_user()
     {
         var asking = Ask();

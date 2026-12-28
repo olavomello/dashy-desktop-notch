@@ -80,5 +80,16 @@ internal sealed class AgentDesk(AgentBoard board, TimeProvider time)
         }
     }
 
+    /// <summary>Its requests go back to its own screen, and its sessions leave.</summary>
+    public void Forget(AgentKind agent)
+    {
+        foreach (var call in board.Calls.Where(c => c.Session.Agent == agent).ToList())
+        {
+            Answer(call, AgentAnswer.None);
+        }
+
+        board.Forget(agent);
+    }
+
     private bool Release(Guid id, AgentAnswer answer) => _waiting.Remove(id, out var waiting) && waiting.TrySetResult(answer);
 }

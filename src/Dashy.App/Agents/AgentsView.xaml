@@ -26,8 +26,9 @@
                   <TextBlock FontSize="11" Text="{Binding Agent}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
                 <Grid Height="4" Margin="0,3">
-                  <Border Background="{DynamicResource Pressed}" CornerRadius="2" />
-                  <Grid>
+                  <Border x:Name="Track" Background="{DynamicResource Pressed}" CornerRadius="2" />
+                  <Border x:Name="Pulse" Background="{DynamicResource Accent}" CornerRadius="2" Opacity="0" />
+                  <Grid x:Name="Level">
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="{Binding Filled}" />
                       <ColumnDefinition Width="{Binding Free}" />
@@ -38,6 +39,28 @@
                 <TextBlock FontSize="11" Foreground="{DynamicResource Muted}" Text="{Binding Caption}" TextTrimming="CharacterEllipsis" />
               </StackPanel>
             </Border>
+            <DataTemplate.Triggers>
+              <DataTrigger Binding="{Binding HasLimit}" Value="False">
+                <Setter TargetName="Track" Property="Visibility" Value="Hidden" />
+                <Setter TargetName="Level" Property="Visibility" Value="Hidden" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding IsChecking}" Value="True">
+                <Setter TargetName="Track" Property="Visibility" Value="Visible" />
+              </DataTrigger>
+              <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                  <Condition Binding="{Binding IsChecking}" Value="True" />
+                  <Condition Binding="{Binding Path=(SystemParameters.ClientAreaAnimation)}" Value="True" />
+                </MultiDataTrigger.Conditions>
+                <MultiDataTrigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Pulse" Storyboard.TargetProperty="Opacity" From="0.1" To="0.7" Duration="0:0:0.7" AutoReverse="True" RepeatBehavior="Forever" />
+                    </Storyboard>
+                  </BeginStoryboard>
+                </MultiDataTrigger.EnterActions>
+              </MultiDataTrigger>
+            </DataTemplate.Triggers>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>

@@ -134,6 +134,16 @@ public sealed class AgentBoard(TimeProvider time)
         }
     }
 
+    /// <summary>Forgets everything about an agent that is no longer connected.</summary>
+    public void Forget(AgentKind agent)
+    {
+        _askingThere.RemoveWhere(a => a.Agent == agent);
+        if (_calls.RemoveAll(c => c.Session.Agent == agent) + _sessions.RemoveAll(s => s.Agent == agent) > 0)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     private static AgentStatus StatusOf(AgentEventKind kind) => kind switch
     {
         AgentEventKind.Working => AgentStatus.Working,

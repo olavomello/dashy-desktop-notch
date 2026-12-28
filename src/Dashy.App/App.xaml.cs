@@ -106,9 +106,9 @@ public sealed partial class App : Application, IDisposable
             GoogleClient.Load() is { } client ? Own(new GoogleApi(client, new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false })) : null,
             TimeProvider.System,
             log));
-        var modules = CreateModules(folder, log, tray, calendar, session);
-        var signIn = Own(new SignInSession(calendar, page => Browser.Open(page, log), log));
         var agents = AgentConnection.All(log);
+        var modules = CreateModules(folder, log, tray, calendar, session, agents);
+        var signIn = Own(new SignInSession(calendar, page => Browser.Open(page, log), log));
         var notch = Own(new NotchHost(monitors, coverage, shortcuts, session, modules));
         var update = SetupInstaller.IsInstalled ? WatchUpdates(new SetupInstaller(), notch, log, Shutdown) : null;
         void ShowSettings()
@@ -170,7 +170,8 @@ public sealed partial class App : Application, IDisposable
         };
     }
 
-    private IReadOnlyList<INotchModule> CreateModules(string folder, ErrorLog log, TrayIcon tray, CalendarSession calendar, SettingsSession session)
+    private IReadOnlyList<INotchModule> CreateModules(
+        string folder, ErrorLog log, TrayIcon tray, CalendarSession calendar, SettingsSession session, IReadOnlyList<AgentConnection> agents)
     {
         var time = TimeProvider.System;
         return
@@ -183,7 +184,7 @@ public sealed partial class App : Application, IDisposable
             Own(new CalendarModule(calendar, log)),
             Own(new ShelfModule(DataFileFor<ShelfData>("shelf.json", Strings.Shelf, data => data.Sanitize()))),
             Own(new ClipboardModule(session, new PinnedClips(new SecretStore(Path.Combine(folder, "pinned.dat"), "Dashy.Clipboard")), log, tray.Warn)),
-            Own(new AgentsModule(AgentPipe.NameFor(folder), AgentConnection.All(log), new AgentUsage(folder, time).ReadAsync, new AgentChat(folder).AskAsync, time, log)),
+            Own(new AgentsModule(AgentPipe.NameFor(folder), agents, new AgentUsage(folder, time).ReadAsync, new AgentChat(folder).AskAsync, time, log)),
         ];
 
         DataFile<T> DataFileFor<T>(string file, string name, Func<T, T> sanitize)

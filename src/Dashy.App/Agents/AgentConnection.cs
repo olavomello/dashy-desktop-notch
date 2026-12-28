@@ -15,6 +15,9 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
     /// <summary>The program next to this one that agents run.</summary>
     private static readonly string Helper = Path.Combine(AppContext.BaseDirectory, AgentHooks.HelperName);
 
+    /// <summary>Raised when the user connected or disconnected it here.</summary>
+    public event EventHandler? Changed;
+
     public AgentKind Agent => agent;
 
     /// <summary>False when the agent was never used on this computer.</summary>
@@ -44,10 +47,10 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
     ];
 
     /// <summary>Null on success, or what to tell the user.</summary>
-    public string? Connect() => Change(json => AgentHooks.Connect(json, agent, program));
+    public string? Connect() => Tell(Change(json => AgentHooks.Connect(json, agent, program)));
 
     /// <summary>Null on success, or what to tell the user.</summary>
-    public string? Disconnect() => AgentHooks.HasOwnFile(agent) ? Delete() : Change(json => AgentHooks.Disconnect(json ?? ""));
+    public string? Disconnect() => Tell(AgentHooks.HasOwnFile(agent) ? Delete() : Change(json => AgentHooks.Disconnect(json ?? "")));
 
     private static string FolderOf(string variable, string usual) =>
         Environment.GetEnvironmentVariable(variable) is { Length: > 0 } folder
@@ -71,6 +74,16 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
         }
     }
 
+    private string? Tell(string? problem)
+    {
+        if (problem is null)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        return problem;
+    }
+
     private string? Delete()
     {
         try
@@ -81,7 +94,7 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             log.Write("delete hooks", e);
-            return Tell(Strings.AgentFileFailed);
+            return Describe(Strings.AgentFileFailed);
         }
     }
 
@@ -110,15 +123,15 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
         catch (JsonException e)
         {
             log.Write("change hooks", e);
-            return Tell(Strings.AgentFileUnknown);
+            return Describe(Strings.AgentFileUnknown);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             log.Write("change hooks", e);
             File.Delete(next);
-            return Tell(Strings.AgentFileFailed);
+            return Describe(Strings.AgentFileFailed);
         }
     }
 
-    private string Tell(string problem) => string.Format(CultureInfo.InvariantCulture, problem, path);
+    private string Describe(string problem) => string.Format(CultureInfo.InvariantCulture, problem, path);
 }
