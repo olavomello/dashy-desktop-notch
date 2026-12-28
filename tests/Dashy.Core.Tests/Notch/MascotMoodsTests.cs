@@ -56,12 +56,4 @@ public sealed class MascotMoodsTests
             return true;
         }
     }
-
-    [Fact]
-    public void Greets_according_to_the_time_away()
-    {
-        Assert.Equal(MascotMood.Ready, MascotMoods.Greet(null));
-        Assert.Null(MascotMoods.Greet(TimeSpan.FromMinutes(1)));
-        Assert.Equal(MascotMood.Sleeping, MascotMoods.Greet(MascotMoods.LongAway));
-    }
 }

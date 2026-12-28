@@ -8,9 +8,11 @@ internal sealed class ManualTime : TimeProvider
 
     public override DateTimeOffset GetUtcNow() => _now;
 
-    public void Advance(int milliseconds)
+    public void Advance(int milliseconds) => Advance(TimeSpan.FromMilliseconds(milliseconds));
+
+    public void Advance(TimeSpan time)
     {
-        _now += TimeSpan.FromMilliseconds(milliseconds);
+        _now += time;
         foreach (var timer in _timers.Where(t => t.Due <= _now).ToList())
         {
             _timers.Remove(timer);
