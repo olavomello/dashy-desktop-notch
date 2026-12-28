@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 The format follows Keep a Changelog, and this project adheres to Semantic Versioning.
 
 ## [Unreleased]
+### Added
+- The mascot plays along when you point at it, gets angry when you poke it, and gets bored or falls asleep after five minutes with nothing going on.
+
+### Changed
+- The mascot turns into a splash to change its face.
 
 ## [0.1.0] - 2026-12-27
 ### Added

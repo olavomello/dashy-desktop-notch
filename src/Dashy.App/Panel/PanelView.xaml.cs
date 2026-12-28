@@ -15,6 +15,8 @@ internal sealed partial class PanelView : UserControl
     public PanelView()
     {
         InitializeComponent();
+        PreviewMouseDown += (_, _) => Mascot.Wake();
+        PreviewKeyDown += (_, _) => Mascot.Wake();
         if (TryFindResource("ThinScrollBar") is Style style)
         {
             Resources.Add(typeof(System.Windows.Controls.Primitives.ScrollBar), style);

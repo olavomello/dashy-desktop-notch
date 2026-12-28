@@ -24,7 +24,7 @@ internal sealed class NotchHost : IDisposable
     private readonly FileDropTarget _drops;
     private INotchModule? _active;
     private NotchState _shown;
-    private DateTimeOffset? _lastOpen;
+    private bool _hasGreeted;
     private string? _monitorId;
 
     public NotchHost(
@@ -152,15 +152,10 @@ internal sealed class NotchHost : IDisposable
 
     private void GreetOnOpening()
     {
-        var now = DateTimeOffset.UtcNow;
-        if (_controller.State == NotchState.Open && _shown != NotchState.Open && MascotMoods.Greet(now - _lastOpen) is { } mood)
+        if (_controller.State == NotchState.Open && !_hasGreeted)
         {
-            _window.Modules.React(mood);
-        }
-
-        if (_controller.State == NotchState.Open || _shown == NotchState.Open)
-        {
-            _lastOpen = now;
+            _hasGreeted = true;
+            _window.Modules.React(MascotMood.Ready);
         }
     }
 

@@ -124,7 +124,7 @@ internal sealed partial class NotchWindow : Window
         (Body.Width, Body.Height, Body.Margin) = (size.Width, size.Height, MarginFor(size.Width));
         ShowClosed();
         Fade(PanelArea, isOpen);
-        PanelArea.SetBreathing(isOpen);
+        PanelArea.SetAwake(isOpen);
     }
 
     private static void Fade(Control element, bool isVisible) => (element.Opacity, element.IsHitTestVisible) = (isVisible ? 1 : 0, isVisible);

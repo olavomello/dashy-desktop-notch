@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Dashy.App;
 using Dashy.Core.Notch;
 using Dashy.Desktop.Shell;
@@ -15,6 +16,8 @@ internal sealed partial class PanelView : UserControl
     public PanelView()
     {
         InitializeComponent();
+        AddHandler(PointerPressedEvent, (_, _) => Mascot.Wake(), RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, (_, _) => Mascot.Wake(), RoutingStrategies.Tunnel);
         NoticeButton.Click += (_, _) => NoticeArea.IsVisible = false;
     }
 
@@ -48,7 +51,7 @@ internal sealed partial class PanelView : UserControl
     /// <summary>Shows a face for a moment.</summary>
     public void React(MascotMood mood) => Mascot.React(mood);
 
-    public void SetBreathing(bool isBreathing) => Mascot.SetBreathing(isBreathing);
+    public void SetAwake(bool isAwake) => Mascot.SetAwake(isAwake);
 
     /// <summary>Tells the user that something went wrong, until they close it.</summary>
     public void Notify(string text) => (NoticeText.Text, NoticeArea.IsVisible) = (text, true);

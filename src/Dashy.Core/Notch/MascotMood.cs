@@ -19,13 +19,13 @@ public enum MascotMood
     Music,
     Action,
     Timer,
+    Angry,
 }
 
 /// <summary>Decides which face fits what is going on.</summary>
 public static class MascotMoods
 {
     public static readonly TimeSpan LastStretch = TimeSpan.FromMinutes(1);
-    public static readonly TimeSpan LongAway = TimeSpan.FromMinutes(30);
     public const int ManyTasks = 10;
 
     /// <summary>What matters most comes first.</summary>
@@ -56,9 +56,4 @@ public static class MascotMoods
         var added = after.Items.Count - before.Items.Count;
         return added > 0 ? MascotMood.Ready : added == 0 && finished > 0 ? MascotMood.Celebrating : null;
     }
-
-    /// <summary>How it receives the user when the notch opens.</summary>
-    /// <param name="away">Time since the notch was last open. Null the first time.</param>
-    public static MascotMood? Greet(TimeSpan? away) =>
-        away is not { } time ? MascotMood.Ready : time >= LongAway ? MascotMood.Sleeping : null;
 }
