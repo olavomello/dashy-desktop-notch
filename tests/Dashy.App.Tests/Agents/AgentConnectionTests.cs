@@ -37,6 +37,21 @@ public sealed class AgentConnectionTests : IDisposable
     }
 
     [Fact]
+    public void Gemini_needs_Antigravity()
+    {
+        var home = _folder.CreateSubdirectory(".gemini");
+        var gemini = new AgentConnection(AgentKind.Gemini, Path.Combine(home.FullName, "config", "hooks.json"), @"C:\Dashy\Dashy.Hook.exe", new ErrorLog(Path.Combine(_folder.FullName, "log")));
+        Assert.False(gemini.IsFound);
+
+        home.CreateSubdirectory("antigravity-cli");
+        Assert.True(gemini.IsFound);
+        Assert.Null(gemini.Connect());
+        Assert.True(gemini.IsConnected);
+        Assert.Null(gemini.Disconnect());
+        Assert.False(gemini.HasEntries);
+    }
+
+    [Fact]
     public void Keeps_a_copy_of_the_file_from_before()
     {
         File.WriteAllText(_path, """{"theme":"dark"}""");

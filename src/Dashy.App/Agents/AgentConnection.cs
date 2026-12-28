@@ -18,7 +18,13 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
     public AgentKind Agent => agent;
 
     /// <summary>False when the agent was never used on this computer.</summary>
-    public bool IsFound => Directory.Exists(AgentHooks.HasOwnFile(agent) ? Path.GetDirectoryName(Path.GetDirectoryName(path)) : Path.GetDirectoryName(path));
+    public bool IsFound => agent switch
+    {
+        // The older Gemini CLI uses the same folder, without a folder of Antigravity in it.
+        AgentKind.Gemini => Directory.Exists(Home) && Directory.EnumerateDirectories(Home, "antigravity*").Any(),
+        AgentKind.Copilot => Directory.Exists(Home),
+        _ => Directory.Exists(Path.GetDirectoryName(path)),
+    };
 
     /// <summary>True when the agent calls this copy of Dashy.</summary>
     public bool IsConnected => TryRead(out var json) && AgentHooks.IsConnected(json, agent, program);
@@ -26,11 +32,15 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
     /// <summary>True when it calls any copy of Dashy, even one that is gone.</summary>
     public bool HasEntries => TryRead(out var json) && AgentHooks.HasEntries(json);
 
+    /// <summary>For the agents that keep their hooks in a folder inside their own.</summary>
+    private string Home => Path.GetDirectoryName(Path.GetDirectoryName(path))!;
+
     public static IReadOnlyList<AgentConnection> All(ErrorLog log) =>
     [
         new(AgentKind.Claude, Path.Combine(FolderOf("CLAUDE_CONFIG_DIR", ".claude"), "settings.json"), Helper, log),
         new(AgentKind.Codex, Path.Combine(FolderOf("CODEX_HOME", ".codex"), "hooks.json"), Helper, log),
         new(AgentKind.Copilot, Path.Combine(FolderOf("COPILOT_HOME", ".copilot"), "hooks", "dashy.json"), Helper, log),
+        new(AgentKind.Gemini, Path.Combine(UserFolder(".gemini"), "config", "hooks.json"), Helper, log),
     ];
 
     /// <summary>Null on success, or what to tell the user.</summary>
@@ -42,7 +52,9 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
     private static string FolderOf(string variable, string usual) =>
         Environment.GetEnvironmentVariable(variable) is { Length: > 0 } folder
             ? folder
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), usual);
+            : UserFolder(usual);
+
+    private static string UserFolder(string name) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), name);
 
     private bool TryRead(out string? json)
     {
@@ -80,11 +92,7 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
         var next = $"{target}.{Guid.NewGuid():N}.tmp";
         try
         {
-            if (AgentHooks.HasOwnFile(agent))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            }
-
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             var before = File.Exists(target) ? File.ReadAllText(target) : null;
             File.WriteAllText(next, change(before), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
             if (before is null)

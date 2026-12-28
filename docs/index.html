@@ -27,7 +27,22 @@
 
   <main class="home">
     <section class="hero">
-      <h1><img src="images/hero.webp" width="1774" height="887" alt="Dashy. Your desktop, in sync. Open source for Windows, Linux and macOS."></h1>
+      <h1 id="hero">
+        <img src="images/hero.webp" width="1774" height="887" alt="Dashy. Your desktop, in sync. Open source for Windows, Linux and macOS.">
+        <video width="1920" height="1080" muted playsinline preload="none" aria-hidden="true" tabindex="-1" src="images/hero.webm"></video>
+      </h1>
+      <script>
+        // The picture stays unless the film can really play.
+        (() => {
+          const hero = document.getElementById('hero');
+          const film = hero.querySelector('video');
+          const showPicture = () => hero.classList.remove('plays');
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches || !film.canPlayType('video/webm; codecs="vp9"')) return;
+          hero.classList.add('plays');
+          film.addEventListener('error', showPicture);
+          film.play().catch(showPicture);
+        })();
+      </script>
       <p class="lead">Dashy sits at the top of your screen. Point at it and it opens with your music, timer, meetings, files and coding agents. Move away and it is small again.</p>
       <div>
         <p class="actions">
@@ -69,7 +84,7 @@
         <article>
           <img class="card" src="images/card-agents.webp" width="663" height="208" alt="Agents card with a session and the usage of three plans" loading="lazy">
           <h3>Agents</h3>
-          <p>Follow Claude Code, Codex and Copilot, see how much of each plan is used, allow what they ask, and send a quick question.</p>
+          <p>Follow Claude Code, Codex, Copilot and Gemini, see how much of each plan is used, allow what they ask, and send a quick question.</p>
         </article>
       </div>
     </section>

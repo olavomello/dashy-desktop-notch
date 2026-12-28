@@ -11,6 +11,7 @@ internal static class AgentText
         AgentKind.Claude => Strings.AgentClaude,
         AgentKind.Codex => Strings.AgentCodex,
         AgentKind.Copilot => Strings.AgentCopilot,
+        AgentKind.Gemini => Strings.AgentGemini,
         _ => throw new ArgumentOutOfRangeException(nameof(agent), agent, null),
     };
 

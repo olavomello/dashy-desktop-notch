@@ -60,7 +60,10 @@ main, footer { width: min(72rem, calc(100% - 3rem)); margin: 0 auto; }
 .hero { display: grid; grid-template-columns: 6fr 5fr; align-items: center; gap: 2.25rem 4rem; }
 .home .hero { padding: 2.5rem 0 3.5rem; }
 .hero h1 { grid-column: 1 / -1; }
-.hero h1 img { display: block; width: 100%; height: auto; border-radius: 1.75rem; }
+.hero h1 img, .hero h1 video { display: block; width: 100%; height: auto; border-radius: 1.75rem; }
+.hero h1 video { background: #020813; }
+.hero h1:not(.plays) video { display: none; }
+.hero h1.plays img { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 .lead { font-size: 1.25rem; line-height: 1.5; color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin: 0 0 1rem; }
 .button { padding: .8rem 1.5rem; border-radius: .9rem; background: var(--accent); color: var(--on-accent); font-weight: 650; text-decoration: none; }
@@ -141,7 +144,7 @@ footer { padding: 1.5rem 0 3rem; display: flex; flex-wrap: wrap; gap: .5rem 1.75
   .hero, .themes, .cards, .downloads { grid-template-columns: 1fr; }
   .hero { gap: 1.75rem; }
   .home .hero { padding-top: 1.5rem; }
-  .hero h1 img { border-radius: 1rem; }
+  .hero h1 img, .hero h1 video { border-radius: 1rem; }
   .home section { padding: 3rem 0; }
 }
 @media (max-width: 40rem) {

@@ -30,6 +30,11 @@ internal sealed partial class PanelView : UserControl
         tab.SetResourceReference(StyleProperty, "ModuleTab");
         AutomationProperties.SetName(tab, module.Name);
         tab.Checked += (_, _) => Display(module.Kind);
+        if (module.Kind == ModuleKind.Calendar)
+        {
+            tab.Click += (_, _) => React(MascotMood.Calendar);
+        }
+
         _modules.Add(module.Kind, (module, tab));
         Tabs.Children.Add(tab);
         Refresh();

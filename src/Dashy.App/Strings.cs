@@ -76,6 +76,7 @@ internal static class Strings
     public const string AgentClaude = "Claude Code";
     public const string AgentCodex = "Codex";
     public const string AgentCopilot = "Copilot";
+    public const string AgentGemini = "Gemini";
     public const string AgentLimitSession = "Session";
     public const string AgentLimitWeek = "Week";
     public const string AgentLimitMonth = "Month";
@@ -137,6 +138,11 @@ internal static class Strings
     public const string AgentCodexTrust = "One more step: open Codex, go to its hooks and trust the ones from Dashy. Until then Codex ignores them.";
     public const string AgentClaudeNext = "Claude Code is connected. Sessions already open may need to be restarted.";
     public const string AgentCopilotNext = "Copilot is connected, from its next session on. Dashy tells you when it asks for permission, and you answer in Copilot.";
+    public const string AgentGeminiNext = "Gemini is connected through Antigravity, from its next session on. Antigravity does not say when it asks for permission, so answer there.";
+    public const string AgentGeminiNeeds = "Needs Antigravity, the coding agent of Gemini";
+    public const string CreatedBy = "Created by";
+    public const string Author = "Olavo Mello";
+    public static readonly Uri AuthorPage = new("https://www.linkedin.com/in/olavo-mello/");
     public const string AgentFileUnknown = "Nothing was changed: Dashy could not understand {0}.";
     public const string AgentFileFailed = "Nothing was changed: could not write {0}.";
     public const string CardTheme = "Card _theme";

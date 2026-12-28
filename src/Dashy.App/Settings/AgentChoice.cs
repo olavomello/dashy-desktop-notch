@@ -1,4 +1,5 @@
 using Dashy.App.Agents;
+using Dashy.Core.Agents;
 
 namespace Dashy.App.Settings;
 
@@ -12,7 +13,7 @@ internal sealed class AgentChoice(AgentConnection connection)
 
     public string Name { get; } = AgentText.NameOf(connection.Agent);
 
-    public string Status => !CanAct ? Strings.AgentNotFound : _isConnected ? Strings.AgentConnected : Strings.AgentNotConnected;
+    public string Status => !CanAct ? connection.Agent == AgentKind.Gemini ? Strings.AgentGeminiNeeds : Strings.AgentNotFound : _isConnected ? Strings.AgentConnected : Strings.AgentNotConnected;
 
     public string Action => _hasEntries ? Strings.Disconnect : Strings.AgentConnect;
 
