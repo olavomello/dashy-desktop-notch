@@ -57,19 +57,18 @@ main, footer { width: min(72rem, calc(100% - 3rem)); margin: 0 auto; }
 .home p { max-width: 40rem; }
 .quiet { color: var(--muted); }
 
-.hero { display: grid; grid-template-columns: 5fr 6fr; align-items: center; gap: 3rem; }
-.home .hero { padding: 5rem 0 3.5rem; }
-.hero h1 { font-size: clamp(2.75rem, 6.2vw, 5rem); font-weight: 700; letter-spacing: -.03em; line-height: 1; }
-.lead { margin-top: 1.5rem; font-size: 1.25rem; line-height: 1.5; color: var(--muted); }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin: 2rem 0 1rem; }
+.hero { display: grid; grid-template-columns: 6fr 5fr; align-items: center; gap: 2.25rem 4rem; }
+.home .hero { padding: 2.5rem 0 3.5rem; }
+.hero h1 { grid-column: 1 / -1; }
+.hero h1 img { display: block; width: 100%; height: auto; border-radius: 1.75rem; }
+.lead { font-size: 1.25rem; line-height: 1.5; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin: 0 0 1rem; }
 .button { padding: .8rem 1.5rem; border-radius: .9rem; background: var(--accent); color: var(--on-accent); font-weight: 650; text-decoration: none; }
 .button:hover { filter: brightness(1.08); }
 .button:focus-visible { border-radius: .9rem; }
 
 /* The pictures of the app are black in every theme. */
 .card { width: 100%; border-radius: 1.4rem; background: #000; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent); }
-.stage .card { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 5rem color-mix(in srgb, var(--accent) 38%, transparent); }
-.stage .mascot { position: relative; width: 58%; margin: -1.1rem auto 0; }
 
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 2.5rem; margin-top: 2.25rem; }
 .cards h3 { margin: 1.1rem 0 .3rem; }
@@ -136,8 +135,9 @@ footer { padding: 1.5rem 0 3rem; display: flex; flex-wrap: wrap; gap: .5rem 1.75
 
 @media (max-width: 56rem) {
   .hero, .themes, .cards { grid-template-columns: 1fr; }
-  .hero { gap: 2.5rem; }
-  .home .hero { padding-top: 3.5rem; }
+  .hero { gap: 1.75rem; }
+  .home .hero { padding-top: 1.5rem; }
+  .hero h1 img { border-radius: 1rem; }
   .home section { padding: 3rem 0; }
 }
 @media (max-width: 40rem) {

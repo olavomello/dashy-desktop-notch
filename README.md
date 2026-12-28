@@ -4,6 +4,8 @@
 
 <p align="center"><strong>Your desktop, in sync.</strong><br>A lean notch for Windows with music, focus and tasks, calendar, clipboard, a file shelf and coding agents. A first test version runs on macOS and Linux.</p>
 
+<p align="center"><a href="https://olavomello.github.io/dashy-desktop-notch/"><img src="https://img.shields.io/badge/Visit_the_website-olavomello.github.io%2Fdashy--desktop--notch-5BE3B0?style=for-the-badge" alt="Visit the website"></a></p>
+
 <p align="center">
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D4" alt="Platform: Windows, macOS and Linux">
   <img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10">
@@ -13,7 +15,6 @@
 </p>
 
 <p align="center">
-  <a href="https://olavomello.github.io/dashy-desktop-notch/">Website</a> |
   <a href="#install">Install</a> |
   <a href="#the-cards">Cards</a> |
   <a href="#themes">Themes</a> |
