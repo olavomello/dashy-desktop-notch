@@ -8,22 +8,18 @@ using Dashy.Core.Notch;
 
 namespace Dashy.App.Panel;
 
-/// <summary>The mascot. It breathes slowly while visible, plays with the pointer and turns into a splash to change its face.</summary>
+/// <summary>The mascot. It always moves while visible, plays with the pointer and turns into a splash to change its face.</summary>
 internal sealed class MascotView : Grid
 {
     private const string Folder = "pack://application:,,,/Dashy;component/Assets/Mascot/01/";
-    private const int FramesPerSecond = 20;
 
     private readonly MascotLife _life;
-    private readonly Dictionary<MascotMood, BitmapSource> _faces = [];
     private readonly Dictionary<MascotFilm, ObjectAnimationUsingKeyFrames> _films = [];
     private readonly ScaleTransform _bounce = new();
-    private readonly ScaleTransform _breath = new();
-    private readonly Image _face;
     private readonly Image _screen = new() { Stretch = Stretch.Fill };
     private readonly DispatcherTimer _next = new();
     private MascotMood _shown;
-    private MascotFilm? _playing;
+    private MascotFilm _playing = MascotFilm.Of(MascotMood.Neutral);
 
     public MascotView()
         : this(new MascotLife(TimeProvider.System, Random.Shared))
@@ -33,15 +29,10 @@ internal sealed class MascotView : Grid
     internal MascotView(MascotLife life)
     {
         _life = life;
-        _face = new Image
-        {
-            RenderTransform = new TransformGroup { Children = { _breath, _bounce } },
-            RenderTransformOrigin = new Point(0.5, 0.8), // Where it touches the ground.
-            Source = FaceOf(_shown),
-        };
+        _screen.RenderTransform = _bounce;
+        _screen.RenderTransformOrigin = new Point(0.5, 0.76); // Where it touches the ground.
         RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
-        Background = Brushes.Transparent; // The pointer stays on it while the face is away.
-        Children.Add(_face);
+        Background = Brushes.Transparent; // The pointer stays on it between its films.
         Children.Add(new Canvas { Children = { _screen }, IsHitTestVisible = false }); // Splashes go beyond the face.
         _next.Tick += (_, _) => Update();
         SizeChanged += (_, _) => PlaceScreen();
@@ -80,7 +71,11 @@ internal sealed class MascotView : Grid
 
     private void OnVisibleChanged()
     {
-        Breathe(IsMoving);
+        if (IsVisible)
+        {
+            _life.Appear();
+        }
+
         _shown = _life.Look();
         ShowFace();
         Update();
@@ -107,42 +102,43 @@ internal sealed class MascotView : Grid
         }
 
         _shown = mood;
-        if (!IsMoving)
+        if (_playing == MascotFilm.Transition || _playing == MascotFilm.Of(mood))
         {
-            ShowFace();
+            return; // The splash ends in it, or it looks the same.
         }
-        else if (_playing != MascotFilm.Transition)
-        {
-            Play(MascotFilm.Transition);
-        }
+
+        // Loads both now, so that the splash ends smoothly.
+        AnimationOf(MascotFilm.Transition);
+        AnimationOf(MascotFilm.Of(mood));
+        Play(IsMoving ? MascotFilm.Transition : MascotFilm.Of(mood));
     }
 
     /// <summary>Shows the current face, which may have changed again during the splash.</summary>
-    private void ShowFace()
-    {
-        _face.Source = FaceOf(_shown);
-        Play(IsMoving ? MascotFilm.Of(_shown) : null);
-    }
+    private void ShowFace() => Play(MascotFilm.Of(_shown));
 
-    private void Play(MascotFilm? film)
+    private void Play(MascotFilm film)
     {
         _playing = film;
-        _face.Opacity = film is null ? 1 : 0;
         PlaceScreen();
-        var animation = film is null ? null : AnimationOf(film);
-        _screen.Source = (ImageSource?)animation?.KeyFrames[0].Value; // The animation itself only starts with the next frame of the screen.
-        _screen.BeginAnimation(Image.SourceProperty, animation);
+        var animation = AnimationOf(film);
+        _screen.Source = (ImageSource)animation.KeyFrames[0].Value; // The animation itself only starts with the next frame of the screen.
+        _screen.BeginAnimation(Image.SourceProperty, IsMoving ? animation : null);
     }
 
     private void PlaceScreen()
     {
-        if (_playing is { } film)
-        {
-            Canvas.SetLeft(_screen, film.Left * ActualWidth);
-            Canvas.SetTop(_screen, film.Top * ActualWidth);
-            _screen.Width = film.Width * ActualWidth;
-            _screen.Height = film.Height * ActualWidth;
-        }
+        Canvas.SetLeft(_screen, _playing.Left * ActualWidth);
+        Canvas.SetTop(_screen, _playing.Top * ActualWidth);
+        _screen.Width = _playing.Width * ActualWidth;
+        _screen.Height = _playing.Height * ActualWidth;
+    }
+
+    /// <summary>A square as high as there is room for.</summary>
+    protected override Size MeasureOverride(Size constraint)
+    {
+        base.MeasureOverride(constraint);
+        var side = Math.Min(constraint.Width, constraint.Height);
+        return double.IsInfinity(side) ? default : new Size(side, side);
     }
 
     private void EndTransition()
@@ -158,18 +154,6 @@ internal sealed class MascotView : Grid
         _bounce.BeginAnimation(ScaleTransform.ScaleYProperty, settle);
     }
 
-    private void Breathe(bool isBreathing)
-    {
-        var breath = new DoubleAnimation(1, 1.035, TimeSpan.FromSeconds(1.6))
-        {
-            AutoReverse = true,
-            RepeatBehavior = RepeatBehavior.Forever,
-            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
-        };
-        Timeline.SetDesiredFrameRate(breath, FramesPerSecond);
-        _breath.BeginAnimation(ScaleTransform.ScaleYProperty, isBreathing ? breath : null);
-    }
-
     private object LastFrameOf(MascotFilm film) => AnimationOf(film).KeyFrames[film.Count - 1].Value;
 
     private ObjectAnimationUsingKeyFrames AnimationOf(MascotFilm film)
@@ -177,6 +161,12 @@ internal sealed class MascotView : Grid
         if (_films.TryGetValue(film, out var animation))
         {
             return animation;
+        }
+
+        // A sheet takes some megabytes of memory, so only the ones in use stay.
+        foreach (var old in _films.Keys.Where(f => f != MascotFilm.Transition && f != _playing).ToList())
+        {
+            _films.Remove(old);
         }
 
         var sheet = Load(film.Name);
@@ -204,19 +194,13 @@ internal sealed class MascotView : Grid
         return animation;
     }
 
-    private BitmapSource FaceOf(MascotMood mood)
-    {
-        if (!_faces.TryGetValue(mood, out var face))
-        {
-            _faces.Add(mood, face = Load(mood.ToString()));
-        }
-
-        return face;
-    }
-
     private static BitmapImage Load(string name)
     {
-        var image = new BitmapImage(AddressOf(name));
+        var image = new BitmapImage();
+        image.BeginInit();
+        image.CacheOption = BitmapCacheOption.OnLoad;
+        image.UriSource = AddressOf(name);
+        image.EndInit();
         image.Freeze();
         return image;
     }

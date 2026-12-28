@@ -32,7 +32,7 @@ public static class MascotMoods
     private static readonly MascotMood[] Priority =
     [
         MascotMood.Listening, MascotMood.Urgent, MascotMood.Celebrating, MascotMood.Alert, MascotMood.Focused,
-        MascotMood.Timer, MascotMood.Music, MascotMood.Confused, MascotMood.Thinking, MascotMood.Exhausted,
+        MascotMood.Timer, MascotMood.Thinking, MascotMood.Music, MascotMood.Sleeping, MascotMood.Confused, MascotMood.Exhausted,
     ];
 
     /// <summary>One face for everything that is going on at once.</summary>
@@ -43,7 +43,7 @@ public static class MascotMoods
     public static MascotMood? Of(FocusState timer, TimeSpan remaining, int openTasks) => timer.Phase switch
     {
         FocusPhase.Finished => timer.Kind == FocusKind.Focus ? MascotMood.Celebrating : MascotMood.Alert,
-        FocusPhase.Running when timer.Kind is FocusKind.ShortBreak or FocusKind.LongBreak => MascotMood.Timer,
+        FocusPhase.Running when timer.Kind is FocusKind.ShortBreak or FocusKind.LongBreak => MascotMood.Sleeping,
         FocusPhase.Running when remaining <= LastStretch => MascotMood.Urgent,
         FocusPhase.Running => timer.Kind == FocusKind.Focus ? MascotMood.Focused : MascotMood.Timer,
         _ => openTasks >= ManyTasks ? MascotMood.Exhausted : null,

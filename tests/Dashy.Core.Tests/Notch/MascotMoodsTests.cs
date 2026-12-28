@@ -6,6 +6,9 @@ namespace Dashy.Core.Tests.Notch;
 public sealed class MascotMoodsTests
 {
     [Fact]
+    public void Every_mood_moves() => Assert.All(Enum.GetValues<MascotMood>(), mood => Assert.Contains(MascotFilm.Of(mood), MascotFilm.All));
+
+    [Fact]
     public void Is_neutral_when_nothing_happens() => Assert.Equal(MascotMood.Neutral, MascotMoods.Choose([]));
 
     [Theory]
@@ -22,7 +25,7 @@ public sealed class MascotMoodsTests
     [InlineData(FocusPhase.Running, FocusKind.Focus, 60, MascotMood.Urgent)]
     [InlineData(FocusPhase.Running, FocusKind.Custom, 600, MascotMood.Timer)]
     [InlineData(FocusPhase.Running, FocusKind.Custom, 5, MascotMood.Urgent)]
-    [InlineData(FocusPhase.Running, FocusKind.ShortBreak, 5, MascotMood.Timer)]
+    [InlineData(FocusPhase.Running, FocusKind.ShortBreak, 5, MascotMood.Sleeping)]
     [InlineData(FocusPhase.Finished, FocusKind.Focus, 0, MascotMood.Celebrating)]
     [InlineData(FocusPhase.Finished, FocusKind.ShortBreak, 0, MascotMood.Alert)]
     [InlineData(FocusPhase.Paused, FocusKind.Focus, 600, null)]
