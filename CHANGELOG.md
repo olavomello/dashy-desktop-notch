@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 The format follows Keep a Changelog, and this project adheres to Semantic Versioning.
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-27
 ### Added
 - Initial project structure from ai-project-starter.
 - Notch with a clock that opens on hover or with a global shortcut, turns into a thin strip under maximized windows and hides under fullscreen ones.
@@ -28,6 +30,7 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - Copilot in the agents card: its sessions, and a notice when it asks for permission.
 - Ask Claude, Codex or Copilot from the notch and read the answer there, with a picture of the window you were using if you attach it. For ChatGPT and Gemini, Dashy copies the question and opens the site.
 - First test version for macOS and Linux, with the clock, focus and tasks, calendar, file shelf and themes, and a script to install, update and remove it.
+- Installers for Windows, macOS and Linux. Nothing else has to be installed first.
 
 ### Fixed
 - The music card no longer stops until a restart when a player gives an empty answer. It tries again by itself.

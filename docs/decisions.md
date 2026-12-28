@@ -18,3 +18,4 @@ Append only. One line each: `YYYY-MM-DD — decision — reason`.
 - 2026-12-27 — How much of a plan is used comes from the program of each agent, with its own sign-in; Dashy only hears when Copilot asks, and does not answer for it (ADR 0012)
 - 2026-12-27 — Quick questions go through the program of each agent with no tools; ChatGPT and Gemini get a copy and paste (ADR 0013)
 - 2026-12-27 — macOS and Linux get an app of their own with Avalonia that shares the rules, while Windows stays on WPF — the Windows version must not change (ADR 0014)
+- 2026-12-27 — Installers for each system are made and published by CI, not signed for now — asked by the Administrator, signing needs paid accounts (ADR 0015)

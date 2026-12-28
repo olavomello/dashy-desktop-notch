@@ -11,6 +11,7 @@ fail() { echo "$1" >&2; exit 1; }
 
 id="io.github.olavomello.dashy"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+. "$root/scripts/installers/mac-app.sh"
 dotnet="${DASHY_DOTNET:-dotnet}"
 
 case "$(uname -m)" in
@@ -66,31 +67,6 @@ build() {
     || { remove_ours "$new"; fail "The build failed. Nothing was installed."; }
 }
 
-finish_mac() {
-  local version
-  version="$(tr -d '[:space:]' < "$root/VERSION")"
-  sips -s format icns "$root/src/Dashy.App/Assets/Mascot/01/Neutral.png" --out "$new/Contents/Resources/Dashy.icns" > /dev/null
-  cat > "$new/Contents/Info.plist" << PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>CFBundleIdentifier</key><string>$id</string>
-  <key>CFBundleName</key><string>Dashy</string>
-  <key>CFBundleExecutable</key><string>Dashy.Desktop</string>
-  <key>CFBundleIconFile</key><string>Dashy</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>$version</string>
-  <key>CFBundleVersion</key><string>$version</string>
-  <key>LSUIElement</key><true/>
-  <key>NSHighResolutionCapable</key><true/>
-</dict>
-</plist>
-PLIST
-  # Signed for this computer only. An app built here does not need Apple's approval to open.
-  codesign --force --deep --sign - "$new"
-}
-
 # Escapes a path for the command line of a desktop entry.
 quoted() { printf '"%s"' "$(printf '%s' "$1" | sed -e 's/[\\"`$]/\\&/g' -e 's/\\/\\\\/g' -e 's/%/%%/g')"; }
 
@@ -116,7 +92,7 @@ install_app() {
 
   remove_ours "$new"
   build
-  if [ "$system" = "osx" ]; then finish_mac; else add_to_menu; fi
+  if [ "$system" = "osx" ]; then make_mac_app "$root" "$new"; else add_to_menu; fi
 
   # The old version leaves only when the new one is ready.
   remove_ours "$old"
