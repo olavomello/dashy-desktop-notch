@@ -59,6 +59,13 @@ sleep 8
 kill -0 $pid || fail "It closed by itself."
 picture 1-closed
 
+if [ "$(uname -s)" = "Linux" ]; then
+  # Until here nothing on this screen could be transparent, as on some small desktops.
+  picom --backend xrender > /dev/null 2>&1 &
+  sleep 2
+  picture 1-closed-transparent
+fi
+
 if bash "$here/install.sh" --uninstall 2> /dev/null; then fail "It was removed while running."; fi
 
 # A second copy leaves at once.

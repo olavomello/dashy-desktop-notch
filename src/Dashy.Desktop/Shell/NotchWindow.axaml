@@ -11,6 +11,7 @@
         ShowActivated="False"
         ShowInTaskbar="False"
         Topmost="True"
+        TransparencyBackgroundFallback="{DynamicResource Surface}"
         TransparencyLevelHint="Transparent"
         WindowDecorations="None"
         WindowStartupLocation="Manual"
