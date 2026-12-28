@@ -1,0 +1,14 @@
+<UserControl x:Class="Dashy.App.Panel.UpdateView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Dashy.App">
+  <StackPanel Margin="12,0,8,0" VerticalAlignment="Center">
+    <TextBlock x:Name="TitleText" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+    <TextBlock x:Name="BodyText" Margin="0,6,0,0" FontSize="13" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" />
+    <StackPanel x:Name="Buttons" Margin="0,14,0,0" Orientation="Horizontal">
+      <Button x:Name="UpdateButton" Style="{DynamicResource AccentButton}" />
+      <Button x:Name="LaterButton" Margin="8,0,0,0" Content="{x:Static app:Strings.UpdateLater}" Style="{DynamicResource TextButton}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

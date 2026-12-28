@@ -26,6 +26,9 @@
     <AvaloniaResource Include="..\Dashy.App\Assets\Mascot\01\*.png" Link="Assets\Mascot\%(Filename)%(Extension)" />
     <Content Include="..\Dashy.App\Assets\Sounds\TimerDone.wav" Link="TimerDone.wav" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Integration\update-mac.sh" LogicalName="update-mac.sh" />
+  </ItemGroup>
   <!-- Not in the repository. Without it the app cannot sign in to Google (ADR 0009). -->
   <ItemGroup Condition="Exists('..\Dashy.App\google-client.json')">
     <EmbeddedResource Include="..\Dashy.App\google-client.json" LogicalName="google-client.json" />

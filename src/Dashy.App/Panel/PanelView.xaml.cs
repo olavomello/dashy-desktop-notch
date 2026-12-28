@@ -11,6 +11,7 @@ internal sealed partial class PanelView : UserControl
 {
     private readonly Dictionary<ModuleKind, (INotchModule Module, RadioButton Tab)> _modules = [];
     private ModuleKind? _shown;
+    private UIElement? _cover;
 
     public PanelView()
     {
@@ -71,10 +72,24 @@ internal sealed partial class PanelView : UserControl
     /// <summary>Shows the face for what is going on now.</summary>
     /// <param name="own">What the notch itself asks for, besides the modules.</param>
     public void ShowMood(MascotMood? own) =>
-        Mascot.Show(MascotMoods.Choose([.. _modules.Values.Select(m => m.Module.Mood).Append(own).OfType<MascotMood>()]));
+        Mascot.Show(_cover is not null ? MascotMood.Updating : MascotMoods.Choose([.. _modules.Values.Select(m => m.Module.Mood).Append(own).OfType<MascotMood>()]));
 
     /// <summary>Shows a face for a moment.</summary>
-    public void React(MascotMood mood) => Mascot.React(mood);
+    public void React(MascotMood mood)
+    {
+        if (_cover is null)
+        {
+            Mascot.React(mood);
+        }
+    }
+
+    /// <summary>Shows only this, with every module out of reach. Null brings them back as they were.</summary>
+    public void Cover(UIElement? view)
+    {
+        _cover = view;
+        Tabs.Visibility = view is null ? Visibility.Visible : Visibility.Hidden; // Its width keeps the mascot in place.
+        Display(_shown);
+    }
 
     public void ShowTime(DateTime now)
     {
@@ -85,7 +100,7 @@ internal sealed partial class PanelView : UserControl
     private void Display(ModuleKind? kind)
     {
         _shown = kind;
-        ModuleArea.Content = kind is { } k ? _modules[k].Module.View : null;
-        EmptyText.Visibility = kind is null ? Visibility.Visible : Visibility.Collapsed;
+        ModuleArea.Content = _cover ?? (kind is { } k ? _modules[k].Module.View : null);
+        EmptyText.Visibility = kind is null && _cover is null ? Visibility.Visible : Visibility.Collapsed;
     }
 }

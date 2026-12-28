@@ -12,6 +12,8 @@ namespace Dashy.Desktop.Panel;
 internal sealed partial class PanelView : UserControl
 {
     private readonly Dictionary<ModuleKind, (INotchModule Module, RadioButton Tab)> _modules = [];
+    private Control? _shown;
+    private Control? _cover;
 
     public PanelView()
     {
@@ -30,7 +32,8 @@ internal sealed partial class PanelView : UserControl
         {
             if (tab.IsChecked == true)
             {
-                ModuleArea.Content = module.View;
+                _shown = module.View;
+                ModuleArea.Content = _cover ?? _shown;
             }
         };
         _modules.Add(module.Kind, (module, tab));
@@ -46,10 +49,25 @@ internal sealed partial class PanelView : UserControl
     /// <summary>Shows the face for what is going on now.</summary>
     /// <param name="own">What the notch itself asks for, besides the modules.</param>
     public void ShowMood(MascotMood? own) =>
-        Mascot.Show(MascotMoods.Choose([.. _modules.Values.Select(m => m.Module.Mood).Append(own).OfType<MascotMood>()]));
+        Mascot.Show(_cover is not null ? MascotMood.Updating : MascotMoods.Choose([.. _modules.Values.Select(m => m.Module.Mood).Append(own).OfType<MascotMood>()]));
 
     /// <summary>Shows a face for a moment.</summary>
-    public void React(MascotMood mood) => Mascot.React(mood);
+    public void React(MascotMood mood)
+    {
+        if (_cover is null)
+        {
+            Mascot.React(mood);
+        }
+    }
+
+    /// <summary>Shows only this, with every module out of reach. Null brings them back as they were.</summary>
+    public void Cover(Control? view)
+    {
+        _cover = view;
+        Tabs.Opacity = view is null ? 1 : 0; // Its width keeps the mascot in place.
+        Tabs.IsEnabled = Tabs.IsHitTestVisible = view is null;
+        ModuleArea.Content = _cover ?? _shown;
+    }
 
     public void SetAwake(bool isAwake) => Mascot.SetAwake(isAwake);
 

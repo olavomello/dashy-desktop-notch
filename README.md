@@ -143,7 +143,7 @@ Ten of them: Classic, Lavender, Olive, Ocean, Forest, Plum, Terracotta, Mocha, R
 
 ## Privacy
 
-Dashy has no server and no account. Settings, tasks and lists stay on your computer. Only what you connect or ask for uses the network: the calendar, Spotify and the agents, each through its own service. Your questions are kept only in memory, and so is the clipboard history, except for what you pin. Details are in the [privacy policy](https://olavomello.github.io/dashy-desktop-notch/privacy.html).
+Dashy has no server and no account. Settings, tasks and lists stay on your computer. Only what you connect or ask for uses the network: the calendar, Spotify and the agents, each through its own service. Besides that, Dashy only asks GitHub whether there is a new version. Your questions are kept only in memory, and so is the clipboard history, except for what you pin. Details are in the [privacy policy](https://olavomello.github.io/dashy-desktop-notch/privacy.html).
 
 ## Development
 

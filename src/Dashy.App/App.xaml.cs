@@ -1,6 +1,7 @@
 using System.IO;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Threading;
 using Dashy.App.Agents;
 using Dashy.App.Clips;
 using Dashy.App.Hosting;
@@ -27,11 +28,13 @@ public sealed partial class App : Application, IDisposable
     private const string DisconnectVerb = "agent-disconnect";
 
     private readonly Stack<IDisposable> _resources = new();
+    private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromMinutes(1) };
     private Mutex? _singleInstance;
     private SettingsWindow? _settingsWindow;
 
     public void Dispose()
     {
+        _updateTimer.Stop();
         while (_resources.TryPop(out var resource))
         {
             resource.Dispose();
@@ -106,9 +109,20 @@ public sealed partial class App : Application, IDisposable
         var modules = CreateModules(folder, log, tray, calendar, session);
         var signIn = Own(new SignInSession(calendar, page => Browser.Open(page, log), log));
         var agents = AgentConnection.All(log);
-        void ShowSettings() => OpenSettings(session, monitors, calendar, signIn, agents, log, modules);
-        signIn.Finished += (_, _) => ShowSettings();
         var notch = Own(new NotchHost(monitors, coverage, shortcuts, session, modules));
+        var update = SetupInstaller.IsInstalled ? WatchUpdates(new SetupInstaller(), notch, log, Shutdown) : null;
+        void ShowSettings()
+        {
+            if (update is { Step: not UpdateStep.None })
+            {
+                notch.Call();
+                return;
+            }
+
+            OpenSettings(session, monitors, calendar, signIn, agents, log, modules);
+        }
+
+        signIn.Finished += (_, _) => ShowSettings();
         notch.ProblemFound += (_, problem) => tray.Warn(problem);
         tray.CenterRequested += (_, _) => notch.Center();
 
@@ -122,6 +136,24 @@ public sealed partial class App : Application, IDisposable
         {
             tray.Warn($"{ShortcutText.Format(loaded.Value.Shortcut)}: {Strings.ShortcutTaken}");
         }
+    }
+
+    /// <summary>Looks for new versions, and lets nothing else be used while one waits to be installed.</summary>
+    private UpdateSession WatchUpdates(IUpdateInstaller installer, NotchHost notch, ErrorLog log, Action exit)
+    {
+        var update = Own(new UpdateSession(
+            Own(new UpdateDownloader(new HttpClientHandler { UseCookies = false })),
+            installer,
+            typeof(App).Assembly.GetName().Version!,
+            UpdateSession.DefaultFolder,
+            TimeProvider.System,
+            log));
+        var card = new UpdateView(update);
+        update.Changed += (_, _) => notch.Cover(update.Step == UpdateStep.None ? null : card);
+        update.ClosingNeeded += (_, _) => exit();
+        _updateTimer.Tick += async (_, _) => await update.CheckIfDueAsync();
+        _updateTimer.Start();
+        return update;
     }
 
     private void ShowTheme(SettingsSession session)

@@ -81,6 +81,17 @@ begin
   end;
 end;
 
+{ Dashy updates itself with this program and asks for OPEN=1. It also opens again when the update fails. }
+procedure DeinitializeSetup;
+var
+  Code: Integer;
+  Dashy: String;
+begin
+  Dashy := ExpandConstant('{localappdata}\Programs\Dashy\Dashy.exe');
+  if (ExpandConstant('{param:OPEN|0}') = '1') and FileExists(Dashy) then
+    Exec(Dashy, '', ExtractFileDir(Dashy), SW_SHOWNORMAL, ewNoWait, Code);
+end;
+
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
   Command: String;
