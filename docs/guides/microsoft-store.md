@@ -4,7 +4,7 @@ How to send Dashy to the Store, and the texts of its page there. Why it works th
 
 ## Already done
 
-The Administrator has the individual account and reserved the name **Dashy Notch**. The values of **Product identity** are in `scripts/installers/store/identity.json`. They are public, not secrets. They and the name in `AppxManifest.xml` have to stay the same as in Partner Center, or the Store refuses the package.
+The Administrator has the individual account and reserved the name **Dashy Notch**, with the Store ID `9P7DWCXXP4S0`. Its page is <https://apps.microsoft.com/detail/9P7DWCXXP4S0>. The values of **Product identity** are in `scripts/installers/store/identity.json`. They are public, not secrets. They and the name in `AppxManifest.xml` have to stay the same as in Partner Center, or the Store refuses the package.
 
 ## Each version
 

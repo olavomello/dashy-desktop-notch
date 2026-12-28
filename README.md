@@ -5,6 +5,7 @@
 <p align="center"><strong>Your desktop, in sync.</strong><br>A lean notch for Windows with music, focus and tasks, calendar, clipboard, a file shelf and coding agents. A first test version runs on macOS and Linux.</p>
 
 <p align="center"><a href="https://olavomello.github.io/dashy-desktop-notch/"><img src="https://img.shields.io/badge/Visit_the_website-olavomello.github.io%2Fdashy--desktop--notch-5BE3B0?style=for-the-badge" alt="Visit the website"></a>
+  <a href="https://apps.microsoft.com/detail/9P7DWCXXP4S0"><img src="https://img.shields.io/badge/Get_it_from-Microsoft_Store-0078D4?style=for-the-badge" alt="Get it from the Microsoft Store"></a>
   <a href="#install"><img src="https://img.shields.io/badge/Download-Windows%20%7C%20Mac%20%7C%20Linux-0078D4?style=for-the-badge" alt="Download for Windows, Mac and Linux"></a></p>
 
 <p align="center">
@@ -36,22 +37,22 @@ Dashy sits at the top of the screen. Point at it and it opens; move away and it 
 
 ## Install
 
-These links always lead to the [latest version](https://github.com/olavomello/dashy-desktop-notch/releases/latest):
+On Windows, the Microsoft Store is the simplest way: it gives no warning and keeps Dashy up to date. The other links always lead to the [latest version](https://github.com/olavomello/dashy-desktop-notch/releases/latest):
 
 | Your computer | Download |
 |---|---|
-| Windows 10 (2004) or 11 | **[Dashy-Windows-Setup.exe](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Windows-Setup.exe)** |
+| Windows 10 (2004) or 11 | **[Microsoft Store](https://apps.microsoft.com/detail/9P7DWCXXP4S0)**, as Dashy Notch, or [Dashy-Windows-Setup.exe](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Windows-Setup.exe) |
 | Mac with an Apple chip (M1 or later) | **[Dashy-Mac-Apple-chip.dmg](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Mac-Apple-chip.dmg)** |
 | Mac with an Intel processor | **[Dashy-Mac-Intel.dmg](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Mac-Intel.dmg)** |
 | Ubuntu, Debian and Linux Mint | **[Dashy-Linux.deb](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Linux.deb)** |
 | Fedora | **[Dashy-Linux.rpm](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Linux.rpm)** |
 
-Nothing else has to be installed first. The files are not signed, so Windows and macOS do not know them and ask once:
+Nothing else has to be installed first. The downloaded files are not signed, so Windows and macOS do not know them and ask once:
 
-- **Windows:** on "Windows protected your PC", click **More info** and then **Run anyway**.
+- **Windows, with the setup program:** on "Windows protected your PC", click **More info** and then **Run anyway**.
 - **macOS:** drag Dashy to Applications and open it. Click **Done** on the warning, then go to System Settings, **Privacy & Security**, and click **Open Anyway**. It needs macOS 14 or later.
 
-Dashy looks for new versions, downloads them and asks you to update. Your settings and tasks are kept. Only version 0.1.0 does not do this: install the new one over it.
+Dashy looks for new versions, downloads them and asks you to update. Your settings and tasks are kept. Only version 0.1.0 does not do this: install the new one over it. The copy from the Store has its own settings, so use only one of the two.
 
 ### macOS and Linux
 
