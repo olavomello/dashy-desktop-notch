@@ -57,7 +57,7 @@ function Invoke-Inside($Name, $Script) {
 # The Store signs the package. Here a certificate made for this moment does it.
 $certificate = New-SelfSignedCertificate -Type Custom -Subject $identity.Publisher -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
 $public = Join-Path $env:TEMP 'dashy-test.cer'
-Export-Certificate $certificate -FilePath $public | Out-Null
+Export-Certificate -Cert $certificate -FilePath $public | Out-Null
 Import-Certificate $public -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 $signed = Join-Path $env:TEMP 'Dashy-Store-signed.msix'
 Copy-Item $Package $signed -Force
