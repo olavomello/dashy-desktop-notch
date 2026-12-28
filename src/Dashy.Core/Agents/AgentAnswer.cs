@@ -11,8 +11,10 @@ public enum AgentAnswer
 public static class AgentAnswers
 {
     /// <summary>What a hook prints for the agent. Empty leaves the decision to the agent's own screen.</summary>
-    public static string ToOutput(AgentAnswer answer) => answer switch
+    public static string ToOutput(AgentAnswer answer, AgentKind agent) => answer switch
     {
+        // Dashy never decides for it, and it takes no output at all for a failure.
+        _ when agent == AgentKind.Gemini => "{}",
         AgentAnswer.Allow => Decision("""{"behavior":"allow"}"""),
         AgentAnswer.Deny => Decision("""{"behavior":"deny","message":"The user denied this in Dashy."}"""),
         _ => "",

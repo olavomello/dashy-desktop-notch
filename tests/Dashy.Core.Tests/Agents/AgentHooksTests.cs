@@ -58,6 +58,22 @@ public class AgentHooksTests
     }
 
     [Fact]
+    public void Gemini_keeps_its_hooks_by_name()
+    {
+        const string Mine = """{"lint":{"enabled":false,"PostToolUse":[{"matcher":"*","hooks":[{"command":"lint"}]}]}}""";
+        var file = JsonNode.Parse(AgentHooks.Connect(Mine, AgentKind.Gemini, Program))!;
+
+        Assert.Equal(["SessionStart", "PreInvocation", "Stop"], file["dashy"]!.AsObject().Select(e => e.Key));
+        Assert.Equal(Program + " gemini", (string?)file["dashy"]!["Stop"]![0]!["command"]);
+        Assert.NotNull(file["lint"]);
+        Assert.False(AgentHooks.IsConnected(file.ToJsonString(), AgentKind.Gemini, @"D:\old\Dashy.Hook.exe"));
+        Assert.True(AgentHooks.HasEntries(AgentHooks.Connect(null, AgentKind.Gemini, @"D:\old\Dashy.Hook.exe")));
+
+        // Somebody else took the name.
+        Assert.Throws<JsonException>(() => AgentHooks.Connect("""{"dashy":{"Stop":[{"command":"mine"}]}}""", AgentKind.Gemini, Program));
+    }
+
+    [Fact]
     public void Connecting_again_replaces_an_old_copy()
     {
         var old = AgentHooks.Connect(null, AgentKind.Claude, @"D:\old\Dashy.Hook.exe");

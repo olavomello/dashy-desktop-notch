@@ -10,7 +10,7 @@ public sealed class MascotLife(TimeProvider time, Random random)
     public static readonly TimeSpan ReactionTime = TimeSpan.FromSeconds(4);
 
     /// <summary>The splash and the whole film.</summary>
-    public static readonly TimeSpan AngerTime = TimeSpan.FromSeconds(5);
+    public static readonly TimeSpan WholeFilm = TimeSpan.FromSeconds(5);
 
     public static readonly TimeSpan BoredAfter = TimeSpan.FromMinutes(5);
     public static readonly TimeSpan BoredFaceTime = TimeSpan.FromSeconds(20);
@@ -101,7 +101,7 @@ public sealed class MascotLife(TimeProvider time, Random random)
     }
 
     /// <summary>Shows a face for a moment, and then goes back.</summary>
-    public void React(MascotMood mood) => React(mood, ReactionTime);
+    public void React(MascotMood mood) => React(mood, mood == MascotMood.Calendar ? WholeFilm : ReactionTime);
 
     /// <summary>It comes into view. Even when it is bored, it starts with its usual face.</summary>
     public void Appear()
@@ -130,7 +130,7 @@ public sealed class MascotLife(TimeProvider time, Random random)
         if (_visits >= Pokes)
         {
             _visits = 0;
-            React(MascotMood.Angry, AngerTime);
+            React(MascotMood.Angry, WholeFilm);
         }
         else if (_moment is null)
         {

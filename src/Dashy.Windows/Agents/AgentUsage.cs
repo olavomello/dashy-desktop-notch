@@ -13,11 +13,11 @@ public sealed class AgentUsage(string folder, TimeProvider time)
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
-    /// <summary>Null when the agent has no program on this computer.</summary>
+    /// <summary>Null when the agent has no program on this computer, or no known way to tell.</summary>
     /// <exception cref="IOException">The program did not answer as expected.</exception>
     public async Task<IReadOnlyList<AgentLimit>?> ReadAsync(AgentKind agent, CancellationToken cancel)
     {
-        if (AgentProgram.Find(agent) is not { } program)
+        if (agent == AgentKind.Gemini || AgentProgram.Find(agent) is not { } program)
         {
             return null;
         }

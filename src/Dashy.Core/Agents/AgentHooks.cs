@@ -19,11 +19,14 @@ public static class AgentHooks
     /// <summary>In seconds. A little more than Dashy ever waits for the user.</summary>
     private const int LongestAnswer = 90;
 
-    /// <summary>In seconds. Copilot waits for the news to be delivered.</summary>
+    /// <summary>In seconds. Copilot and Gemini wait for the news to be delivered.</summary>
     private const int ShortNews = 5;
 
     private const string Permission = "PermissionRequest";
     private const string Hooks = "hooks";
+
+    /// <summary>Gemini groups its hooks by the name of who added them.</summary>
+    private const string OwnName = "dashy";
 
     private static readonly JsonSerializerOptions Readable = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -39,6 +42,12 @@ public static class AgentHooks
         }
 
         Remove(root);
+        if (agent == AgentKind.Gemini)
+        {
+            root[OwnName] = root[OwnName] is null ? GeminiEntries(program) : throw new JsonException("The name is taken.");
+            return root.ToJsonString(Readable) + "\n";
+        }
+
         var hooks = root[Hooks]?.AsObject() ?? [];
         root[Hooks] = hooks;
         foreach (var name in EventsOf(agent))
@@ -70,6 +79,11 @@ public static class AgentHooks
                 return JsonNode.DeepEquals(root, OwnFile(program));
             }
 
+            if (agent == AgentKind.Gemini)
+            {
+                return JsonNode.DeepEquals(root[OwnName], GeminiEntries(program));
+            }
+
             var hooks = root[Hooks] as JsonObject;
             return hooks is not null && EventsOf(agent).All(name =>
                 Entries(hooks[name]).Any(e => JsonNode.DeepEquals(e, EntryOf(agent, name, program))));
@@ -85,7 +99,8 @@ public static class AgentHooks
     {
         try
         {
-            return Open(json)[Hooks] is JsonObject hooks && hooks.Any(h => Entries(h.Value).Any(IsOurs));
+            var root = Open(json);
+            return IsOurs(root[OwnName]) || (root[Hooks] is JsonObject hooks && hooks.Any(h => Entries(h.Value).Any(IsOurs)));
         }
         catch (JsonException)
         {
@@ -117,6 +132,23 @@ public static class AgentHooks
         return new JsonObject { ["version"] = 1, [Hooks] = hooks };
     }
 
+    /// <summary>
+    /// Gemini does not tell when it asks the user, and asking Dashy about every tool would mean guessing. So Dashy only
+    /// hears when it works and when it stops.
+    /// </summary>
+    private static JsonObject GeminiEntries(string program)
+    {
+        var events = new JsonObject();
+        foreach (var name in (string[])["SessionStart", "PreInvocation", "Stop"])
+        {
+            events[name] = new JsonArray(new JsonObject { ["type"] = "command", ["command"] = InShell(program, "gemini"), ["timeout"] = ShortNews });
+        }
+
+        return events;
+    }
+
+    private static string InShell(string program, string agent) => $"{(program.Contains(' ', StringComparison.Ordinal) ? $"\"{program}\"" : program)} {agent}";
+
     private static string[] EventsOf(AgentKind agent) => agent == AgentKind.Claude
         ? ["SessionStart", "UserPromptSubmit", Permission, "Stop", "StopFailure", "Interrupt", "SessionEnd"]
         : ["SessionStart", "UserPromptSubmit", Permission, "Stop", "Interrupt", "SessionEnd"];
@@ -132,7 +164,7 @@ public static class AgentHooks
         }
         else
         {
-            entry["command"] = $"{(program.Contains(' ', StringComparison.Ordinal) ? $"\"{program}\"" : program)} codex";
+            entry["command"] = InShell(program, "codex");
         }
 
         if (name == Permission)
@@ -177,8 +209,15 @@ public static class AgentHooks
     private static bool IsOurs(JsonObject entry) =>
         (entry["command"] ?? entry["exec"]) is JsonValue value && value.TryGetValue(out string? command) && command.Contains(HelperName, StringComparison.OrdinalIgnoreCase);
 
+    private static bool IsOurs(JsonNode? own) => own is JsonObject events && events.Any(e => Entries(e.Value).Any(IsOurs));
+
     private static void Remove(JsonObject root)
     {
+        if (IsOurs(root[OwnName]))
+        {
+            root.Remove(OwnName);
+        }
+
         if (root[Hooks] is not JsonObject hooks)
         {
             return;

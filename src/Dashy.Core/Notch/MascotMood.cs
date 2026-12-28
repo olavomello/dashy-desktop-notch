@@ -21,6 +21,7 @@ public enum MascotMood
     Timer,
     Angry,
     Updating,
+    Calendar,
 }
 
 /// <summary>Decides which face fits what is going on.</summary>

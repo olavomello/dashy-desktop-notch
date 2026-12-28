@@ -52,7 +52,7 @@ public sealed class MascotLifeTests
     {
         Poke(MascotLife.Pokes);
         Poke(2);
-        _time.Advance(MascotLife.AngerTime - Second);
+        _time.Advance(MascotLife.WholeFilm - Second);
         Assert.Equal(MascotMood.Ready, _life.Look());
 
         _time.Advance(MascotLife.ReactionTime);

@@ -129,6 +129,26 @@ public sealed class InterfaceTests(HeadlessApp app) : IClassFixture<HeadlessApp>
     });
 
     [Fact]
+    public Task The_mascot_shows_the_calendar_when_it_is_clicked() => app.Run(() =>
+    {
+        var (window, modules) = Open();
+        var mascot = window.GetVisualDescendants().OfType<Dashy.Desktop.Panel.MascotView>().Single();
+
+        foreach (var (module, tab) in modules.Zip(window.GetVisualDescendants().OfType<RadioButton>().Where(b => b.Classes.Contains("tab"))))
+        {
+            tab.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(module.Kind == ModuleKind.Calendar, mascot.Shown == MascotMood.Calendar);
+            if (module.Kind == ModuleKind.Calendar)
+            {
+                break;
+            }
+        }
+
+        Assert.Equal(MascotMood.Calendar, mascot.Shown);
+        window.Close();
+    });
+
+    [Fact]
     public Task An_update_covers_every_module_until_it_is_over() => app.Run(() =>
     {
         var (window, modules) = Open();

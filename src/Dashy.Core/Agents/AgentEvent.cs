@@ -8,6 +8,9 @@ public enum AgentKind
     Claude,
     Codex,
     Copilot,
+
+    /// <summary>Through Antigravity, the coding agent of Google.</summary>
+    Gemini,
 }
 
 public enum AgentEventKind
@@ -34,6 +37,11 @@ public sealed record AgentEvent(AgentKind Agent, AgentEventKind Kind, string Ses
         {
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
+            if (agent == AgentKind.Gemini)
+            {
+                return ReadGemini(root);
+            }
+
             // Copilot writes it the second way in its notifications.
             if (root.ValueKind != JsonValueKind.Object || (Text(root, "session_id") ?? Text(root, "sessionId")) is not { Length: > 0 } session || KindOf(root) is not { } kind)
             {
@@ -53,6 +61,27 @@ public sealed record AgentEvent(AgentKind Agent, AgentEventKind Kind, string Ses
         parent.ValueKind == JsonValueKind.Object && parent.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
             ? value.GetString()
             : null;
+
+    /// <summary>Its helpers are conversations inside another one, so only the outer one counts.</summary>
+    private static AgentEvent? ReadGemini(JsonElement root)
+    {
+        AgentEventKind? kind = Text(root, "hookEventName") switch
+        {
+            "SessionStart" => AgentEventKind.Started,
+            "PreInvocation" => AgentEventKind.Working,
+            "Stop" => AgentEventKind.Finished,
+            _ => null,
+        };
+        return kind is { } known && Text(root, "conversationId") is { Length: > 0 } session && (Text(root, "rootConversationId") ?? session) == session
+            ? new(AgentKind.Gemini, known, session, FolderOf(root), null)
+            : null;
+    }
+
+    private static string FolderOf(JsonElement root) =>
+        Text(root, "cwd") is { Length: > 0 } folder ? folder
+        : root.TryGetProperty("workspacePaths", out var paths) && paths.ValueKind == JsonValueKind.Array
+            && paths.EnumerateArray().FirstOrDefault() is { ValueKind: JsonValueKind.String } first ? first.GetString()!
+        : "";
 
     private static AgentEventKind? KindOf(JsonElement root) => Text(root, "hook_event_name") switch
     {

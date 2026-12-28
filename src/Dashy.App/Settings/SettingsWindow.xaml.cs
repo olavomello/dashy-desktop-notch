@@ -54,6 +54,7 @@ internal sealed partial class SettingsWindow : Window
         SignInButton.Click += OnSignInClicked;
         _signIn.Changed += OnSignInChanged;
         OpenGoogleButton.Click += OnOpenGoogleClicked;
+        AuthorLink.Click += (_, _) => Report(_openPage(AuthorLink.NavigateUri) ? null : Strings.CalendarNoBrowser);
         SaveButton.Click += (_, _) => Connect(CalendarBox.Password);
         DisconnectButton.Click += (_, _) => Report(_calendar.Disconnect());
         _calendar.Changed += OnCalendarChanged;
@@ -177,6 +178,7 @@ internal sealed partial class SettingsWindow : Window
             {
                 AgentKind.Codex => Strings.AgentCodexTrust,
                 AgentKind.Copilot => Strings.AgentCopilotNext,
+                AgentKind.Gemini => Strings.AgentGeminiNext,
                 _ => Strings.AgentClaudeNext,
             };
         ShowAgents();

@@ -77,8 +77,10 @@ public sealed class AgentBoard(TimeProvider time)
         {
             // News travel side by side, so the start of a session may arrive after what happened first in it.
             var status = happened.Kind == AgentEventKind.Started && old is not null ? old.Status : StatusOf(happened.Kind);
+            // Gemini tells of every step of its work, which is all one piece.
+            var since = status == AgentStatus.Working && old?.Status == status ? old.Since : time.GetUtcNow();
             var session = new AgentSession(
-                happened.Agent, happened.SessionId, happened.Folder, status, time.GetUtcNow(), processId == 0 && old is not null ? old.ProcessId : processId);
+                happened.Agent, happened.SessionId, happened.Folder, status, since, processId == 0 && old is not null ? old.ProcessId : processId);
             _sessions.Add(session);
             if (_sessions.Count > MaxSessions)
             {

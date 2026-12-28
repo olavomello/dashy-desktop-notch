@@ -114,6 +114,10 @@
       <TextBlock x:Name="FailedModules" Margin="0,18,0,0" Opacity="0.7" TextWrapping="Wrap" />
       <TextBlock x:Name="Message" Margin="0,16,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Visibility="Collapsed"
                  AutomationProperties.LiveSetting="Assertive" />
+      <TextBlock Margin="0,24,0,0" HorizontalAlignment="Center" FontSize="12">
+        <Run Text="{x:Static app:Strings.CreatedBy}" />
+        <Hyperlink x:Name="AuthorLink" NavigateUri="{x:Static app:Strings.AuthorPage}" ToolTip="{x:Static app:Strings.AuthorPage}"><Run Text="{x:Static app:Strings.Author}" /></Hyperlink>
+      </TextBlock>
     </StackPanel>
   </ScrollViewer>
 </Window>

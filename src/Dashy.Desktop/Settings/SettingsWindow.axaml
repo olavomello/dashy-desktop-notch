@@ -76,6 +76,10 @@
         <TextBlock Classes="hint" Text="{x:Static texts:Texts.CalendarKept}" />
       </StackPanel>
       <TextBlock x:Name="Message" Margin="0,8,0,0" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+      <StackPanel Margin="0,8,0,0" HorizontalAlignment="Center" Orientation="Horizontal" Spacing="4">
+        <TextBlock VerticalAlignment="Center" FontSize="12" Text="{x:Static app:Strings.CreatedBy}" />
+        <HyperlinkButton x:Name="AuthorLink" Padding="0" FontSize="12" Content="{x:Static app:Strings.Author}" NavigateUri="{x:Static app:Strings.AuthorPage}" />
+      </StackPanel>
     </StackPanel>
   </ScrollViewer>
 </Window>

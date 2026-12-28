@@ -25,6 +25,7 @@ public sealed record MascotFilm(
         [MascotMood.Urgent] = Loop("UrgentLoop", 8, goesBack: true),
         [MascotMood.Exhausted] = Loop("ExhaustedLoop", 8, goesBack: true),
         [MascotMood.Updating] = Loop("UpdatingLoop", 8, goesBack: true),
+        [MascotMood.Calendar] = Loop("CalendarLoop", 8, goesBack: true),
     };
 
     /// <summary>The moods without a film of their own borrow the closest one.</summary>

@@ -96,10 +96,33 @@ public class AgentEventTests
     [Theory]
     [InlineData(AgentAnswer.None, "")]
     [InlineData(AgentAnswer.Allow, """{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}""")]
-    public void Answers_in_the_agents_format(AgentAnswer answer, string expected) => Assert.Equal(expected, AgentAnswers.ToOutput(answer));
+    public void Answers_in_the_agents_format(AgentAnswer answer, string expected) => Assert.Equal(expected, AgentAnswers.ToOutput(answer, AgentKind.Claude));
 
     [Fact]
-    public void Denies_with_a_reason() => Assert.Contains("\"behavior\":\"deny\",\"message\"", AgentAnswers.ToOutput(AgentAnswer.Deny), StringComparison.Ordinal);
+    public void Denies_with_a_reason() => Assert.Contains("\"behavior\":\"deny\",\"message\"", AgentAnswers.ToOutput(AgentAnswer.Deny, AgentKind.Codex), StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData("SessionStart", AgentEventKind.Started)]
+    [InlineData("PreInvocation", AgentEventKind.Working)]
+    [InlineData("Stop", AgentEventKind.Finished)]
+    [InlineData("PreToolUse", null)]
+    public void Reads_what_Gemini_tells(string name, AgentEventKind? expected) => Assert.Equal(
+        expected,
+        AgentEvent.Parse(AgentKind.Gemini, $$"""{"conversationId":"a","rootConversationId":"a","cwd":"C:\\x","hookEventName":"{{name}}"}""")?.Kind);
+
+    [Fact]
+    public void Follows_only_the_outer_conversation_of_Gemini()
+    {
+        Assert.Null(AgentEvent.Parse(AgentKind.Gemini, """{"conversationId":"b","rootConversationId":"a","hookEventName":"Stop"}"""));
+        Assert.Null(AgentEvent.Parse(AgentKind.Gemini, """{"hookEventName":"Stop"}"""));
+        Assert.Null(AgentEvent.Parse(AgentKind.Gemini, "[]"));
+        Assert.Equal("D:\\api", AgentEvent.Parse(AgentKind.Gemini, """{"conversationId":"a","cwd":"","workspacePaths":["D:\\api"],"hookEventName":"Stop"}""")!.Folder);
+        Assert.Equal("", AgentEvent.Parse(AgentKind.Gemini, """{"conversationId":"a","workspacePaths":[],"hookEventName":"Stop"}""")!.Folder);
+    }
+
+    [Fact]
+    public void Never_decides_for_Gemini() =>
+        Assert.All(Enum.GetValues<AgentAnswer>(), answer => Assert.Equal("{}", AgentAnswers.ToOutput(answer, AgentKind.Gemini)));
 
     private static AgentRequest Ask(string tool, string input) => AgentEvent.Parse(
         AgentKind.Claude, $$"""{"session_id":"s","cwd":"C:\\x","hook_event_name":"PermissionRequest","tool_name":"{{tool}}","tool_input":{{input}}}""")!.Request!;

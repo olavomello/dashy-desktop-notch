@@ -36,6 +36,11 @@ internal sealed partial class PanelView : UserControl
                 ModuleArea.Content = _cover ?? _shown;
             }
         };
+        if (module.Kind == ModuleKind.Calendar)
+        {
+            tab.Click += (_, _) => React(MascotMood.Calendar);
+        }
+
         _modules.Add(module.Kind, (module, tab));
         Tabs.Children.Add(tab);
         if (_modules.Count == 1)
