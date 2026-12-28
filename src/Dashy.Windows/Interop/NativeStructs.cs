@@ -128,3 +128,20 @@ internal struct ProcessEntry
     [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
     public string Name;
 }
+
+/// <summary>Describes the pixels of a picture. A negative height puts the first row at the top.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct BitmapHeader
+{
+    public uint Size;
+    public int Width;
+    public int Height;
+    public ushort Planes;
+    public ushort BitCount;
+    public uint Compression;
+    public uint SizeImage;
+    public int XPelsPerMeter;
+    public int YPelsPerMeter;
+    public uint ClrUsed;
+    public uint ClrImportant;
+}

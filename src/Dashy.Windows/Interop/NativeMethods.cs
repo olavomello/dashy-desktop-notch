@@ -89,6 +89,9 @@ internal static class NativeMethods
     internal static extern nint GetWindow(nint window, uint relation);
 
     [DllImport(User32, ExactSpelling = true)]
+    internal static extern nint GetForegroundWindow();
+
+    [DllImport(User32, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool SetForegroundWindow(nint window);
 
@@ -124,6 +127,43 @@ internal static class NativeMethods
     [DllImport(User32, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool UnhookWinEvent(nint hook);
+
+    // Picture of a window
+
+    [DllImport(User32, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool IsHungAppWindow(nint window);
+
+    [DllImport(User32, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool PrintWindow(nint window, nint canvas, uint flags);
+
+    [DllImport(User32, ExactSpelling = true)]
+    internal static extern nint GetDC(nint window);
+
+    [DllImport(User32, ExactSpelling = true)]
+    internal static extern int ReleaseDC(nint window, nint canvas);
+
+    [DllImport("gdi32.dll", ExactSpelling = true)]
+    internal static extern nint CreateCompatibleDC(nint canvas);
+
+    [DllImport("gdi32.dll", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool DeleteDC(nint canvas);
+
+    [DllImport("gdi32.dll", ExactSpelling = true)]
+    internal static extern nint CreateDIBSection(nint canvas, in BitmapHeader header, uint usage, out nint bits, nint section, uint offset);
+
+    [DllImport("gdi32.dll", ExactSpelling = true)]
+    internal static extern nint SelectObject(nint canvas, nint item);
+
+    [DllImport("gdi32.dll", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool DeleteObject(nint item);
+
+    [DllImport("gdi32.dll", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool GdiFlush();
 
     // Processes
 

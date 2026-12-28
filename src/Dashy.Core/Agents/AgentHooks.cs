@@ -13,6 +13,9 @@ public static class AgentHooks
     /// <summary>The program that agents run to talk to Dashy.</summary>
     public const string HelperName = "Dashy.Hook.exe";
 
+    /// <summary>Set for the agents that Dashy itself starts, so their hooks do not report back.</summary>
+    public const string QuietVariable = "DASHY_QUIET";
+
     /// <summary>In seconds. A little more than Dashy ever waits for the user.</summary>
     private const int LongestAnswer = 90;
 

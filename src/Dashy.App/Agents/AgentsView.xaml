@@ -2,9 +2,15 @@
              x:ClassModifier="internal"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:app="clr-namespace:Dashy.App">
+             xmlns:app="clr-namespace:Dashy.App"
+             xmlns:local="clr-namespace:Dashy.App.Agents">
   <Grid>
-    <DockPanel>
+    <Grid.RowDefinitions>
+      <RowDefinition x:Name="AskRow" Height="Auto" />
+      <RowDefinition x:Name="RestRow" Height="*" />
+    </Grid.RowDefinitions>
+    <local:AskView x:Name="Ask" />
+    <DockPanel x:Name="Rest" Grid.Row="1" Margin="0,6,0,0">
       <ItemsControl x:Name="Meters" DockPanel.Dock="Bottom" Focusable="False">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
@@ -91,7 +97,7 @@
       </Grid>
     </DockPanel>
 
-    <DockPanel x:Name="CallArea">
+    <DockPanel x:Name="CallArea" Grid.RowSpan="2">
       <DockPanel DockPanel.Dock="Top">
         <TextBlock x:Name="CallCount" Margin="8,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Right" FontSize="11" Foreground="{DynamicResource Accent}" />
         <TextBlock x:Name="CallProject" Margin="8,0,0,0" MaxWidth="120" VerticalAlignment="Center" DockPanel.Dock="Right" FontSize="11" Foreground="{DynamicResource Muted}"

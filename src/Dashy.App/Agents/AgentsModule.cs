@@ -22,19 +22,27 @@ internal sealed class AgentsModule : INotchModule
     private readonly TimeProvider _time;
     private readonly AgentPipe? _pipe;
     private readonly AgentMeters _meters;
+    private readonly AgentQuestion _question;
+    private readonly AskDesk _asking;
 
     /// <param name="pipeName">Where the agents call.</param>
     /// <param name="readUsage">Asks an agent how much of the plan is used.</param>
+    /// <param name="ask">Asks an agent a question of the user.</param>
     public AgentsModule(
         string pipeName,
         IReadOnlyList<AgentConnection> connections,
         Func<AgentKind, CancellationToken, Task<IReadOnlyList<AgentLimit>?>> readUsage,
+        AskAgent ask,
         TimeProvider time,
         ErrorLog log)
     {
         (_connections, _time) = (connections, time);
         _meters = new AgentMeters(readUsage, () => connections.Where(c => c.IsConnected).Select(c => c.Agent), time, log);
         _meters.Changed += (_, _) => ShowMeters();
+        _question = new AgentQuestion(ask, action => _dispatcher.BeginInvoke(action), log);
+        _asking = new AskDesk(_view.Ask, _question, log);
+        _asking.Finished += (_, _) => Finished?.Invoke(this, EventArgs.Empty);
+        _asking.Changed += (_, _) => ShowActivity();
         _board = new AgentBoard(time);
         _desk = new AgentDesk(_board, time);
         _board.Changed += (_, _) => Show();
@@ -62,6 +70,8 @@ internal sealed class AgentsModule : INotchModule
 
     public event EventHandler? Called;
 
+    public event EventHandler? Finished;
+
     public event EventHandler? ConnectRequested;
 
     public event EventHandler<MascotMood>? Reacted;
@@ -78,11 +88,11 @@ internal sealed class AgentsModule : INotchModule
 
     public bool IsAvailable => !HasFailed;
 
-    public bool HasActivity => _board.Waiting > 0;
+    public bool HasActivity => _board.Waiting > 0 || _asking.HasActivity;
 
     public bool HasFailed { get; }
 
-    public MascotMood? Mood => HasActivity ? MascotMood.Alert : null;
+    public MascotMood? Mood => _board.Waiting > 0 ? MascotMood.Alert : null;
 
     /// <summary>False while something fullscreen hides the notch.</summary>
     public void SetReachable(bool isReachable) => _desk.IsReachable = isReachable;
@@ -91,6 +101,7 @@ internal sealed class AgentsModule : INotchModule
     {
         _minute.Stop();
         _meters.Dispose();
+        _question.Dispose();
         _pipe?.Dispose();
     }
 
@@ -139,7 +150,12 @@ internal sealed class AgentsModule : INotchModule
     private void Show()
     {
         _view.Show(_board.Calls, _board.Sessions, _time.GetUtcNow(), () => _connections.Any(c => c.IsConnected));
-        _activityView.Show(AgentText.Waiting(_board.Waiting));
+        ShowActivity();
+    }
+
+    private void ShowActivity()
+    {
+        _activityView.Show(_board.Waiting > 0 ? AgentText.Waiting(_board.Waiting) : _asking.Activity);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 }

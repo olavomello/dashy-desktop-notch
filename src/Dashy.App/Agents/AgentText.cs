@@ -58,5 +58,5 @@ internal static class AgentText
 
     public static string Waiting(int calls) => Format(Strings.AgentsWaiting, calls);
 
-    private static string Format(string text, params object[] values) => string.Format(CultureInfo.InvariantCulture, text, values);
+    public static string Format(string text, params object[] values) => string.Format(CultureInfo.InvariantCulture, text, values);
 }

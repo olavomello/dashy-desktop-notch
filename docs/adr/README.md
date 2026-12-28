@@ -11,4 +11,5 @@
 - [9. Sign in with Google to read the calendar](./0009-sign-in-with-google-to-read-the-calendar.md) — ?
 - [10. Play Spotify in a window of the app with WebView2](./0010-play-spotify-in-a-window-of-the-app-with-webview2.md) — ?
 - [11. Let coding agents talk to Dashy through their hooks and a local pipe](./0011-let-coding-agents-talk-to-dashy-through-their-hooks-and-a-local-pipe.md) — ?
-- [12. Read how much of a plan is used from the programs of the agents](./0012-read-how-much-of-a-plan-is-used-from-the-programs-of-the-agents.md) — Accepted
+- [12. Read how much of a plan is used from the programs of the agents](./0012-read-how-much-of-a-plan-is-used-from-the-programs-of-the-agents.md) — ?
+- [13. Ask agents quick questions through their own programs, without tools](./0013-ask-agents-quick-questions-through-their-own-programs-without-tools.md) — Accepted

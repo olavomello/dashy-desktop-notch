@@ -18,7 +18,7 @@ internal static class Program
     {
         try
         {
-            if (args is [var name] && Enum.TryParse<AgentKind>(name, ignoreCase: true, out var agent) && Read() is { } json)
+            if (Environment.GetEnvironmentVariable(AgentHooks.QuietVariable) is null && args is [var name] && Enum.TryParse<AgentKind>(name, ignoreCase: true, out var agent) && Read() is { } json)
             {
                 var output = AgentAnswers.ToOutput(AgentPipe.Send(AgentPipe.NameFor(DataFolder.Path), agent, json, Patience));
                 using var stream = Console.OpenStandardOutput();
