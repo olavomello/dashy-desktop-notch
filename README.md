@@ -8,6 +8,7 @@
   <a href="#install"><img src="https://img.shields.io/badge/Download-Windows%20%7C%20Mac%20%7C%20Linux-0078D4?style=for-the-badge" alt="Download for Windows, Mac and Linux"></a></p>
 
 <p align="center">
+  <a href="https://github.com/olavomello/dashy-desktop-notch/releases/latest"><img src="https://img.shields.io/github/v/release/olavomello/dashy-desktop-notch?label=version&color=5BE3B0" alt="Latest version"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D4" alt="Platform: Windows, macOS and Linux">
   <img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10">
   <img src="https://img.shields.io/badge/UI-WPF%20%7C%20Avalonia-0C54C2" alt="UI: WPF and Avalonia">
@@ -18,6 +19,7 @@
 <p align="center">
   <a href="#install">Install</a> |
   <a href="#the-cards">Cards</a> |
+  <a href="#the-mascot">Mascot</a> |
   <a href="#themes">Themes</a> |
   <a href="#privacy">Privacy</a> |
   <a href="#development">Development</a>
@@ -30,24 +32,26 @@
 
 Dashy sits at the top of the screen. Point at it and it opens; move away and it is small again. On Windows, it never takes the keyboard from the app you are using, turns into a thin strip over maximized windows and hides under fullscreen ones.
 
-**Status:** in development. On Windows, every card below works and is in daily use. macOS and Linux have a [first test version](#macos-and-linux) with part of them.
+**Status:** version 1.0, stable on Windows, where every card below works and is in daily use. macOS and Linux have a [first test version](#macos-and-linux) with part of them.
 
 ## Install
 
+These links always lead to the [latest version](https://github.com/olavomello/dashy-desktop-notch/releases/latest):
+
 | Your computer | Download |
 |---|---|
-| Windows 10 (2004) or 11 | **[Dashy-Windows-Setup.exe](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Windows-Setup.exe)** |
-| Mac with an Apple chip (M1 or later) | **[Dashy-Mac-Apple-chip.dmg](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Mac-Apple-chip.dmg)** |
-| Mac with an Intel processor | **[Dashy-Mac-Intel.dmg](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Mac-Intel.dmg)** |
-| Ubuntu, Debian and Linux Mint | **[Dashy-Linux.deb](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Linux.deb)** |
-| Fedora | **[Dashy-Linux.rpm](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Linux.rpm)** |
+| Windows 10 (2004) or 11 | **[Dashy-Windows-Setup.exe](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Windows-Setup.exe)** |
+| Mac with an Apple chip (M1 or later) | **[Dashy-Mac-Apple-chip.dmg](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Mac-Apple-chip.dmg)** |
+| Mac with an Intel processor | **[Dashy-Mac-Intel.dmg](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Mac-Intel.dmg)** |
+| Ubuntu, Debian and Linux Mint | **[Dashy-Linux.deb](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Linux.deb)** |
+| Fedora | **[Dashy-Linux.rpm](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Linux.rpm)** |
 
-Nothing else has to be installed first. This is an early version that Windows and macOS do not know yet, so they ask once:
+Nothing else has to be installed first. The files are not signed, so Windows and macOS do not know them and ask once:
 
 - **Windows:** on "Windows protected your PC", click **More info** and then **Run anyway**.
 - **macOS:** drag Dashy to Applications and open it. Click **Done** on the warning, then go to System Settings, **Privacy & Security**, and click **Open Anyway**. It needs macOS 14 or later.
 
-To update, install the new version over the old one. Your settings and tasks are kept.
+Dashy looks for new versions, downloads them and asks you to update. Your settings and tasks are kept. Only version 0.1.0 does not do this: install the new one over it.
 
 ### macOS and Linux
 
@@ -137,6 +141,13 @@ To connect Claude Code, Codex, Copilot or Gemini, open Settings and choose **Con
 To ask something, click the field at the top of the card, choose who answers and press Enter. The camera attaches a picture of the window you were using, which you see before sending. Claude, Codex and Copilot answer in the notch through their own programs, count against your plan and can only talk: they get no tools. For ChatGPT and Gemini, Dashy copies the question and opens the site.
 
 </details>
+
+## The mascot
+
+It lives in the open notch, always moves and shows what is going on:
+
+- **Working with you:** focus, music, both at once, the last minute of a timer, a meeting about to start, an agent that asks, and files being dropped.
+- **On its own:** it plays along when you point at it, gets angry when you poke it too much, and gets bored or falls asleep after five quiet minutes.
 
 ## Themes
 
