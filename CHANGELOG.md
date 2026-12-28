@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 The format follows Keep a Changelog, and this project adheres to Semantic Versioning.
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-27
 ### Added
 - Initial project structure from ai-project-starter.
 - Notch with a clock that opens on hover or with a global shortcut, turns into a thin strip under maximized windows and hides under fullscreen ones.

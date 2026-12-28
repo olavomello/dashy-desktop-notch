@@ -25,6 +25,7 @@ SetupIconFile={#Root}\src\Dashy.App\Dashy.ico
 UninstallDisplayIcon={app}\Dashy.exe
 UninstallDisplayName=Dashy
 WizardStyle=modern
+WizardSmallImageFile={#Root}\src\Dashy.App\Assets\Mascot\01\Neutral.png
 Compression=lzma2/max
 SolidCompression=yes
 
