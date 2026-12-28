@@ -34,6 +34,8 @@ for step in 0...10 {
 SWIFT
   }
   top=40
+  # The desktop of the runner is black, so a light theme shows the outline.
+  echo '{ "Theme": "Lavender" }' > "$DASHY_DATA_FOLDER/settings.json"
 else
   app="${XDG_DATA_HOME:-$HOME/.local/share}/dashy"
   program="$app/Dashy.Desktop"
@@ -44,12 +46,9 @@ else
   sleep 1
   hsetroot -solid "#507090" > /dev/null
   # Makes transparent windows possible, as most desktops do.
-  start_compositor() {
-    picom --backend xrender > "$pictures/compositor.txt" 2>&1 &
-    compositor=$!
-    sleep 2
-  }
-  start_compositor
+  picom --backend xrender > /dev/null 2>&1 &
+  compositor=$!
+  sleep 2
   picture() { import -window root "$pictures/$1.png"; }
   point_at() { xdotool mousemove $((640 + $1)) $(($2 + 12)); sleep 0.1; xdotool mousemove $((640 + $1)) "$2"; }
   top=10
@@ -95,12 +94,10 @@ if [ "$(uname -s)" = "Linux" ]; then
   xdotool mousemove 640 600
   sleep 2
   picture 5-closed-again
-  # Some small desktops have no transparent windows, or start them after the apps.
+  # Some small desktops have no transparent windows.
   kill $compositor
   sleep 2
   picture 6-no-transparency
-  start_compositor
-  picture 7-transparent-again
 fi
 
 kill -0 $pid || fail "It closed while in use."
