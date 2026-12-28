@@ -66,11 +66,13 @@ jobs:
       - name: Rules
         run: dotnet test tests/Dashy.Core.Tests --nologo -p:CollectCoverage=false --filter "FullyQualifiedName!~Dashy.Core.Tests.Agents"
       - name: Interface
+        if: ${{ !cancelled() }}
         run: dotnet test tests/Dashy.Desktop.Tests --nologo
       - name: Screen
-        if: runner.os == 'Linux'
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb openbox xdotool imagemagick
       - name: Install, open, use and remove
+        if: ${{ !cancelled() }}
         run: bash scripts/try-desktop.sh "$RUNNER_TEMP/pictures"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

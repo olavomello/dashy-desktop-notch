@@ -121,6 +121,7 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public void A_failed_save_keeps_the_previous_version()
     {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows keeps an open file from being replaced.");
         _store.Save(new AppSettings { MonitorId = "old" });
         using (File.Open(_path, FileMode.Open, FileAccess.Read, FileShare.Read))
         {

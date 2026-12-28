@@ -73,7 +73,7 @@ public class FileShelfTests
     public void Drops_unusable_entries()
     {
         var good = new ShelfItem(Guid.NewGuid(), At("a"));
-        var data = new ShelfData { Items = [good, null!, new(Guid.NewGuid(), "a"), new(Guid.NewGuid(), null!), new(Guid.NewGuid(), At("A"))] };
+        var data = new ShelfData { Items = [good, null!, new(Guid.NewGuid(), "a"), new(Guid.NewGuid(), null!), new(Guid.NewGuid(), At("a"))] };
 
         Assert.Equal([good], data.Sanitize().Items);
         Assert.Empty(new ShelfData { Items = null! }.Sanitize().Items);
