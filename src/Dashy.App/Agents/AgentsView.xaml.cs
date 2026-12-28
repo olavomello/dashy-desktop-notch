@@ -40,6 +40,7 @@ internal sealed partial class AgentsView : UserControl
     {
         CallArea.Visibility = VisibleIf(calls.Count > 0);
         SessionArea.Visibility = VisibleIf(calls.Count == 0 && sessions.Count > 0);
+        Meters.Visibility = VisibleIf(calls.Count == 0);
         MessageArea.Visibility = VisibleIf(calls.Count == 0 && sessions.Count == 0);
         ShowCall(calls);
         Sessions.ItemsSource = sessions.Select(s => new AgentRow(s, now)).ToList();
@@ -52,6 +53,8 @@ internal sealed partial class AgentsView : UserControl
 
         ShowProblem(null);
     }
+
+    public void ShowMeters(IReadOnlyList<AgentMeter> meters) => Meters.ItemsSource = meters;
 
     public void ShowProblem(string? problem)
     {

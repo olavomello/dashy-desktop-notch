@@ -34,8 +34,12 @@ public sealed class AgentBoard(TimeProvider time)
     public const int MaxSessions = 50;
     public static readonly TimeSpan Forgotten = TimeSpan.FromHours(24);
 
+    /// <summary>How long a question on another screen is worth a notice here.</summary>
+    public static readonly TimeSpan Noticed = TimeSpan.FromMinutes(1);
+
     private readonly List<AgentSession> _sessions = [];
     private readonly List<AgentCall> _calls = [];
+    private readonly HashSet<(AgentKind Agent, string Id)> _askingThere = [];
 
     public event EventHandler? Changed;
 
@@ -47,12 +51,24 @@ public sealed class AgentBoard(TimeProvider time)
     /// <summary>Oldest first.</summary>
     public IReadOnlyList<AgentCall> Calls => _calls;
 
+    /// <summary>Requests that wait here, and those that an agent has just made on its own screen.</summary>
+    public int Waiting => _calls.Count + _sessions.Count(s => _askingThere.Contains((s.Agent, s.Id)) && time.GetUtcNow() - s.Since < Noticed);
+
     /// <summary>Takes in an event. Returns the request it brought, if any.</summary>
     public AgentCall? Receive(AgentEvent happened, int processId)
     {
         var old = _sessions.Find(s => s.Agent == happened.Agent && s.Id == happened.SessionId);
         _sessions.RemoveAll(s => s == old);
         AgentCall? call = null;
+        if (happened.Kind == AgentEventKind.AskingThere)
+        {
+            _askingThere.Add((happened.Agent, happened.SessionId));
+        }
+        else if (happened.Kind != AgentEventKind.Started)
+        {
+            _askingThere.Remove((happened.Agent, happened.SessionId));
+        }
+
         if (happened.Kind == AgentEventKind.Ended)
         {
             Drop(happened);
@@ -111,6 +127,7 @@ public sealed class AgentBoard(TimeProvider time)
             _calls.TrueForAll(c => c.Session.Id != s.Id) && (s.Since < limit || (s.ProcessId != 0 && !isRunning(s.ProcessId))));
         if (gone > 0)
         {
+            _askingThere.RemoveWhere(a => !_sessions.Exists(s => s.Agent == a.Agent && s.Id == a.Id));
             Changed?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -119,6 +136,7 @@ public sealed class AgentBoard(TimeProvider time)
     {
         AgentEventKind.Working => AgentStatus.Working,
         AgentEventKind.Asking => AgentStatus.Asking,
+        AgentEventKind.AskingThere => AgentStatus.Asked,
         AgentEventKind.Finished => AgentStatus.YourTurn,
         _ => AgentStatus.Idle,
     };

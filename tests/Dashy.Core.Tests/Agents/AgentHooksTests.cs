@@ -19,7 +19,7 @@ public class AgentHooksTests
         }
         """;
 
-    public static TheoryData<AgentKind> Agents => [.. Enum.GetValues<AgentKind>()];
+    public static TheoryData<AgentKind> Agents => [.. Enum.GetValues<AgentKind>().Where(a => !AgentHooks.HasOwnFile(a))];
 
     [Theory]
     [MemberData(nameof(Agents))]
@@ -42,6 +42,19 @@ public class AgentHooksTests
 
         Assert.True(AgentHooks.IsConnected(connected, agent, Program));
         Assert.Equal("{}", AgentHooks.Disconnect(connected).Trim());
+    }
+
+    [Fact]
+    public void Copilot_has_a_file_of_its_own()
+    {
+        const string Program = @"C:\My Apps\Dashy.Hook.exe";
+        var file = AgentHooks.Connect(null, AgentKind.Copilot, Program);
+
+        Assert.True(AgentHooks.IsConnected(file, AgentKind.Copilot, Program));
+        Assert.False(AgentHooks.IsConnected(file, AgentKind.Copilot, @"D:\old\Dashy.Hook.exe"));
+        Assert.True(AgentHooks.HasEntries(file));
+        Assert.DoesNotContain("PermissionRequest", file, StringComparison.OrdinalIgnoreCase);
+        Assert.False(AgentHooks.HasEntries("""{"version":1,"hooks":{"Stop":[{"type":"command","exec":"mine.exe"}]}}"""));
     }
 
     [Fact]

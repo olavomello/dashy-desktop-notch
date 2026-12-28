@@ -5,8 +5,8 @@ using System.Text.Json.Nodes;
 namespace Dashy.Core.Agents;
 
 /// <summary>
-/// The entries that make an agent call Dashy, inside the file where it keeps its hooks. Both agents use the same shape.
-/// Everything else in the file is kept as it is.
+/// The entries that make an agent call Dashy, inside the file where it keeps its hooks.
+/// Everything else in the file is kept as it is. Copilot reads every file of a folder, so there Dashy has its own.
 /// </summary>
 public static class AgentHooks
 {
@@ -15,6 +15,9 @@ public static class AgentHooks
 
     /// <summary>In seconds. A little more than Dashy ever waits for the user.</summary>
     private const int LongestAnswer = 90;
+
+    /// <summary>In seconds. Copilot waits for the news to be delivered.</summary>
+    private const int ShortNews = 5;
 
     private const string Permission = "PermissionRequest";
     private const string Hooks = "hooks";
@@ -27,6 +30,11 @@ public static class AgentHooks
     public static string Connect(string? json, AgentKind agent, string program)
     {
         var root = Open(json);
+        if (HasOwnFile(agent))
+        {
+            return OwnFile(program).ToJsonString(Readable) + "\n";
+        }
+
         Remove(root);
         var hooks = root[Hooks]?.AsObject() ?? [];
         root[Hooks] = hooks;
@@ -53,7 +61,13 @@ public static class AgentHooks
     {
         try
         {
-            var hooks = Open(json)[Hooks] as JsonObject;
+            var root = Open(json);
+            if (HasOwnFile(agent))
+            {
+                return JsonNode.DeepEquals(root, OwnFile(program));
+            }
+
+            var hooks = root[Hooks] as JsonObject;
             return hooks is not null && EventsOf(agent).All(name =>
                 Entries(hooks[name]).Any(e => JsonNode.DeepEquals(e, EntryOf(agent, name, program))));
         }
@@ -74,6 +88,30 @@ public static class AgentHooks
         {
             return false;
         }
+    }
+
+    /// <summary>True when the whole file belongs to Dashy.</summary>
+    public static bool HasOwnFile(AgentKind agent) => agent == AgentKind.Copilot;
+
+    /// <summary>
+    /// Copilot would ask Dashy even about what the user already allowed, without telling it apart. So Dashy does not
+    /// answer for it, and only hears when it asks on its own screen.
+    /// </summary>
+    private static JsonObject OwnFile(string program)
+    {
+        var hooks = new JsonObject();
+        foreach (var name in (string[])["SessionStart", "UserPromptSubmit", "Notification", "Stop", "SessionEnd"])
+        {
+            var entry = new JsonObject { ["type"] = "command", ["exec"] = program, ["args"] = new JsonArray("copilot"), ["timeoutSec"] = ShortNews };
+            if (name == "Notification")
+            {
+                entry["matcher"] = "permission_prompt|elicitation_dialog";
+            }
+
+            hooks[name] = new JsonArray(entry);
+        }
+
+        return new JsonObject { ["version"] = 1, [Hooks] = hooks };
     }
 
     private static string[] EventsOf(AgentKind agent) => agent == AgentKind.Claude
@@ -131,10 +169,10 @@ public static class AgentHooks
     }
 
     private static IEnumerable<JsonObject> Entries(JsonNode? groups) =>
-        (groups as JsonArray ?? []).OfType<JsonObject>().SelectMany(g => (g[Hooks] as JsonArray ?? []).OfType<JsonObject>());
+        (groups as JsonArray ?? []).OfType<JsonObject>().SelectMany(g => g[Hooks] is JsonArray inside ? inside.OfType<JsonObject>() : [g]);
 
     private static bool IsOurs(JsonObject entry) =>
-        entry["command"] is JsonValue value && value.TryGetValue(out string? command) && command.Contains(HelperName, StringComparison.OrdinalIgnoreCase);
+        (entry["command"] ?? entry["exec"]) is JsonValue value && value.TryGetValue(out string? command) && command.Contains(HelperName, StringComparison.OrdinalIgnoreCase);
 
     private static void Remove(JsonObject root)
     {

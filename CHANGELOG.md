@@ -24,6 +24,8 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - Ten color themes for the notch, in the settings.
 - A soft bell when a timer ends.
 - Agents card: what Claude Code and Codex are doing, and their permission requests, which open the notch and can be allowed or denied there. Each agent is connected in the settings.
+- The agents card shows how much of each plan is used and when it starts over.
+- Copilot in the agents card: its sessions, and a notice when it asks for permission.
 
 ### Fixed
 - The music card no longer stops until a restart when a player gives an empty answer. It tries again by itself.

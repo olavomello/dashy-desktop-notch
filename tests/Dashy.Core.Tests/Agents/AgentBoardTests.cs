@@ -11,6 +11,23 @@ public class AgentBoardTests
     public AgentBoardTests() => _board = new AgentBoard(_time);
 
     [Fact]
+    public void Question_on_another_screen_is_noticed_for_a_moment()
+    {
+        Report("a", AgentEventKind.AskingThere);
+        Assert.Equal(AgentStatus.Asked, Only.Status);
+        Assert.Empty(_board.Calls);
+        Assert.Equal(1, _board.Waiting);
+
+        _time.Advance((int)AgentBoard.Noticed.TotalMilliseconds);
+        Assert.Equal(0, _board.Waiting);
+
+        Report("a", AgentEventKind.AskingThere);
+        Assert.Equal(1, _board.Waiting);
+        Report("a", AgentEventKind.Finished);
+        Assert.Equal(0, _board.Waiting);
+    }
+
+    [Fact]
     public void Follows_a_session_from_start_to_end()
     {
         Report("a", AgentEventKind.Started);

@@ -57,14 +57,14 @@ Open the notch by resting the pointer on it or with `Ctrl+Alt+D`. Drag it by any
 | Focus and tasks | Pomodoro, one-off timer and a task list |
 | Calendar | Coming events from Google or an iCal address, with a button to join meetings |
 | Clipboard | What you copied lately, as cards you can search, filter, pin, drag out or click to copy again |
-| Agents | What Claude Code and Codex are doing, and their permission requests, to allow or deny in the notch |
+| Agents | What Claude Code, Codex and Copilot are doing, how much of each plan is used, and permission requests to allow or deny in the notch |
 | File shelf | Drop files on the notch and drag them out later. It keeps references only |
 
 To connect a Google calendar, open Settings and choose **Sign in with Google**. Dashy asks only to read events, and disconnecting removes the access. Other calendars can be connected with an iCal address.
 
 The sign-in needs a Google client of your own when you build the app. Create an OAuth client of the type "Desktop app" in Google Cloud, with the Google Calendar API enabled, and save the downloaded file as `src/Dashy.App/google-client.json`. Git ignores it. Without it, only the iCal address is offered.
 
-To connect Claude Code or Codex, open Settings and choose **Connect**. Dashy adds itself to the hooks of the agent and keeps a copy of that file. Codex also asks you to trust the new hooks. A request that you do not answer in 60 seconds is asked by the agent itself, as always.
+To connect Claude Code, Codex or Copilot, open Settings and choose **Connect**. Dashy adds itself to the hooks of the agent and keeps a copy of that file. Codex also asks you to trust the new hooks. A request that you do not answer in 60 seconds is asked by the agent itself, as always. Requests of Copilot show up in the notch and are answered in Copilot.
 
 The calendar is the only thing Dashy reads from the network. Everything else stays on the computer.
 
