@@ -20,7 +20,7 @@
     <nav aria-label="Page">
       <a href="#cards">Cards</a>
       <a href="#themes">Themes</a>
-      <a href="#install">Install</a>
+      <a href="#install">Download</a>
       <a href="https://github.com/olavomello/dashy-desktop-notch">GitHub</a>
     </nav>
   </header>
@@ -31,7 +31,7 @@
       <p class="lead">Dashy sits at the top of your screen. Point at it and it opens with your music, timer, meetings, files and coding agents. Move away and it is small again.</p>
       <div>
         <p class="actions">
-          <a class="button" href="#install">Install Dashy</a>
+          <a class="button" href="#install">Download Dashy</a>
           <a href="https://github.com/olavomello/dashy-desktop-notch">See the code</a>
         </p>
         <p class="quiet">On Linux and macOS it is a test version, with part of the cards.</p>
@@ -120,20 +120,43 @@
     </section>
 
     <section id="install">
-      <h2>Install Dashy</h2>
-      <p>Dashy is still in development and is installed from the source code.</p>
-      <h3>Windows</h3>
-      <p>You need Windows 10 (2004) or 11, <a href="https://git-scm.com/download/win">Git</a> and the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a>. No administrator rights are needed. Run this in PowerShell:</p>
-      <pre tabindex="0"><code>git clone https://github.com/olavomello/dashy-desktop-notch.git
-cd dashy-desktop-notch
-powershell -ExecutionPolicy Bypass -File scripts\install.ps1</code></pre>
-      <p>Then open Dashy from the Start menu. To update, run <code>git pull</code> and the last line again. Add <code>-Uninstall</code> to it to remove Dashy.</p>
-      <h3>macOS and Linux</h3>
-      <p>A first test version has the clock, focus and tasks, the calendar, the file shelf and the themes. Music, clipboard, agents and the keyboard shortcut are not there yet. You need Git and the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a>. Run this in a terminal:</p>
-      <pre tabindex="0"><code>git clone https://github.com/olavomello/dashy-desktop-notch.git
-cd dashy-desktop-notch
-bash scripts/install.sh</code></pre>
-      <p>Then open Dashy from your apps. On macOS it is in the Applications folder inside your home folder. Add <code>--uninstall</code> to the last line to remove it. If something goes wrong, <a href="https://github.com/olavomello/dashy-desktop-notch/issues">tell us on GitHub</a>.</p>
+      <h2>Download Dashy</h2>
+      <p>Free, with nothing else to install first. This is an early version, so Windows and macOS do not know it yet and ask you once before opening it.</p>
+      <div class="downloads">
+        <article>
+          <h3>Windows</h3>
+          <p><a class="button" href="https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Windows-Setup.exe">Download for Windows</a></p>
+          <p class="quiet">Windows 10 (2004) or 11</p>
+          <ol>
+            <li>Open the file you downloaded.</li>
+            <li>If you see “Windows protected your PC”, click <b>More info</b> and then <b>Run anyway</b>.</li>
+            <li>Click <b>Install</b>. Dashy shows up at the top of your screen.</li>
+          </ol>
+        </article>
+        <article>
+          <h3>Mac</h3>
+          <p><a class="button" href="https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Mac-Apple-chip.dmg">Download for Mac</a></p>
+          <p class="quiet">Apple chip (M1 or later), macOS 14 or later. Older Mac? <a href="https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Mac-Intel.dmg">Get the Intel one</a>.</p>
+          <ol>
+            <li>Open the file and drag Dashy to <b>Applications</b>.</li>
+            <li>Open Dashy from Applications. When macOS says it could not verify it, click <b>Done</b>.</li>
+            <li>In System Settings, open <b>Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li>
+          </ol>
+        </article>
+        <article>
+          <h3>Linux</h3>
+          <p><a class="button" href="https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Linux.deb">Download for Ubuntu</a></p>
+          <p class="quiet">Also for Debian and Linux Mint. On Fedora, <a href="https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Linux.rpm">get the .rpm</a>.</p>
+          <ol>
+            <li>Open the file you downloaded with your software installer.</li>
+            <li>Click <b>Install</b> and type your password.</li>
+            <li>Open Dashy from your apps.</li>
+          </ol>
+        </article>
+      </div>
+      <p>On Mac and Linux this is a first test version, with the clock, focus and tasks, the calendar, the file shelf and the themes. Music, clipboard, agents and the keyboard shortcut are only on Windows for now.</p>
+      <p>To update, download the new version and install it over the old one. Your settings and tasks are kept. To remove Dashy, do it as with any other app. If something goes wrong, <a href="https://github.com/olavomello/dashy-desktop-notch/issues">tell us on GitHub</a>.</p>
+      <p>Do you write code? You can also <a href="https://github.com/olavomello/dashy-desktop-notch#build-it-yourself">build it yourself</a>.</p>
     </section>
   </main>
 

@@ -4,7 +4,8 @@
 
 <p align="center"><strong>Your desktop, in sync.</strong><br>A lean notch for Windows with music, focus and tasks, calendar, clipboard, a file shelf and coding agents. A first test version runs on macOS and Linux.</p>
 
-<p align="center"><a href="https://olavomello.github.io/dashy-desktop-notch/"><img src="https://img.shields.io/badge/Visit_the_website-olavomello.github.io%2Fdashy--desktop--notch-5BE3B0?style=for-the-badge" alt="Visit the website"></a></p>
+<p align="center"><a href="https://olavomello.github.io/dashy-desktop-notch/"><img src="https://img.shields.io/badge/Visit_the_website-olavomello.github.io%2Fdashy--desktop--notch-5BE3B0?style=for-the-badge" alt="Visit the website"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Download-Windows%20%7C%20Mac%20%7C%20Linux-0078D4?style=for-the-badge" alt="Download for Windows, Mac and Linux"></a></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D4" alt="Platform: Windows, macOS and Linux">
@@ -26,13 +27,44 @@
 
 Dashy sits at the top of the screen. Point at it and it opens; move away and it is small again. On Windows, it never takes the keyboard from the app you are using, turns into a thin strip over maximized windows and hides under fullscreen ones.
 
-**Status:** in development. On Windows, every card below works and is in daily use. macOS and Linux have a [first test version](#macos-and-linux) with part of them. There is no ready-made download yet, so it is installed from the source code.
+**Status:** in development. On Windows, every card below works and is in daily use. macOS and Linux have a [first test version](#macos-and-linux) with part of them.
 
 ## Install
 
-### Windows
+| Your computer | Download |
+|---|---|
+| Windows 10 (2004) or 11 | **[Dashy-Windows-Setup.exe](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Windows-Setup.exe)** |
+| Mac with an Apple chip (M1 or later) | **[Dashy-Mac-Apple-chip.dmg](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Mac-Apple-chip.dmg)** |
+| Mac with an Intel processor | **[Dashy-Mac-Intel.dmg](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Mac-Intel.dmg)** |
+| Ubuntu, Debian and Linux Mint | **[Dashy-Linux.deb](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Linux.deb)** |
+| Fedora | **[Dashy-Linux.rpm](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Linux.rpm)** |
 
-You need Windows 10 (2004) or 11, [Git](https://git-scm.com/download/win) and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). No administrator rights are needed. In PowerShell:
+Nothing else has to be installed first. This is an early version that Windows and macOS do not know yet, so they ask once:
+
+- **Windows:** on "Windows protected your PC", click **More info** and then **Run anyway**.
+- **macOS:** drag Dashy to Applications and open it. Click **Done** on the warning, then go to System Settings, **Privacy & Security**, and click **Open Anyway**. It needs macOS 14 or later.
+
+To update, install the new version over the old one. Your settings and tasks are kept.
+
+### macOS and Linux
+
+They have a first test version, with part of the cards:
+
+| | Windows | macOS and Linux |
+|---|---|---|
+| Clock, focus and tasks, calendar, file shelf, themes | Yes | Yes |
+| Music, clipboard, agents | Yes | Not yet |
+| Global shortcut | Yes | Not yet |
+| Strip over maximized windows, hiding under fullscreen ones | Yes | Not yet |
+| Keeps the keyboard in the app you are using | Yes | No, a click on the notch takes it |
+
+Every change is built, installed and opened on macOS and on Linux with X11 by the automated checks. It has not been used day to day on them yet, and on some Wayland desktops the notch may not stay at the top. Please [report what goes wrong](https://github.com/olavomello/dashy-desktop-notch/issues).
+
+<a id="build-it-yourself"></a>
+<details>
+<summary><strong>Build it yourself</strong></summary>
+
+**Windows.** You need Windows 10 (2004) or 11, [Git](https://git-scm.com/download/win) and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). No administrator rights are needed. In PowerShell:
 
 ```powershell
 git clone https://github.com/olavomello/dashy-desktop-notch.git
@@ -49,9 +81,7 @@ The script builds the app, copies it to `%LOCALAPPDATA%\Programs\Dashy` and adds
 | Use another folder | Add `-Destination <folder>` |
 | Use another `dotnet` | Add `-Dotnet <path>` |
 
-### macOS and Linux
-
-This is a test version. You need `git` and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). It does not need `sudo`. In a terminal:
+**macOS and Linux.** You need `git` and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). It does not need `sudo`. In a terminal:
 
 ```bash
 git clone https://github.com/olavomello/dashy-desktop-notch.git
@@ -61,15 +91,7 @@ bash scripts/install.sh
 
 On macOS the app goes to `~/Applications/Dashy.app`. On Linux it goes to `~/.local/share/dashy` and shows up in the menu of apps. To update, run `git pull` and the script again. To remove it, run the script with `--uninstall`.
 
-| | Windows | macOS and Linux |
-|---|---|---|
-| Clock, focus and tasks, calendar, file shelf, themes | Yes | Yes |
-| Music, clipboard, agents | Yes | Not yet |
-| Global shortcut | Yes | Not yet |
-| Strip over maximized windows, hiding under fullscreen ones | Yes | Not yet |
-| Keeps the keyboard in the app you are using | Yes | No, a click on the notch takes it |
-
-Every change is built, installed and opened on macOS and on Linux with X11 by the automated checks. It has not been used day to day on them yet, and on some Wayland desktops the notch may not stay at the top. Please [report what goes wrong](https://github.com/olavomello/dashy-desktop-notch/issues).
+</details>
 
 ## Use
 
