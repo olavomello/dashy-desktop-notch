@@ -25,6 +25,8 @@ The Store does not take the same version twice, nor one that starts with 0.
 | Website | `https://olavomello.github.io/dashy-desktop-notch/` |
 | Support | `https://github.com/olavomello/dashy-desktop-notch/issues` |
 | Personal data | Yes: the calendar, when connected, is read and stays on the computer |
+| Product declarations | Mark generative AI, because the card Agents shows answers, and the install on other drives. Leave the backup to OneDrive out, because the privacy page says that the data stays on the computer. Leave the others out |
+| System requirements | Mouse and keyboard as recommended, and nothing else |
 | Device family | Windows 10 and 11 Desktop |
 | Screenshots | `docs/images/store/1-music.png` to `6-agents.png` |
 | App tile icon | `docs/images/store/logo.png` |
@@ -37,7 +39,7 @@ Answer the age questionnaire as a utility with no user content, purchases or loc
 
 **Notes for certification**
 
-> Dashy has no main window. After it opens, a small black notch with a clock is at the top center of the main screen. Move the mouse over it to open the panel. The settings are in its icon in the notification area. No account is needed. The calendar, Spotify and coding agents are optional connections. The music card shows whatever plays on the computer.
+> Dashy has no main window. After it opens, a small black notch with a clock is at the top center of the main screen. Move the mouse over it to open the panel. The settings are in its icon in the notification area. No account is needed. The calendar, Spotify and coding agents are optional connections. The music card shows whatever plays on the computer. The Agents card shows answers of generative AI only when the user has the program of an agent and asks it something. Each answer has a Report button.
 
 ## Page of the app
 
@@ -52,6 +54,8 @@ Answer the age questionnaire as a utility with no user content, purchases or loc
 > It never takes the keyboard from the app you are using, turns into a thin strip over maximized windows and hides under fullscreen ones. Drag it sideways if it is in the way.
 >
 > A small mascot keeps you company. It listens to music with you, puts on glasses when you focus and falls asleep when nothing happens.
+>
+> The Agents card can also ask a question to Claude, ChatGPT or Gemini, with the program or account you already have. The answers are made by generative AI and may be wrong. A button next to each answer lets you report it.
 >
 > Dashy is free and open source, with no ads and no account. Your data stays on your computer.
 

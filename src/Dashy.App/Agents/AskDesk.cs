@@ -24,6 +24,13 @@ internal sealed class AskDesk
         view.PictureRequested += (_, _) => TakePicture();
         view.StopRequested += (_, _) => question.Stop();
         view.ClearRequested += (_, _) => question.Clear();
+        view.ReportRequested += (_, _) =>
+        {
+            if (!Browser.Open(Strings.ReportPage, log))
+            {
+                view.ShowNotice(Strings.AskNoReport);
+            }
+        };
         view.CopyRequested += (_, _) => view.ShowNotice(Copy(question.Answer) ? Strings.AskCopied : Strings.AskBusy);
         view.Finished += (_, _) => Finished?.Invoke(this, EventArgs.Empty);
         view.IsVisibleChanged += (_, _) => OnVisibleChanged();
