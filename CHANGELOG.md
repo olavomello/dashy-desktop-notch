@@ -4,11 +4,13 @@ All notable changes to this project are documented here.
 The format follows Keep a Changelog, and this project adheres to Semantic Versioning.
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-28
 ### Added
 - Gemini in Agents, through Antigravity: see when a session works and when it is your turn.
 - The mascot shows a calendar when you open the calendar.
 - Who made Dashy, at the end of the settings.
-- Dashy looks for new versions, downloads them by itself and shows a card to update. Settings, tasks and connections stay as they are.
+- Dashy looks for new versions, downloads them by itself and shows a card to update. Settings, tasks and connections stay as they are. Version 0.1.0 does not do this yet, so install this one by hand, over it.
 - The mascot plays along when you point at it, gets angry when you poke it too much, and gets bored or falls asleep after five minutes with nothing going on.
 
 ### Changed

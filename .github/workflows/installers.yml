@@ -103,4 +103,5 @@ jobs:
           (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
           cp scripts/installers/release-notes.md notes.md
           awk -v v="## [$version]" 'index($0, "## [") == 1 { on = index($0, v) == 1; next } on' CHANGELOG.md >> notes.md
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --prerelease --title "Dashy $version" --notes-file notes.md
+          case "$version" in 0.* | *-*) kind=--prerelease ;; *) kind=--latest ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag "$kind" --title "Dashy $version" --notes-file notes.md
