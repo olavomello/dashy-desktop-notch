@@ -138,6 +138,7 @@ internal static class Strings
     public const string AgentNotFound = "Not found on this computer";
     public const string AgentConnect = "Connect";
     public const string AgentsPrivacy = "Connecting adds Dashy to the hooks of the agent, in its settings file, and keeps a copy of that file next to it. To show your usage and to ask your questions, Dashy uses the program of the agent. Dashy itself sends nothing out of this computer, and it never approves anything by itself.";
+    public const string AgentsBeforeRemoving = "Before you remove Dashy from this computer, disconnect the agents here.";
     public const string AgentCodexTrust = "One more step: open Codex, go to its hooks and trust the ones from Dashy. Until then Codex ignores them.";
     public const string AgentClaudeNext = "Claude Code is connected. Sessions already open may need to be restarted.";
     public const string AgentCopilotNext = "Copilot is connected, from its next session on. Dashy tells you when it asks for permission, and you answer in Copilot.";
@@ -218,6 +219,7 @@ internal static class Strings
     public const string ShortcutNeedsModifier = "Use at least one of Ctrl, Alt, Shift or Win.";
     public const string ShortcutTaken = "Another app already uses this combination.";
     public const string SaveFailed = "Could not save. The change lasts only until Dashy closes.";
+    public const string StartupBlocked = "Windows has this turned off. Turn it on in the settings of Windows, in Apps, Startup.";
     public const string StartupFailed = "Could not change whether Dashy starts by itself.";
     public const string SettingsWereInvalid = "The settings file was not valid. A copy was kept and the defaults are back.";
     public const string SettingsUnreadable = "Could not read the settings. Dashy opened with the defaults.";

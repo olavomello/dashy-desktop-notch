@@ -110,7 +110,7 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock x:Name="AgentHint" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.AgentsPrivacy}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <TextBlock x:Name="AgentHint" FontSize="12" Opacity="0.7" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
       <TextBlock x:Name="FailedModules" Margin="0,18,0,0" Opacity="0.7" TextWrapping="Wrap" />
       <TextBlock x:Name="Message" Margin="0,16,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Visibility="Collapsed"
                  AutomationProperties.LiveSetting="Assertive" />

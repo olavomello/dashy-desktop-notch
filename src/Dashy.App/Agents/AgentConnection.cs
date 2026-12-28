@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Dashy.App.Hosting;
 using Dashy.Core.Agents;
+using Dashy.Windows;
 
 namespace Dashy.App.Agents;
 
@@ -12,8 +13,8 @@ internal sealed class AgentConnection(AgentKind agent, string path, string progr
 {
     private const string CopyEnding = ".before-dashy";
 
-    /// <summary>The program next to this one that agents run.</summary>
-    private static readonly string Helper = Path.Combine(AppContext.BaseDirectory, AgentHooks.HelperName);
+    /// <summary>The program that agents run.</summary>
+    private static readonly string Helper = StorePackage.PathOf(AgentHooks.HelperName);
 
     /// <summary>Raised when the user connected or disconnected it here.</summary>
     public event EventHandler? Changed;

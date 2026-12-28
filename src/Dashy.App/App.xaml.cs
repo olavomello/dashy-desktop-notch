@@ -97,7 +97,7 @@ public sealed partial class App : Application, IDisposable
         var monitors = Own(new MonitorService());
         var coverage = Own(new WindowCoverageService(monitors));
         var shortcuts = Own(new GlobalShortcutService());
-        var session = new SettingsSession(loaded.Value, store, shortcuts, new StartupService(), log);
+        var session = new SettingsSession(loaded.Value, store, shortcuts, StorePackage.CreateStartup(), log);
         ShowTheme(session);
         var tray = Own(new TrayIcon(() => session.IsStartupEnabled));
         var calendar = Own(new CalendarSession(

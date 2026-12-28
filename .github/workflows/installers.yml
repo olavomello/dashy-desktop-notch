@@ -57,6 +57,20 @@ jobs:
             macOS) bash scripts/try-desktop.sh pictures dist/*.dmg ;;
             Linux) bash scripts/try-desktop.sh pictures dist/Dashy-Linux.deb ;;
           esac
+      # Not published here: the Store gets it by hand, and it does not open without the signature of the Store (ADR 0017).
+      - name: Package for the Microsoft Store
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          scripts/installers/store.ps1 -Output store
+          scripts/installers/try-store.ps1 -Package store/Dashy-Store.msix -Pictures pictures
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: runner.os == 'Windows'
+        with:
+          name: store-package
+          path: store
+          if-no-files-found: error
+          retention-days: 7
       - name: Install and open on Fedora
         if: runner.os == 'Linux'
         run: |

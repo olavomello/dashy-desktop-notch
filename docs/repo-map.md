@@ -9,7 +9,7 @@
 - `src/Dashy.App/App.xaml.cs`: single instance, creates the services and connects everything.
 - `scripts/install.ps1`: installs, updates or removes the app for the current user.
 - `src/Dashy.Desktop/App.axaml.cs`: the same for macOS and Linux. `scripts/install.sh` installs it. `scripts/try-desktop.sh` installs, opens and removes it in CI, with pictures.
-- `scripts/installers/`: the setup program, disk image and packages people download, made and published by `.github/workflows/installers.yml` (ADR 0015).
+- `scripts/installers/`: the setup program, disk image and packages people download, made and published by `.github/workflows/installers.yml` (ADR 0015). `store.ps1` and `store/`: the package for the Microsoft Store (ADR 0017, how to send it in `docs/guides/microsoft-store.md`).
 - `scripts/gate.sh`, configured by `.agents/gate.conf`: the one verification command.
 
 ## `src/Dashy.Core` (no Windows or WPF)
@@ -33,6 +33,7 @@
 - `MonitorService.cs`, `WindowCoverageService.cs`, `GlobalShortcutService.cs`, `StartupService.cs`.
 - `MediaService.cs`: follows the current media session. `PlayerLoop.cs`: one reading at a time, tried again when the player was not ready.
 - `VolumeService.cs`: volume of a player in the Windows mixer. `Audio/AudioInterop.cs`: its native declarations.
+- `StorePackage.cs`: what is different in the copy from the Microsoft Store (ADR 0017).
 - `SecretStore.cs`: one secret, encrypted for the current user.
 - `AppWindows/CoverageRules.cs`: what counts as maximized or fullscreen. `WindowFilter.cs`: windows to ignore.
 - `Agents/AgentPipe.cs`: where agents talk to Dashy. `AgentProcess.cs`: the program and window behind a session. `AgentUsage.cs`: asks each agent for its usage (ADR 0012). `AgentChat.cs`: asks a question, with no tools (ADR 0013). `AgentProgram.cs`: the running program both talk to.
