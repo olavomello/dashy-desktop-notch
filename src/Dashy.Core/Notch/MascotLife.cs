@@ -15,17 +15,19 @@ public sealed class MascotLife(TimeProvider time, Random random)
     public static readonly TimeSpan BoredAfter = TimeSpan.FromMinutes(5);
     public static readonly TimeSpan BoredFaceTime = TimeSpan.FromSeconds(20);
 
-    /// <summary>This many visits of the pointer within <see cref="PokeTime"/> are pokes.</summary>
-    public const int Pokes = 3;
+    /// <summary>It likes to be petted. Only this many visits of the pointer in a row are too much.</summary>
+    public const int Pokes = 10;
 
-    public static readonly TimeSpan PokeTime = TimeSpan.FromSeconds(3);
+    /// <summary>Visits farther apart than this are not in a row.</summary>
+    public static readonly TimeSpan PokeTime = TimeSpan.FromSeconds(2);
 
     public static IReadOnlyList<MascotMood> Playful { get; } =
-        [MascotMood.Ready, MascotMood.Celebrating, MascotMood.Alert, MascotMood.Listening, MascotMood.Confused];
+        [MascotMood.Ready, MascotMood.Celebrating, MascotMood.Alert, MascotMood.Listening];
 
     public static IReadOnlyList<MascotMood> Bored { get; } = [MascotMood.Sleeping, MascotMood.Exhausted, MascotMood.Thinking];
 
-    private readonly Queue<DateTimeOffset> _visits = [];
+    private int _visits;
+    private DateTimeOffset _lastVisit;
     private DateTimeOffset _lastAction = time.GetUtcNow();
     private DateTimeOffset _momentEnd;
     private DateTimeOffset _boredFaceEnd;
@@ -63,6 +65,12 @@ public sealed class MascotLife(TimeProvider time, Random random)
             }
 
             _moment = null;
+            if (moment == MascotMood.Angry)
+            {
+                // It holds no grudge.
+                React(MascotMood.Ready);
+                return MascotMood.Ready;
+            }
         }
 
         if (!IsCalm || now - _lastAction < BoredAfter)
@@ -102,15 +110,16 @@ public sealed class MascotLife(TimeProvider time, Random random)
     public void Touch()
     {
         var now = time.GetUtcNow();
-        _visits.Enqueue(now);
-        while (now - _visits.Peek() > PokeTime)
+        if (Look() == MascotMood.Angry)
         {
-            _visits.Dequeue();
+            return;
         }
 
-        var current = Look();
-        if (_visits.Count >= Pokes || current == MascotMood.Angry)
+        _visits = now - _lastVisit <= PokeTime ? _visits + 1 : 1;
+        _lastVisit = now;
+        if (_visits >= Pokes)
         {
+            _visits = 0;
             React(MascotMood.Angry, AngerTime);
         }
         else if (_moment is null)

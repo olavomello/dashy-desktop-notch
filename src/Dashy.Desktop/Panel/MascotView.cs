@@ -138,7 +138,7 @@ internal sealed class MascotView : Avalonia.Controls.Panel
     private void ShowFace()
     {
         _face.Source = FaceOf(_shown);
-        Play(_shown == MascotMood.Angry && _isAwake ? MascotFilm.Angry : null);
+        Play(_isAwake ? MascotFilm.Of(_shown) : null);
     }
 
     private void Play(MascotFilm? film)
@@ -163,13 +163,14 @@ internal sealed class MascotView : Avalonia.Controls.Panel
         }
 
         _position++;
-        if (film == MascotFilm.Transition && _position == film.Count)
+        var frames = FramesOf(film);
+        if (film == MascotFilm.Transition && _position == frames.Length)
         {
             ShowFace();
             return;
         }
 
-        _screen.Source = FramesOf(film)[_position % film.Count];
+        _screen.Source = frames[_position % frames.Length];
     }
 
     private void PlaceScreen()
@@ -188,7 +189,7 @@ internal sealed class MascotView : Avalonia.Controls.Panel
         if (!_films.TryGetValue(film, out var frames))
         {
             var sheet = Load(film.Name);
-            frames = [.. Enumerable.Range(0, film.Count).Select(film.PlaceOf)
+            frames = [.. film.Order.Select(film.PlaceOf)
                 .Select(p => new CroppedBitmap(sheet, new PixelRect(p.X, p.Y, film.FrameWidth, film.FrameHeight)))];
             _films.Add(film, frames);
         }
