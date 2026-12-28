@@ -95,6 +95,28 @@ public sealed class MascotLifeTests
     }
 
     [Fact]
+    public void Starts_with_its_usual_face_even_when_bored()
+    {
+        _life.Appear();
+        Assert.Equal(MascotLife.BoredAfter, _life.NextChange);
+
+        _time.Advance(2 * MascotLife.BoredAfter);
+        _life.Appear();
+        Assert.Equal(MascotMood.Neutral, _life.Look());
+
+        _time.Advance(MascotLife.ReactionTime);
+        Assert.Contains(_life.Look(), MascotLife.Bored);
+    }
+
+    [Fact]
+    public void Is_only_startled_by_what_needs_the_user()
+    {
+        MascotMood[] startled = [MascotMood.Alert, MascotMood.Urgent];
+
+        Assert.Empty(startled.Intersect([.. MascotLife.Bored, .. MascotLife.Playful]));
+    }
+
+    [Fact]
     public void Wakes_up_when_the_user_does_something()
     {
         _time.Advance(MascotLife.BoredAfter);
@@ -144,7 +166,7 @@ public sealed class MascotLifeTests
     [Fact]
     public void Plays_some_films_back_to_the_start()
     {
-        var film = MascotFilm.Of(MascotMood.Neutral)!;
+        var film = MascotFilm.Of(MascotMood.Neutral);
 
         Assert.Equal([0, 1, 2], film.Order.Take(3));
         Assert.Equal([2, 1], film.Order.TakeLast(2));

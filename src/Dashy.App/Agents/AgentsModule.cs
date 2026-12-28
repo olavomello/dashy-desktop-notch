@@ -93,7 +93,7 @@ internal sealed class AgentsModule : INotchModule
     public bool HasFailed { get; }
 
     public MascotMood? Mood =>
-        _board.Waiting > 0 ? MascotMood.Alert : _question.State == QuestionState.Answering ? MascotMood.Focused : null;
+        _board.Waiting > 0 ? MascotMood.Alert : _question.State == QuestionState.Answering ? MascotMood.Thinking : null;
 
     /// <summary>False while something fullscreen hides the notch.</summary>
     public void SetReachable(bool isReachable) => _desk.IsReachable = isReachable;

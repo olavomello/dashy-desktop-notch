@@ -21,8 +21,8 @@ public sealed class MascotLife(TimeProvider time, Random random)
     /// <summary>Visits farther apart than this are not in a row.</summary>
     public static readonly TimeSpan PokeTime = TimeSpan.FromSeconds(2);
 
-    public static IReadOnlyList<MascotMood> Playful { get; } =
-        [MascotMood.Ready, MascotMood.Celebrating, MascotMood.Alert, MascotMood.Listening];
+    /// <summary>Only pleased faces. The startled one is for what needs the user.</summary>
+    public static IReadOnlyList<MascotMood> Playful { get; } = [MascotMood.Ready, MascotMood.Listening, MascotMood.Sleeping];
 
     public static IReadOnlyList<MascotMood> Bored { get; } = [MascotMood.Sleeping, MascotMood.Exhausted, MascotMood.Thinking];
 
@@ -102,6 +102,16 @@ public sealed class MascotLife(TimeProvider time, Random random)
 
     /// <summary>Shows a face for a moment, and then goes back.</summary>
     public void React(MascotMood mood) => React(mood, ReactionTime);
+
+    /// <summary>It comes into view. Even when it is bored, it starts with its usual face.</summary>
+    public void Appear()
+    {
+        var now = time.GetUtcNow();
+        if (now - _lastAction >= BoredAfter)
+        {
+            (_bored, _boredFaceEnd) = (_lasting, now + ReactionTime);
+        }
+    }
 
     /// <summary>The user did something, so there is no reason to be bored.</summary>
     public void Act() => (_lastAction, _bored) = (time.GetUtcNow(), null);

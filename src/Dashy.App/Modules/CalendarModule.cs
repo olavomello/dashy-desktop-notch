@@ -67,7 +67,7 @@ internal sealed class CalendarModule : INotchModule
     private MascotMood? CurrentMood(bool isEventClose) =>
         isEventClose ? MascotMood.Alert
         : _session.Status.HasFailed ? MascotMood.Confused
-        : _session.IsConnected && _session.Status.UpdatedAt is null ? MascotMood.Focused
+        : _session.IsConnected && _session.Status.UpdatedAt is null ? MascotMood.Thinking
         : null;
 
     private void OnSessionChanged(object? sender, EventArgs e) => Update();

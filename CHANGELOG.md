@@ -8,7 +8,7 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - The mascot plays along when you point at it, gets angry when you poke it too much, and gets bored or falls asleep after five minutes with nothing going on.
 
 ### Changed
-- The mascot moves while it waits, listens to music, focuses or looks something up.
+- The mascot always moves, with a film for each of its states.
 - The mascot turns into a splash to change its face.
 
 ## [0.1.0] - 2026-12-27

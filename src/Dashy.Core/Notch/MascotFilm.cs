@@ -16,6 +16,22 @@ public sealed record MascotFilm(
         [MascotMood.Music] = Loop("MusicLoop", 8, goesBack: true),
         [MascotMood.Focused] = Loop("FocusLoop", 7, goesBack: true) with { Top = -0.237 }, // It stands on its feet.
         [MascotMood.Angry] = Loop("AngryLoop", 8, goesBack: false),
+        [MascotMood.Thinking] = Loop("ThinkingLoop", 8, goesBack: true),
+        [MascotMood.Alert] = Loop("AlertLoop", 8, goesBack: true),
+        [MascotMood.Sleeping] = Loop("SleepingLoop", 8, goesBack: true),
+        [MascotMood.Listening] = Loop("ListeningLoop", 8, goesBack: true),
+        [MascotMood.Confused] = Loop("ConfusedLoop", 8, goesBack: true),
+        [MascotMood.Ready] = Loop("ReadyLoop", 8, goesBack: true),
+        [MascotMood.Urgent] = Loop("UrgentLoop", 8, goesBack: true),
+        [MascotMood.Exhausted] = Loop("ExhaustedLoop", 8, goesBack: true),
+    };
+
+    /// <summary>The moods without a film of their own borrow the closest one.</summary>
+    private static readonly Dictionary<MascotMood, MascotMood> Borrowed = new()
+    {
+        [MascotMood.Celebrating] = MascotMood.Ready,
+        [MascotMood.Action] = MascotMood.Ready,
+        [MascotMood.Timer] = MascotMood.Focused,
     };
 
     public static IReadOnlyCollection<MascotFilm> All { get; } = [Transition, .. Loops.Values];
@@ -28,8 +44,7 @@ public sealed record MascotFilm(
     public IReadOnlyList<int> Order =>
         [.. Enumerable.Range(0, Count), .. GoesBack ? Enumerable.Range(1, Count - 2).Reverse() : []];
 
-    /// <summary>Null for the moods that have only a still image.</summary>
-    public static MascotFilm? Of(MascotMood mood) => Loops.GetValueOrDefault(mood);
+    public static MascotFilm Of(MascotMood mood) => Loops[Borrowed.GetValueOrDefault(mood, mood)];
 
     /// <summary>Position of a frame in the image, in pixels.</summary>
     public (int X, int Y) PlaceOf(int frame) => (frame % Columns * FrameWidth, frame / Columns * FrameHeight);

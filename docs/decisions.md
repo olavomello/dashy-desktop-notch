@@ -11,7 +11,7 @@ Append only. One line each: `YYYY-MM-DD — decision — reason`.
 - 2026-12-27 — Every text of the app and of its pages is always in English, whatever the Windows language — asked by the Administrator
 - 2026-12-27 — Spotify is controlled through Windows, without its Web API — the API needs a Premium account and allows 5 users per app in development mode, and the Windows media session already works for everyone
 - 2026-12-27 — Spotify runs in a window of Dashy with WebView2 instead of the browser — asked by the Administrator (ADR 0010)
-- 2026-12-27 — The mascot uses still images at 256 px with movement made in code — the videos have a white background; the originals stay out of the repository
+- 2026-12-27 — (replaced on 2026-12-28: every state is a film now) The mascot uses still images at 256 px with movement made in code — the videos have a white background; the originals stay out of the repository
 - 2026-12-27 — The clipboard history stays in memory and only pinned items are saved, encrypted; what apps mark as private is left out — copied text often has passwords
 - 2026-12-27 — The music card changes the volume of the player in the Windows mixer, and the one of the computer only when the player is not found there — media sessions offer no volume, and other apps should keep theirs
 - 2026-12-27 — Claude Code and Codex talk to Dashy through their hooks, a console helper and a local pipe; Dashy never answers by itself (ADR 0011)
