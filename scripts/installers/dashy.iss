@@ -57,18 +57,22 @@ const
 { Only the copy in this folder, never another program with the same name. }
 procedure CloseDashy;
 var
-  Service, Found: Variant;
+  Locator, Service, Found, Process: Variant;
   I: Integer;
   Path: String;
 begin
   try
-    Service := CreateOleObject('WbemScripting.SWbemLocator').ConnectServer('.', 'root\CIMV2');
+    Locator := CreateOleObject('WbemScripting.SWbemLocator');
+    Service := Locator.ConnectServer('.', 'root\CIMV2');
     Path := ExpandConstant('{app}');
     StringChangeEx(Path, '\', '\\', True);
     StringChangeEx(Path, '''', '\''', True);
     Found := Service.ExecQuery('SELECT * FROM Win32_Process WHERE ExecutablePath = ''' + Path + '\\Dashy.exe''');
     for I := 0 to Found.Count - 1 do
-      Found.ItemIndex(I).Terminate();
+    begin
+      Process := Found.ItemIndex(I);
+      Process.Terminate();
+    end;
     if Found.Count > 0 then
       Sleep(1000);
   except

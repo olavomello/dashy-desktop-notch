@@ -9,6 +9,7 @@
 - `src/Dashy.App/App.xaml.cs`: single instance, creates the services and connects everything.
 - `scripts/install.ps1`: installs, updates or removes the app for the current user.
 - `src/Dashy.Desktop/App.axaml.cs`: the same for macOS and Linux. `scripts/install.sh` installs it. `scripts/try-desktop.sh` installs, opens and removes it in CI, with pictures.
+- `scripts/installers/`: the setup program, disk image and packages people download, made and published by `.github/workflows/installers.yml` (ADR 0015).
 - `scripts/gate.sh`, configured by `.agents/gate.conf`: the one verification command.
 
 ## `src/Dashy.Core` (no Windows or WPF)

@@ -13,4 +13,5 @@
 - [11. Let coding agents talk to Dashy through their hooks and a local pipe](./0011-let-coding-agents-talk-to-dashy-through-their-hooks-and-a-local-pipe.md) — ?
 - [12. Read how much of a plan is used from the programs of the agents](./0012-read-how-much-of-a-plan-is-used-from-the-programs-of-the-agents.md) — ?
 - [13. Ask agents quick questions through their own programs, without tools](./0013-ask-agents-quick-questions-through-their-own-programs-without-tools.md) — ?
-- [14. Build a separate interface for macOS and Linux with Avalonia](./0014-build-a-separate-interface-for-macos-and-linux-with-avalonia.md) — Accepted
+- [14. Build a separate interface for macOS and Linux with Avalonia](./0014-build-a-separate-interface-for-macos-and-linux-with-avalonia.md) — ?
+- [15. Offer installers built by CI, without paid signing for now](./0015-offer-installers-built-by-ci-without-paid-signing-for-now.md) — Accepted
