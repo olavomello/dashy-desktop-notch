@@ -1,81 +1,125 @@
-# Dashy
+<p align="center"><img src="docs/images/mascot.webp" width="140" alt="Dashy mascot"></p>
 
-> Lean notch for Windows with music, focus and tasks, calendar, clipboard and a file shelf
+<h1 align="center">Dashy</h1>
 
-![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
-![UI: WPF](https://img.shields.io/badge/UI-WPF-0C54C2)
-![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+<p align="center"><strong>Your desktop, in sync.</strong><br>A lean notch for Windows with music, focus and tasks, calendar, clipboard, a file shelf and coding agents.</p>
 
-**Stack:** C# / .NET 10 / WPF
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-Windows-0078D4" alt="Platform: Windows">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10">
+  <img src="https://img.shields.io/badge/UI-WPF-0C54C2" alt="UI: WPF">
+  <a href="https://github.com/olavomello/dashy-desktop-notch/actions/workflows/gate.yml"><img src="https://github.com/olavomello/dashy-desktop-notch/actions/workflows/gate.yml/badge.svg?branch=main" alt="Gate"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT"></a>
+</p>
 
-**Status:** in development. All v1 modules are in place and being tried out in daily use.
+<p align="center">
+  <a href="https://olavomello.github.io/dashy-desktop-notch/">Website</a> |
+  <a href="#install">Install</a> |
+  <a href="#the-cards">Cards</a> |
+  <a href="#themes">Themes</a> |
+  <a href="#privacy">Privacy</a> |
+  <a href="#development">Development</a>
+</p>
 
-## Contents
+![Dashy, open at the top of a Windows desktop](docs/images/hero.webp)
 
-- [Getting started](#getting-started)
-- [Verify your work](#verify-your-work)
-- [Project layout](#project-layout)
-- [How we work](#how-we-work)
-- [Monitoring](#monitoring)
-- [Contributing](#contributing)
-- [License](#license)
+Dashy sits at the top of the screen. Point at it and it opens; move away and it is small again. It never takes the keyboard from the app you are using, turns into a thin strip over maximized windows and hides under fullscreen ones.
 
-## Getting started
+**Status:** in development. Every card below works and is in daily use. There is no ready-made download yet, so it is installed from the source code.
 
-**Prerequisites:** Windows, the .NET 10 SDK, `git` and `node` 18 or newer. Shell scripts (`scripts/*.sh`) need `bash`; on Windows use **Git Bash** (the `bash` on PATH in PowerShell is the WSL stub and fails with `execvpe(/bin/bash) failed`).
+## Install
 
-```bash
-git clone https://github.com/olavomello/windows-free-notch.git
-cd windows-free-notch
-```
-
-
-| Task | Command |
-|---|---|
-| Install | `dotnet restore` |
-| Stop commits with exposed secrets (once per clone) | `git config core.hooksPath scripts/git-hooks` |
-| Run locally | `dotnet run --project src/Dashy.App` |
-| Build | `dotnet build` |
-| Test | `dotnet test` |
-
-### Install for daily use
+You need Windows 10 (2004) or 11, [Git](https://git-scm.com/download/win) and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). No administrator rights are needed. In PowerShell:
 
 ```powershell
+git clone https://github.com/olavomello/dashy-desktop-notch.git
+cd dashy-desktop-notch
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 ```
 
-It builds the app, copies it to `%LOCALAPPDATA%\Programs\Dashy` and adds a Start menu shortcut. Run it again to update, or with `-Uninstall` to remove it. Use `-Destination` for another folder and `-Dotnet` for another `dotnet`.
+The script builds the app, copies it to `%LOCALAPPDATA%\Programs\Dashy` and adds a Start menu shortcut.
 
-### Use
-
-Open the notch by resting the pointer on it or with `Ctrl+Alt+D`. Drag it by any empty area to move it along the top edge. Settings, centering and Exit are in the tray icon menu. Settings also has ten color themes.
-
-| Module | What it does |
+| To | Do |
 |---|---|
-| Music | Opens Spotify in a window of its own, without the browser, and shows and controls it or any other player, volume included |
-| Focus and tasks | Pomodoro, one-off timer and a task list |
-| Calendar | Coming events from Google or an iCal address, with a button to join meetings |
-| Clipboard | What you copied lately, as cards you can search, filter, pin, drag out or click to copy again |
-| Agents | What Claude Code, Codex and Copilot are doing, how much of each plan is used, permission requests to allow or deny in the notch, and quick questions |
-| File shelf | Drop files on the notch and drag them out later. It keeps references only |
+| Update | `git pull`, then run the script again |
+| Remove | Run the script with `-Uninstall` |
+| Use another folder | Add `-Destination <folder>` |
+| Use another `dotnet` | Add `-Dotnet <path>` |
+
+**Mac and Linux:** not available yet. The interface and the system integration are made for Windows.
+
+## Use
+
+- **Open it** by resting the pointer on it, or with `Ctrl+Alt+D`. The shortcut can be changed in the settings.
+- **Move it** by dragging any empty area along the top edge. Each monitor remembers its own place.
+- **Settings**, centering and Exit are in the tray icon menu.
+
+## The cards
+
+![The six cards of Dashy](docs/images/cards.webp)
+
+| Card | What it does |
+|---|---|
+| **Music** | Shows and controls the current player, volume included. Opens Spotify in a window of its own, without the browser |
+| **Focus and tasks** | Pomodoro, one-off timer and a task list, with a soft bell when time is up |
+| **Calendar** | Coming events from Google or an iCal address, with a button to join meetings |
+| **File shelf** | Drop files on the notch and drag them out later. It keeps references only and never moves the originals |
+| **Clipboard** | What you copied lately, as cards you can search, filter, pin, drag out or click to copy again |
+| **Agents** | What Claude Code, Codex and Copilot are doing, how much of each plan is used, permission requests, and quick questions |
+
+<details>
+<summary><strong>Connect a calendar</strong></summary>
 
 To connect a Google calendar, open Settings and choose **Sign in with Google**. Dashy asks only to read events, and disconnecting removes the access. Other calendars can be connected with an iCal address.
 
 The sign-in needs a Google client of your own when you build the app. Create an OAuth client of the type "Desktop app" in Google Cloud, with the Google Calendar API enabled, and save the downloaded file as `src/Dashy.App/google-client.json`. Git ignores it. Without it, only the iCal address is offered.
 
+</details>
+
+<details>
+<summary><strong>Connect your coding agents</strong></summary>
+
 To connect Claude Code, Codex or Copilot, open Settings and choose **Connect**. Dashy adds itself to the hooks of the agent and keeps a copy of that file. Codex also asks you to trust the new hooks. A request that you do not answer in 60 seconds is asked by the agent itself, as always. Requests of Copilot show up in the notch and are answered in Copilot.
+
+</details>
+
+<details>
+<summary><strong>Ask a quick question</strong></summary>
 
 To ask something, click the field at the top of the card, choose who answers and press Enter. The camera attaches a picture of the window you were using, which you see before sending. Claude, Codex and Copilot answer in the notch through their own programs, count against your plan and can only talk: they get no tools. For ChatGPT and Gemini, Dashy copies the question and opens the site.
 
-The calendar is the only thing Dashy reads from the network. Everything else stays on the computer.
+</details>
+
+## Themes
+
+![Two themes of the notch and the settings window](docs/images/themes.webp)
+
+Ten of them: Classic, Lavender, Olive, Ocean, Forest, Plum, Terracotta, Mocha, Rose and Sand. [Try them on the website](https://olavomello.github.io/dashy-desktop-notch/#themes).
+
+## Privacy
+
+Dashy has no server and no account. Settings, tasks and lists stay on your computer. Only what you connect or ask for uses the network: the calendar, Spotify and the agents, each through its own service. Your questions are kept only in memory, and so is the clipboard history, except for what you pin. Details are in the [privacy policy](https://olavomello.github.io/dashy-desktop-notch/privacy.html).
+
+## Development
+
+**Stack:** C# / .NET 10 / WPF
+
+**Prerequisites:** Windows, the .NET 10 SDK, `git` and `node` 18 or newer. Shell scripts (`scripts/*.sh`) need `bash`; on Windows use **Git Bash** (the `bash` on PATH in PowerShell is the WSL stub and fails with `execvpe(/bin/bash) failed`).
+
+| Task | Command |
+|---|---|
+| Get the packages | `dotnet restore` |
+| Stop commits with exposed secrets (once per clone) | `git config core.hooksPath scripts/git-hooks` |
+| Run locally | `dotnet run --project src/Dashy.App` |
+| Build | `dotnet build` |
+| Test | `dotnet test` |
 
 | Variable | Use |
 |---|---|
 | `DASHY_DOTNET` | Path of the .NET 10 `dotnet` for `scripts/gate.sh`, when the one on `PATH` is older |
 | `DASHY_DATA_FOLDER` | Folder for settings, module data and the log, instead of `%APPDATA%\Dashy` |
 
-## Verify your work
+### Verify your work
 
 `scripts/gate.sh` is the single verification command: format, lint, types, tests and the version gate in one run. Humans and agents both run it before every commit.
 
@@ -84,7 +128,7 @@ bash scripts/gate.sh             # everything
 bash scripts/gate.sh --release   # plus release-mode checks
 ```
 
-## Project layout
+### Project layout
 
 | Path | What it is |
 |---|---|
@@ -100,7 +144,7 @@ bash scripts/gate.sh --release   # plus release-mode checks
 | `.github/workflows/` | CI that runs the gate |
 | `VERSION`, `CHANGELOG.md` | SemVer source of truth and the Keep a Changelog history |
 
-## How we work
+### How we work
 
 - **Rules first.** Agents read `AGENTS.md` and only open `docs/agents/*` and `docs/guides/*` when the task touches that area.
 - **One verification path.** Nothing is "done" until `scripts/gate.sh` passes.
@@ -108,7 +152,7 @@ bash scripts/gate.sh --release   # plus release-mode checks
 - **Versioning is SemVer.** `VERSION` and release entries in `CHANGELOG.md` are owned by the main agent and the administrator; record user-visible changes under `[Unreleased]`.
 - **Agents work in isolation.** Parallel agents claim disjoint files or use their own worktree (`bash scripts/agent-team.sh list`).
 
-## Monitoring
+### Monitoring
 
 Every gate run is logged locally and aggregated for the dashboard:
 
