@@ -30,24 +30,24 @@
 
 Dashy sits at the top of the screen. Point at it and it opens; move away and it is small again. On Windows, it never takes the keyboard from the app you are using, turns into a thin strip over maximized windows and hides under fullscreen ones.
 
-**Status:** in development. On Windows, every card below works and is in daily use. macOS and Linux have a [first test version](#macos-and-linux) with part of them.
+**Status:** version 1.0, stable on Windows, where every card below works and is in daily use. macOS and Linux have a [first test version](#macos-and-linux) with part of them.
 
 ## Install
 
 | Your computer | Download |
 |---|---|
-| Windows 10 (2004) or 11 | **[Dashy-Windows-Setup.exe](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Windows-Setup.exe)** |
-| Mac with an Apple chip (M1 or later) | **[Dashy-Mac-Apple-chip.dmg](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Mac-Apple-chip.dmg)** |
-| Mac with an Intel processor | **[Dashy-Mac-Intel.dmg](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Mac-Intel.dmg)** |
-| Ubuntu, Debian and Linux Mint | **[Dashy-Linux.deb](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Linux.deb)** |
-| Fedora | **[Dashy-Linux.rpm](https://github.com/olavomello/dashy-desktop-notch/releases/download/v0.1.0/Dashy-Linux.rpm)** |
+| Windows 10 (2004) or 11 | **[Dashy-Windows-Setup.exe](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Windows-Setup.exe)** |
+| Mac with an Apple chip (M1 or later) | **[Dashy-Mac-Apple-chip.dmg](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Mac-Apple-chip.dmg)** |
+| Mac with an Intel processor | **[Dashy-Mac-Intel.dmg](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Mac-Intel.dmg)** |
+| Ubuntu, Debian and Linux Mint | **[Dashy-Linux.deb](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Linux.deb)** |
+| Fedora | **[Dashy-Linux.rpm](https://github.com/olavomello/dashy-desktop-notch/releases/latest/download/Dashy-Linux.rpm)** |
 
 Nothing else has to be installed first. This is an early version that Windows and macOS do not know yet, so they ask once:
 
 - **Windows:** on "Windows protected your PC", click **More info** and then **Run anyway**.
 - **macOS:** drag Dashy to Applications and open it. Click **Done** on the warning, then go to System Settings, **Privacy & Security**, and click **Open Anyway**. It needs macOS 14 or later.
 
-To update, install the new version over the old one. Your settings and tasks are kept.
+Dashy looks for new versions, downloads them and asks you to update. Your settings and tasks are kept. Only version 0.1.0 does not do this: install the new one over it.
 
 ### macOS and Linux
 
