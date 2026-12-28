@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 The format follows Keep a Changelog, and this project adheres to Semantic Versioning.
 
 ## [Unreleased]
+### Added
+- The version of Dashy, at the end of the settings.
 
 ## [1.1.0] - 2026-12-28
 ### Added

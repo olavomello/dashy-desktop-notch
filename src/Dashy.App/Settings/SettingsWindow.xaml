@@ -118,6 +118,7 @@
         <Run Text="{x:Static app:Strings.CreatedBy}" />
         <Hyperlink x:Name="AuthorLink" NavigateUri="{x:Static app:Strings.AuthorPage}" ToolTip="{x:Static app:Strings.AuthorPage}"><Run Text="{x:Static app:Strings.Author}" /></Hyperlink>
       </TextBlock>
+      <TextBlock x:Name="VersionText" Margin="0,4,0,0" HorizontalAlignment="Center" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.AppVersion}" />
     </StackPanel>
   </ScrollViewer>
 </Window>

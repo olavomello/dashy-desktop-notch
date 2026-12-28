@@ -1,6 +1,7 @@
 using System.IO;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
 using Dashy.App.Hosting;
 using Dashy.App.Settings;
@@ -16,7 +17,7 @@ public sealed class SettingsWindowTests : IDisposable
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
     [Fact]
-    public void Opens_and_leads_to_who_made_it()
+    public void Opens_with_the_version_and_leads_to_who_made_it()
     {
         Uri? opened = null;
         Exception? error = null;
@@ -49,6 +50,7 @@ public sealed class SettingsWindowTests : IDisposable
                 return true;
             },
             []);
+        Assert.Matches(@"^Dashy \d+\.\d+\.\d+$", ((TextBlock)window.FindName("VersionText")).Text);
         ((Hyperlink)window.FindName("AuthorLink")).DoClick();
         window.Close();
         return opened;
