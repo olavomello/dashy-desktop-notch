@@ -23,7 +23,7 @@
 
 ![Dashy, the mascot and the open notch. Your desktop, in sync. Open source for Windows, Linux and macOS](docs/images/hero.webp)
 
-Dashy sits at the top of the screen. Point at it and it opens; move away and it is small again. It never takes the keyboard from the app you are using, turns into a thin strip over maximized windows and hides under fullscreen ones.
+Dashy sits at the top of the screen. Point at it and it opens; move away and it is small again. On Windows, it never takes the keyboard from the app you are using, turns into a thin strip over maximized windows and hides under fullscreen ones.
 
 **Status:** in development. On Windows, every card below works and is in daily use. macOS and Linux have a [first test version](#macos-and-linux) with part of them. There is no ready-made download yet, so it is installed from the source code.
 

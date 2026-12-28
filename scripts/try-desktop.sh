@@ -42,7 +42,7 @@ else
   sleep 2
   openbox > /dev/null 2>&1 &
   sleep 1
-  xsetroot -solid "#507090"
+  hsetroot -solid "#507090" > /dev/null
   picture() { import -window root "$pictures/$1.png"; }
   point_at() { xdotool mousemove $((640 + $1)) $(($2 + 12)); sleep 0.1; xdotool mousemove $((640 + $1)) "$2"; }
   top=10
