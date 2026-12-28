@@ -43,6 +43,13 @@ else
   openbox > /dev/null 2>&1 &
   sleep 1
   hsetroot -solid "#507090" > /dev/null
+  # Makes transparent windows possible, as most desktops do.
+  start_compositor() {
+    picom --backend xrender > "$pictures/compositor.txt" 2>&1 &
+    compositor=$!
+    sleep 2
+  }
+  start_compositor
   picture() { import -window root "$pictures/$1.png"; }
   point_at() { xdotool mousemove $((640 + $1)) $(($2 + 12)); sleep 0.1; xdotool mousemove $((640 + $1)) "$2"; }
   top=10
@@ -58,13 +65,6 @@ trap 'kill $pid 2> /dev/null || true' EXIT
 sleep 8
 kill -0 $pid || fail "It closed by itself."
 picture 1-closed
-
-if [ "$(uname -s)" = "Linux" ]; then
-  # Until here nothing on this screen could be transparent, as on some small desktops.
-  picom --backend xrender > /dev/null 2>&1 &
-  sleep 2
-  picture 1-closed-transparent
-fi
 
 if bash "$here/install.sh" --uninstall 2> /dev/null; then fail "It was removed while running."; fi
 
@@ -95,6 +95,12 @@ if [ "$(uname -s)" = "Linux" ]; then
   xdotool mousemove 640 600
   sleep 2
   picture 5-closed-again
+  # Some small desktops have no transparent windows, or start them after the apps.
+  kill $compositor
+  sleep 2
+  picture 6-no-transparency
+  start_compositor
+  picture 7-transparent-again
 fi
 
 kill -0 $pid || fail "It closed while in use."
