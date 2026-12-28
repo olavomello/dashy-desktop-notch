@@ -1,69 +1,152 @@
-:root {
-  --sky: #cfdff2;
-  --paper: #f3f7fc;
-  --ink: #13233d;
-  --quiet: #47597a;
-  --link: #1846b8;
-  --notch: #000;
-  --notch-quiet: #a9b4c6;
-}
+/* The colors are the themes of the app. See src/Dashy.App/Themes/CardPalette.cs. */
+:root, .classic { --page: #050b16; --surface: #000; --raised: #1c2331; --ink: #fff; --muted: #a9b4c6; --accent: #5be3b0; --on-accent: #000; }
+.lavender, :root:has(#lavender:checked) { --page: #f1ecfb; --surface: #e6dff7; --raised: #d5caf0; --ink: #2a2140; --muted: #483c62; --accent: #5b3fa8; --on-accent: #fff; }
+.olive, :root:has(#olive:checked) { --page: #1d2010; --surface: #2b2e17; --raised: #3b3f22; --ink: #f5f4e4; --muted: #c4c5a4; --accent: #c9d66b; --on-accent: #1e200e; }
+.ocean, :root:has(#ocean:checked) { --page: #071a27; --surface: #0b2536; --raised: #15374d; --ink: #eaf6ff; --muted: #a6c6da; --accent: #4fc3f7; --on-accent: #05202f; }
+.forest, :root:has(#forest:checked) { --page: #0a1a13; --surface: #10261c; --raised: #1b3a2c; --ink: #edf7f0; --muted: #a6c6b5; --accent: #7bd88f; --on-accent: #0a1e14; }
+.plum, :root:has(#plum:checked) { --page: #1f0c22; --surface: #2c1230; --raised: #421f47; --ink: #fbeffc; --muted: #d0aed4; --accent: #f08bd8; --on-accent: #2a0f2d; }
+.terracotta, :root:has(#terracotta:checked) { --page: #29110b; --surface: #3a1a12; --raised: #52291e; --ink: #fff1ea; --muted: #e2bbab; --accent: #ff9b73; --on-accent: #2e120b; }
+.mocha, :root:has(#mocha:checked) { --page: #1d1511; --surface: #2a1f1a; --raised: #3c2e27; --ink: #f8efe7; --muted: #cbb6a8; --accent: #e0b084; --on-accent: #241a15; }
+.rose, :root:has(#rose:checked) { --page: #fdeff1; --surface: #f9dfe3; --raised: #f1cbd2; --ink: #40161f; --muted: #6e3a46; --accent: #a02345; --on-accent: #fff; }
+.sand, :root:has(#sand:checked) { --page: #f9f3e7; --surface: #f1e7d3; --raised: #e4d6bb; --ink: #33291a; --muted: #584a30; --accent: #82450f; --on-accent: #fff; }
 
 * { box-sizing: border-box; margin: 0; }
 
+html { scroll-padding-top: 5.5rem; }
+
 body {
   min-height: 100vh;
-  background: linear-gradient(var(--sky), var(--paper) 34rem);
+  background: var(--page);
   color: var(--ink);
   font: 1.0625rem/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 }
 
-a { color: var(--link); text-underline-offset: .2em; }
-a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 2px; }
-
-h1, h2 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; line-height: 1.15; text-wrap: balance; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--accent); text-underline-offset: .2em; }
+:is(a, pre):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; line-height: 1.12; text-wrap: balance; }
+p { text-wrap: pretty; }
 
 /* The notch hangs from the top edge, with the same flowing shoulders as the app. */
 .notch {
-  position: relative;
-  width: min(46rem, calc(100% - 4rem));
-  margin: 0 auto;
-  padding: 1.5rem 2.25rem 1.75rem;
-  border-radius: 0 0 2rem 2rem;
-  background: var(--notch);
-  color: #fff;
-}
-.notch::before, .notch::after {
-  content: "";
-  position: absolute;
+  position: sticky;
   top: 0;
-  width: 1.5rem;
-  height: 1.5rem;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: .25rem 2.25rem;
+  width: fit-content;
+  max-width: calc(100% - 3.5rem);
+  margin: 0 auto;
+  padding: .7rem 1.9rem .85rem;
+  border-radius: 0 0 1.5rem 1.5rem;
+  background: var(--raised);
 }
-.notch::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 1.47rem, var(--notch) 1.5rem); }
-.notch::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 1.47rem, var(--notch) 1.5rem); }
+.notch::before, .notch::after { content: ""; position: absolute; top: 0; width: 1.25rem; height: 1.25rem; }
+.notch::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 1.22rem, var(--raised) 1.25rem); }
+.notch::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 1.22rem, var(--raised) 1.25rem); }
+.notch a { color: var(--ink); text-decoration: none; }
+.notch a:hover { color: var(--accent); }
+.notch .brand { font-weight: 700; font-size: 1.125rem; }
+.notch nav { display: flex; gap: 1.35rem; }
 
-.modules { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 2.5rem; padding: 0; list-style: none; }
-.modules strong { display: block; font-weight: 600; }
-.modules span { color: var(--notch-quiet); font-size: .9375rem; line-height: 1.45; display: block; }
+main, footer { width: min(72rem, calc(100% - 3rem)); margin: 0 auto; }
+.home section { padding: 4.5rem 0; }
+.home h2 { font-size: clamp(1.9rem, 4vw, 2.75rem); font-weight: 700; letter-spacing: -.015em; margin-bottom: 1rem; }
+.home h3 { font-size: 1.25rem; }
+.home p { max-width: 40rem; }
+.quiet { color: var(--muted); }
 
-.slim { width: 13rem; padding: .5rem 1rem .65rem; border-radius: 0 0 1.25rem 1.25rem; text-align: center; }
-.slim a { color: #fff; text-decoration: none; font-weight: 600; }
-.slim a:focus-visible { outline-color: #fff; }
+.hero { display: grid; grid-template-columns: 5fr 6fr; align-items: center; gap: 3rem; }
+.home .hero { padding: 5rem 0 3.5rem; }
+.hero h1 { font-size: clamp(2.75rem, 6.2vw, 5rem); font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+.lead { margin-top: 1.5rem; font-size: 1.25rem; line-height: 1.5; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin: 2rem 0 1rem; }
+.button { padding: .8rem 1.5rem; border-radius: .9rem; background: var(--accent); color: var(--on-accent); font-weight: 650; text-decoration: none; }
+.button:hover { filter: brightness(1.08); }
+.button:focus-visible { border-radius: .9rem; }
 
-main { width: min(42rem, calc(100% - 3rem)); margin: 0 auto; padding: 4rem 0; }
-.home h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); font-weight: 650; letter-spacing: -.02em; }
-.lead { margin-top: 1.25rem; font-size: 1.25rem; line-height: 1.5; color: var(--quiet); }
-main h2 { margin: 2.5rem 0 .5rem; font-size: 1.375rem; }
-main p + p, main ul, main ul + p { margin-top: .75rem; }
-main ul { padding-left: 1.25rem; }
-main li + li { margin-top: .35rem; }
+/* The pictures of the app are black in every theme. */
+.card { width: 100%; border-radius: 1.4rem; background: #000; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent); }
+.stage .card { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 5rem color-mix(in srgb, var(--accent) 38%, transparent); }
+.stage .mascot { position: relative; width: 58%; margin: -1.1rem auto 0; }
+
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 2.5rem; margin-top: 2.25rem; }
+.cards h3 { margin: 1.1rem 0 .3rem; }
+.cards p { color: var(--muted); }
+
+.themes { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem; }
+fieldset { display: grid; grid-template-columns: repeat(5, 1fr); gap: .75rem; margin-top: 1.75rem; padding: 0; border: 0; }
+legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+label { position: relative; cursor: pointer; }
+label input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+label span {
+  display: block;
+  padding: 1.9rem .25rem .45rem;
+  border-radius: .75rem;
+  background: radial-gradient(circle at 50% 1.15rem, var(--accent) .4rem, transparent .44rem) var(--surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent);
+  color: var(--ink);
+  font-size: .8125rem;
+  text-align: center;
+}
+label input:checked + span { box-shadow: 0 0 0 3px var(--accent); font-weight: 650; }
+label input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 5px; }
+
+.sample {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.6rem 2rem;
+  border-radius: 1.75rem;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.sample .time strong { display: block; font-size: 2rem; line-height: 1.1; }
+.sample .time span { color: var(--accent); }
+.sample .time img { width: 6.5rem; margin: .5rem auto 0; }
+.sample .timer { display: grid; justify-items: center; align-content: center; gap: .5rem; width: 50%; }
+.sample .timer span { color: var(--muted); }
+.sample .timer strong { font-size: 2.9rem; line-height: 1; }
+.sample .timer i { width: 100%; height: .35rem; border-radius: 1rem; background: linear-gradient(90deg, var(--accent) 62%, var(--raised) 62%); }
+.sample .timer b { padding: .35rem 1.1rem; border-radius: .6rem; background: var(--accent); color: var(--on-accent); font-size: .875rem; }
+
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 2.5rem; margin-top: 2rem; }
+.facts dt { font-weight: 650; font-size: 1.1875rem; }
+.facts dd { color: var(--muted); }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+.home .two h2 { font-size: 1.625rem; }
+
+pre { overflow-x: auto; margin: 1.5rem 0; padding: 1.25rem 1.5rem; border-radius: 1rem; background: var(--surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent); }
+code { white-space: nowrap; font-family: "Cascadia Mono", Consolas, monospace; font-size: .9375rem; }
+pre code { white-space: pre; }
+#install h3 { margin: 2.25rem 0 .35rem; }
+
+.policy, .policy + footer { width: min(42rem, calc(100% - 3rem)); }
+.policy { padding: 3.5rem 0; }
 .policy h1 { font-size: 2.25rem; }
-.date { color: var(--quiet); }
+.policy h2 { margin: 2.5rem 0 .5rem; font-size: 1.375rem; }
+.policy p + p, .policy ul, .policy ul + p { margin-top: .75rem; }
+.policy ul { padding-left: 1.25rem; }
+.policy li + li { margin-top: .35rem; }
+.date { color: var(--muted); }
 
-footer { width: min(42rem, calc(100% - 3rem)); margin: 0 auto; padding: 0 0 3rem; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
+footer { padding: 1.5rem 0 3rem; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
 
-@media (max-width: 36rem) {
-  .notch:not(.slim) { padding: 1.25rem 1.5rem 1.5rem; }
-  .modules { grid-template-columns: 1fr; gap: 1rem; }
-  main { padding: 2.75rem 0; }
+@media (max-width: 56rem) {
+  .hero, .themes, .cards { grid-template-columns: 1fr; }
+  .hero { gap: 2.5rem; }
+  .home .hero { padding-top: 3.5rem; }
+  .home section { padding: 3rem 0; }
+}
+@media (max-width: 40rem) {
+  .facts, .two { grid-template-columns: 1fr; }
+  fieldset { grid-template-columns: repeat(3, 1fr); }
+  .notch { flex-direction: column; align-items: center; padding: .55rem 1.25rem .7rem; }
+  .notch nav { gap: 1.1rem; font-size: .9375rem; }
+  html { scroll-padding-top: 6.5rem; }
+  .sample { padding: 1.25rem; }
+  .sample .time strong { font-size: 1.5rem; }
+  .sample .timer strong { font-size: 2.1rem; }
 }

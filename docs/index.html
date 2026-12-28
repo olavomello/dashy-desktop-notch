@@ -3,35 +3,141 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashy</title>
-  <meta name="description" content="Dashy is a lean notch for Windows, with music, focus and tasks, a calendar, a clipboard, coding agents and a file shelf.">
+  <title>Dashy, a notch for your Windows desktop</title>
+  <meta name="description" content="Dashy is a free, open source notch for Windows with music, focus and tasks, a calendar, a clipboard, a file shelf and coding agents.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dashy">
+  <meta property="og:description" content="Your desktop, in sync. A free, open source notch for Windows.">
+  <meta property="og:url" content="https://olavomello.github.io/dashy-desktop-notch/">
+  <meta property="og:image" content="https://olavomello.github.io/dashy-desktop-notch/images/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="images/mascot.webp" type="image/webp">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <div class="notch">
-    <ul class="modules">
-      <li><strong>Music</strong><span>Play Spotify without opening the browser, and control any other player and its volume.</span></li>
-      <li><strong>Focus and tasks</strong><span>A timer and the list of what is left to do.</span></li>
-      <li><strong>Calendar</strong><span>Your coming events and a button to join the meeting.</span></li>
-      <li><strong>Shelf</strong><span>Drop files here and drag them where you need them.</span></li>
-      <li><strong>Clipboard</strong><span>Find what you copied and copy it again with a click.</span></li>
-      <li><strong>Agents</strong><span>See what Claude Code, Codex and Copilot are doing, how much of each plan is used, and ask them quick questions.</span></li>
-    </ul>
-  </div>
+  <header class="notch">
+    <a class="brand" href="./">Dashy</a>
+    <nav aria-label="Page">
+      <a href="#cards">Cards</a>
+      <a href="#themes">Themes</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/olavomello/dashy-desktop-notch">GitHub</a>
+    </nav>
+  </header>
+
   <main class="home">
-    <h1>Dashy sits at the top of your Windows screen</h1>
-    <p class="lead">It opens when you need it and stays small the rest of the time. It is free and open source.</p>
+    <section class="hero">
+      <div>
+        <h1>Your desktop, in sync.</h1>
+        <p class="lead">Dashy sits at the top of your Windows screen. Point at it and it opens with your music, timer, meetings, files and coding agents. Move away and it is small again.</p>
+        <p class="actions">
+          <a class="button" href="#install">Install on Windows</a>
+          <a href="https://github.com/olavomello/dashy-desktop-notch">See the code</a>
+        </p>
+        <p class="quiet">Free and open source, under the MIT license.</p>
+      </div>
+      <div class="stage">
+        <img class="card" src="images/card-agents.webp" width="663" height="208" alt="The open notch with a coding agent waiting for you and how much of each plan is used">
+        <img class="mascot" src="images/mascot.webp" width="690" height="590" alt="The mascot of Dashy, a smiling blue drop">
+      </div>
+    </section>
 
-    <h2>Google Calendar</h2>
-    <p>To see your events, choose “Sign in with Google” in the settings. Dashy asks for permission only to read events and shows the ones in your main calendar. It never creates, changes or deletes anything.</p>
-    <p>The data goes straight from Google to your computer. The <a href="privacy.html">privacy policy</a> explains what is read and what is kept.</p>
+    <section id="cards">
+      <h2>Everything within reach</h2>
+      <div class="cards">
+        <article>
+          <img class="card" src="images/card-music.webp" width="662" height="196" alt="Music card with cover, progress, controls and volume" loading="lazy">
+          <h3>Music</h3>
+          <p>Control the player you already use, volume included. Spotify opens in a window of its own, without the browser.</p>
+        </article>
+        <article>
+          <img class="card" src="images/card-focus.webp" width="663" height="196" alt="Focus card with a running timer and a field for a new task" loading="lazy">
+          <h3>Focus and tasks</h3>
+          <p>A Pomodoro, a quick timer and a short list of what is left to do. A soft bell tells you when time is up.</p>
+        </article>
+        <article>
+          <img class="card" src="images/card-calendar.webp" width="662" height="202" alt="Calendar card with two coming events" loading="lazy">
+          <h3>Calendar</h3>
+          <p>What comes next in Google Calendar or any iCal address, with a button to join the meeting.</p>
+        </article>
+        <article>
+          <img class="card" src="images/card-shelf.webp" width="663" height="202" alt="File shelf holding one file" loading="lazy">
+          <h3>File shelf</h3>
+          <p>Drop files on the notch and drag them out where you need them. The originals never move.</p>
+        </article>
+        <article>
+          <img class="card" src="images/card-clipboard.webp" width="662" height="208" alt="Clipboard card with an image, a text and a file copied lately" loading="lazy">
+          <h3>Clipboard</h3>
+          <p>What you copied lately looks like what it is. Search it, pin it, and click to copy it again.</p>
+        </article>
+        <article>
+          <img class="card" src="images/card-agents.webp" width="663" height="208" alt="Agents card with a session and the usage of three plans" loading="lazy">
+          <h3>Agents</h3>
+          <p>Follow Claude Code, Codex and Copilot, see how much of each plan is used, allow what they ask, and send a quick question.</p>
+        </article>
+      </div>
+    </section>
 
-    <h2>How to install</h2>
-    <p>Dashy is still in development and is installed from the source code. The steps are in the <a href="https://github.com/olavomello/windows-free-notch#readme">project on GitHub</a>.</p>
+    <section id="themes" class="themes">
+      <div>
+        <h2>Make it yours</h2>
+        <p>Dashy comes with ten themes. Pick one here and this page wears it too.</p>
+        <fieldset>
+          <legend>Theme</legend>
+          <label class="classic"><input type="radio" name="theme" id="classic" checked><span>Classic</span></label>
+          <label class="lavender"><input type="radio" name="theme" id="lavender"><span>Lavender</span></label>
+          <label class="olive"><input type="radio" name="theme" id="olive"><span>Olive</span></label>
+          <label class="ocean"><input type="radio" name="theme" id="ocean"><span>Ocean</span></label>
+          <label class="forest"><input type="radio" name="theme" id="forest"><span>Forest</span></label>
+          <label class="plum"><input type="radio" name="theme" id="plum"><span>Plum</span></label>
+          <label class="terracotta"><input type="radio" name="theme" id="terracotta"><span>Terracotta</span></label>
+          <label class="mocha"><input type="radio" name="theme" id="mocha"><span>Mocha</span></label>
+          <label class="rose"><input type="radio" name="theme" id="rose"><span>Rose</span></label>
+          <label class="sand"><input type="radio" name="theme" id="sand"><span>Sand</span></label>
+        </fieldset>
+      </div>
+      <div class="sample" aria-hidden="true">
+        <div class="time"><strong>7:32 PM</strong><span>Sun, Dec 27</span><img src="images/mascot-music.png" width="256" height="256" alt="" loading="lazy"></div>
+        <div class="timer"><span>Focus</span><strong>24:59</strong><i></i><b>Pause</b></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Stays out of your way</h2>
+      <dl class="facts">
+        <div><dt>Opens on hover</dt><dd>Or with a keyboard shortcut you choose.</dd></div>
+        <div><dt>Never takes the keyboard</dt><dd>Clicking a button on the notch does not interrupt what you are typing.</dd></div>
+        <div><dt>Makes room</dt><dd>It is a thin strip over maximized windows and hides under fullscreen ones.</dd></div>
+        <div><dt>Goes where you want</dt><dd>Drag it along the top edge. Each monitor remembers its own place.</dd></div>
+      </dl>
+    </section>
+
+    <section class="two">
+      <div>
+        <h2>Your data stays with you</h2>
+        <p>Dashy has no server and no account. What it knows stays on your computer, except for the services you choose to connect. The <a href="privacy.html">privacy policy</a> says what is read and what is kept.</p>
+      </div>
+      <div>
+        <h2>Google Calendar</h2>
+        <p>To see your events, choose “Sign in with Google” in the settings. Dashy asks for permission only to read events and shows the ones in your main calendar. It never creates, changes or deletes anything. The data goes straight from Google to your computer.</p>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Install on Windows</h2>
+      <p>Dashy is still in development and is installed from the source code. You need Windows 10 (2004) or 11, <a href="https://git-scm.com/download/win">Git</a> and the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a>. No administrator rights are needed. Run this in PowerShell:</p>
+      <pre tabindex="0"><code>git clone https://github.com/olavomello/dashy-desktop-notch.git
+cd dashy-desktop-notch
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1</code></pre>
+      <p>Then open Dashy from the Start menu. To update, run <code>git pull</code> and the last line again. Add <code>-Uninstall</code> to it to remove Dashy.</p>
+      <h3>On Mac or Linux?</h3>
+      <p>Not yet. Today Dashy runs only on Windows.</p>
+    </section>
   </main>
+
   <footer>
     <a href="privacy.html">Privacy policy</a>
-    <a href="https://github.com/olavomello/windows-free-notch">Code on GitHub</a>
+    <a href="https://github.com/olavomello/dashy-desktop-notch">Code on GitHub</a>
     <a href="mailto:olavo@agenciadix.com.br">Contact</a>
   </footer>
 </body>
