@@ -104,22 +104,33 @@ Write-Output "Music: $media"
 # An agent asks for permission, from outside the package. It waits for the user, so Dashy got it.
 $request = Join-Path $env:TEMP 'request.json'
 [IO.File]::WriteAllText($request, '{"hook_event_name":"PermissionRequest","session_id":"try","cwd":"C:\\work\\sample","tool_name":"Bash","tool_input":{"command":"echo hello"}}')
+$bash = 'C:\Program Files\Git\bin\bash.exe'
 $ways = [ordered]@{
-    'bash' = 'C:\Program Files\Git\bin\bash.exe', "-c `"'$($alias -replace '\\', '/')' claude < '$($request -replace '\\', '/')'`""
     'cmd' = 'cmd.exe', "/d /c `"`"$alias`" claude < `"$request`"`""
+    'bash' = $bash, "-c `"'$($alias -replace '\\', '/')' claude < '$($request -replace '\\', '/')'`""
 }
 foreach ($way in $ways.Keys) {
+    if ($way -eq 'bash') {
+        # Here everything runs as an administrator, and then what Bash starts belongs to the user and the rest to the
+        # administrators. Dashy only talks to its own user, so it has to start from Bash too.
+        Get-Process -Name Dashy | Stop-Process -Force
+        Start-Sleep 2
+        Start-Process $bash -ArgumentList "-c `"'$($installed.InstallLocation -replace '\\', '/')/Dashy.exe'`"" -WindowStyle Hidden
+        Start-Sleep 10
+    }
+
     $said = Join-Path $Pictures "store-agent-$way"
-    $asking = Start-Process $ways[$way][0] -ArgumentList $ways[$way][1] -PassThru -WindowStyle Hidden -RedirectStandardOutput "$said.out.txt" -RedirectStandardError "$said.err.txt"
+    $asking = Start-Process $ways[$way][0] -ArgumentList $ways[$way][1] -PassThru -WindowStyle Hidden -RedirectStandardError "$said.txt"
     $null = $asking.Handle
     Start-Sleep 5
     Save-Picture "store-2-agent-$way"
     if ($asking.HasExited) {
-        Write-Output "$($ways[$way]) ended with $($asking.ExitCode) after $(($asking.ExitTime - $asking.StartTime).TotalSeconds) s."
-        Get-Content "$said.*.txt" | Write-Output
+        Write-Output "$($ways[$way]) ended with $($asking.ExitCode)."
+        Get-Content "$said.txt" | Write-Output
         Assert $false "Dashy did not get what an agent asked through $way."
     }
 
+    Write-Output "Asked through ${way}: Dashy got it."
     taskkill /PID $asking.Id /T /F | Out-Null
     Start-Sleep 3
 }

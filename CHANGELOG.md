@@ -6,6 +6,7 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 ## [Unreleased]
 ### Added
 - The version of Dashy, at the end of the settings.
+- A package for the Microsoft Store, which will install and update Dashy with no warning once it is published there.
 
 ## [1.1.0] - 2026-12-28
 ### Added
