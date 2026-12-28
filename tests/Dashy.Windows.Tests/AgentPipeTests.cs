@@ -32,12 +32,18 @@ public sealed class AgentPipeTests
     [Fact]
     public async Task Serves_many_agents_at_once()
     {
-        using var everybody = new Barrier(5);
-        using var pipe = Listen((_, _) => Task.Run(() =>
+        // Nobody holds a thread while waiting, since a small computer has few of them.
+        var (arrived, everybody) = (0, new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
+        using var pipe = Listen(async (_, _) =>
         {
-            Assert.True(everybody.SignalAndWait(Patience));
+            if (Interlocked.Increment(ref arrived) == 5)
+            {
+                everybody.SetResult();
+            }
+
+            await everybody.Task.WaitAsync(Patience);
             return AgentAnswer.Allow;
-        }));
+        });
 
         var calls = Enumerable.Range(0, 5).Select(_ => Task.Factory.StartNew(
             () => AgentPipe.Send(_name, AgentKind.Claude, Ask, Patience), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default));

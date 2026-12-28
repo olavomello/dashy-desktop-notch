@@ -32,6 +32,7 @@ internal sealed partial class AskView : UserControl
         };
         StopButton.Click += (_, _) => StopRequested?.Invoke(this, EventArgs.Empty);
         CopyButton.Click += (_, _) => CopyRequested?.Invoke(this, EventArgs.Empty);
+        ReportButton.Click += (_, _) => ReportRequested?.Invoke(this, EventArgs.Empty);
         NewButton.Click += (_, _) =>
         {
             // After a failure the question comes back, to send it again.
@@ -52,6 +53,9 @@ internal sealed partial class AskView : UserControl
     public event EventHandler? StopRequested;
 
     public event EventHandler? CopyRequested;
+
+    /// <summary>The user wants to tell that an answer is not appropriate. The Microsoft Store asks for a way to do it.</summary>
+    public event EventHandler? ReportRequested;
 
     public event EventHandler? ClearRequested;
 
@@ -112,7 +116,7 @@ internal sealed partial class AskView : UserControl
         StopButton.Visibility = VisibleIf(state == QuestionState.Answering);
         NewButton.Visibility = VisibleIf(state != QuestionState.Answering);
         NewButton.Content = state == QuestionState.Failed ? Strings.AskBack : Strings.AskNew;
-        CopyButton.Visibility = VisibleIf(state != QuestionState.Answering && answer.Length > 0);
+        CopyButton.Visibility = ReportButton.Visibility = VisibleIf(state != QuestionState.Answering && answer.Length > 0);
         if (isNew)
         {
             _notice = null;

@@ -125,6 +125,10 @@ internal static class Strings
     public const string AskStop = "Stop";
     public const string AskCopy = "Copy";
     public const string AskCopied = "Copied";
+    public const string AskReport = "Report";
+    public const string AskReportHint = "Tell the maker of Dashy about an answer that is not appropriate. It opens a page in the browser, and sends nothing by itself.";
+    public const string AskNoReport = "The browser did not open.";
+    public static readonly Uri ReportPage = new("https://github.com/olavomello/dashy-desktop-notch/issues/new");
     public const string AskNew = "New question";
     public const string AskBack = "Back to the question";
     public const string AgentIdle = "Idle";

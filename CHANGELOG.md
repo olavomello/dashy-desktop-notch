@@ -5,6 +5,7 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 
 ## [Unreleased]
 ### Added
+- A way to report an answer that is not appropriate, next to the answer.
 - The version of Dashy, at the end of the settings.
 - A package for the Microsoft Store, which will install and update Dashy with no warning once it is published there.
 

@@ -2,17 +2,9 @@
 
 How to send Dashy to the Store, and the texts of its page there. Why it works this way: [ADR 0017](../adr/0017-offer-dashy-in-the-microsoft-store.md).
 
-## Once
+## Already done
 
-1. Open <https://storedeveloper.microsoft.com> and choose the individual account, which is free. It asks for a government ID and a selfie. The account belongs to the Administrator, so nobody else can do this step.
-2. In Partner Center, go to **Apps and games**, **New product**, **MSIX or PWA app**, and reserve the name `Dashy`. If it is taken, reserve `Dashy Notch` and change `DisplayName` in `scripts/installers/store/AppxManifest.xml`, in both places.
-3. In **Product identity**, copy the three values to `scripts/installers/store/identity.json`. They are public, not secrets:
-
-   | Partner Center | identity.json |
-   |---|---|
-   | Package/Identity/Name | `Name` |
-   | Package/Identity/Publisher | `Publisher` |
-   | Package/Properties/PublisherDisplayName | `PublisherName` |
+The Administrator has the individual account and reserved the name **Dashy Notch**. The values of **Product identity** are in `scripts/installers/store/identity.json`. They are public, not secrets. They and the name in `AppxManifest.xml` have to stay the same as in Partner Center, or the Store refuses the package.
 
 ## Each version
 
@@ -33,6 +25,8 @@ The Store does not take the same version twice, nor one that starts with 0.
 | Website | `https://olavomello.github.io/dashy-desktop-notch/` |
 | Support | `https://github.com/olavomello/dashy-desktop-notch/issues` |
 | Personal data | Yes: the calendar, when connected, is read and stays on the computer |
+| Product declarations | Mark generative AI, because the card Agents shows answers, and the install on other drives. Leave the backup to OneDrive out, because the privacy page says that the data stays on the computer. Leave the others out |
+| System requirements | Mouse and keyboard as recommended, and nothing else |
 | Device family | Windows 10 and 11 Desktop |
 | Screenshots | `docs/images/store/1-music.png` to `6-agents.png` |
 | App tile icon | `docs/images/store/logo.png` |
@@ -45,7 +39,7 @@ Answer the age questionnaire as a utility with no user content, purchases or loc
 
 **Notes for certification**
 
-> Dashy has no main window. After it opens, a small black notch with a clock is at the top center of the main screen. Move the mouse over it to open the panel. The settings are in its icon in the notification area. No account is needed. The calendar, Spotify and coding agents are optional connections. The music card shows whatever plays on the computer.
+> Dashy has no main window. After it opens, a small black notch with a clock is at the top center of the main screen. Move the mouse over it to open the panel. The settings are in its icon in the notification area. No account is needed. The calendar, Spotify and coding agents are optional connections. The music card shows whatever plays on the computer. The Agents card shows answers of generative AI only when the user has the program of an agent and asks it something. Each answer has a Report button.
 
 ## Page of the app
 
@@ -55,11 +49,13 @@ Answer the age questionnaire as a utility with no user content, purchases or loc
 
 **Description**
 
-> Dashy sits at the top of your screen. Point at it and it opens. Move away and it is small again.
+> Dashy Notch, or just Dashy, sits at the top of your screen. Point at it and it opens. Move away and it is small again.
 >
 > It never takes the keyboard from the app you are using, turns into a thin strip over maximized windows and hides under fullscreen ones. Drag it sideways if it is in the way.
 >
 > A small mascot keeps you company. It listens to music with you, puts on glasses when you focus and falls asleep when nothing happens.
+>
+> The Agents card can also ask a question to Claude, ChatGPT or Gemini, with the program or account you already have. The answers are made by generative AI and may be wrong. A button next to each answer lets you report it.
 >
 > Dashy is free and open source, with no ads and no account. Your data stays on your computer.
 

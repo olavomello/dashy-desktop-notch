@@ -76,6 +76,8 @@
       <DockPanel Margin="0,8,0,0" DockPanel.Dock="Bottom">
         <Button x:Name="NewButton" Margin="6,0,0,0" DockPanel.Dock="Right" Style="{DynamicResource AccentButton}" />
         <Button x:Name="CopyButton" Margin="6,0,0,0" DockPanel.Dock="Right" Style="{DynamicResource TextButton}" Content="{x:Static app:Strings.AskCopy}" />
+        <Button x:Name="ReportButton" Margin="6,0,0,0" DockPanel.Dock="Right" Style="{DynamicResource TextButton}" Content="{x:Static app:Strings.AskReport}"
+                ToolTip="{x:Static app:Strings.AskReportHint}" />
         <Button x:Name="StopButton" Margin="6,0,0,0" DockPanel.Dock="Right" Style="{DynamicResource TextButton}" Content="{x:Static app:Strings.AskStop}" />
         <TextBlock x:Name="AnswerNote" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"
                    AutomationProperties.LiveSetting="Polite" />

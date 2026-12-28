@@ -10,7 +10,7 @@
          IgnorableNamespaces="uap uap5 uap7 desktop desktop4 rescap">
   <Identity Name="{Name}" Publisher="{Publisher}" Version="{Version}" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>Dashy</DisplayName>
+    <DisplayName>Dashy Notch</DisplayName>
     <PublisherDisplayName>{PublisherName}</PublisherDisplayName>
     <Logo>Images\StoreLogo.png</Logo>
   </Properties>
@@ -23,7 +23,7 @@
   <Applications>
     <!-- Several agents may call at the same time. Dashy itself still opens only once. -->
     <Application Id="Dashy" Executable="Dashy.exe" EntryPoint="Windows.FullTrustApplication" desktop4:SupportsMultipleInstances="true">
-      <uap:VisualElements DisplayName="Dashy" Description="A lean notch with music, focus and tasks, calendar, clipboard, a file shelf and coding agents"
+      <uap:VisualElements DisplayName="Dashy Notch" Description="A lean notch with music, focus and tasks, calendar, clipboard, a file shelf and coding agents"
                           BackgroundColor="transparent" Square150x150Logo="Images\Square150x150Logo.png" Square44x44Logo="Images\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="Images\Wide310x150Logo.png" />
       </uap:VisualElements>
