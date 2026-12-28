@@ -200,7 +200,7 @@ internal static class Strings
     public const string ShortcutNeedsModifier = "Use at least one of Ctrl, Alt, Shift or Win.";
     public const string ShortcutTaken = "Another app already uses this combination.";
     public const string SaveFailed = "Could not save. The change lasts only until Dashy closes.";
-    public const string StartupFailed = "Could not change starting with Windows.";
+    public const string StartupFailed = "Could not change whether Dashy starts by itself.";
     public const string SettingsWereInvalid = "The settings file was not valid. A copy was kept and the defaults are back.";
     public const string SettingsUnreadable = "Could not read the settings. Dashy opened with the defaults.";
 }

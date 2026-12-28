@@ -13,7 +13,7 @@ public sealed record ShelfData
     {
         Items = (Items ?? [])
             .Where(i => i is not null && FileShelf.IsUsable(i.Path))
-            .DistinctBy(i => i.Path, StringComparer.OrdinalIgnoreCase)
+            .DistinctBy(i => i.Path, FileShelf.SamePath)
             .Take(FileShelf.MaxItems)
             .ToImmutableList(),
     };
@@ -24,6 +24,9 @@ public sealed class FileShelf(ShelfData initial)
 {
     public const int MaxItems = 50;
 
+    /// <summary>Linux tells upper from lower case in names. Windows and the Mac do not.</summary>
+    internal static readonly StringComparer SamePath = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+
     public event EventHandler? Changed;
 
     public ShelfData Data { get; private set; } = initial;
@@ -33,8 +36,8 @@ public sealed class FileShelf(ShelfData initial)
     {
         var added = paths
             .Where(IsUsable)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Where(path => !Data.Items.Exists(i => string.Equals(i.Path, path, StringComparison.OrdinalIgnoreCase)))
+            .Distinct(SamePath)
+            .Where(path => !Data.Items.Exists(i => SamePath.Equals(i.Path, path)))
             .Select(path => new ShelfItem(Guid.NewGuid(), path))
             .ToList();
         if (added.Count > 0)

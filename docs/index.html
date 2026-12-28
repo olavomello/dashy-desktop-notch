@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashy, a notch for your Windows desktop</title>
-  <meta name="description" content="Dashy is a free, open source notch for Windows with music, focus and tasks, a calendar, a clipboard, a file shelf and coding agents.">
+  <title>Dashy, a notch for your desktop</title>
+  <meta name="description" content="Dashy is a free, open source notch for Windows with music, focus and tasks, a calendar, a clipboard, a file shelf and coding agents, with a test version for macOS and Linux.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Dashy">
-  <meta property="og:description" content="Your desktop, in sync. A free, open source notch for Windows.">
+  <meta property="og:description" content="Your desktop, in sync. A free, open source notch for Windows, Linux and macOS.">
   <meta property="og:url" content="https://olavomello.github.io/dashy-desktop-notch/">
   <meta property="og:image" content="https://olavomello.github.io/dashy-desktop-notch/images/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -27,18 +27,14 @@
 
   <main class="home">
     <section class="hero">
+      <h1><img src="images/hero.webp" width="1774" height="887" alt="Dashy. Your desktop, in sync. Open source for Windows, Linux and macOS."></h1>
+      <p class="lead">Dashy sits at the top of your screen. Point at it and it opens with your music, timer, meetings, files and coding agents. Move away and it is small again.</p>
       <div>
-        <h1>Your desktop, in sync.</h1>
-        <p class="lead">Dashy sits at the top of your Windows screen. Point at it and it opens with your music, timer, meetings, files and coding agents. Move away and it is small again.</p>
         <p class="actions">
-          <a class="button" href="#install">Install on Windows</a>
+          <a class="button" href="#install">Install Dashy</a>
           <a href="https://github.com/olavomello/dashy-desktop-notch">See the code</a>
         </p>
-        <p class="quiet">Free and open source, under the MIT license.</p>
-      </div>
-      <div class="stage">
-        <img class="card" src="images/card-agents.webp" width="663" height="208" alt="The open notch with a coding agent waiting for you and how much of each plan is used">
-        <img class="mascot" src="images/mascot.webp" width="690" height="590" alt="The mascot of Dashy, a smiling blue drop">
+        <p class="quiet">On Linux and macOS it is a test version, with part of the cards.</p>
       </div>
     </section>
 
@@ -105,9 +101,9 @@
     <section>
       <h2>Stays out of your way</h2>
       <dl class="facts">
-        <div><dt>Opens on hover</dt><dd>Or with a keyboard shortcut you choose.</dd></div>
-        <div><dt>Never takes the keyboard</dt><dd>Clicking a button on the notch does not interrupt what you are typing.</dd></div>
-        <div><dt>Makes room</dt><dd>It is a thin strip over maximized windows and hides under fullscreen ones.</dd></div>
+        <div><dt>Opens on hover</dt><dd>Or, on Windows, with a keyboard shortcut you choose.</dd></div>
+        <div><dt>Never takes the keyboard</dt><dd>On Windows, clicking a button on the notch does not interrupt what you are typing.</dd></div>
+        <div><dt>Makes room</dt><dd>On Windows, it is a thin strip over maximized windows and hides under fullscreen ones.</dd></div>
         <div><dt>Goes where you want</dt><dd>Drag it along the top edge. Each monitor remembers its own place.</dd></div>
       </dl>
     </section>
@@ -124,14 +120,20 @@
     </section>
 
     <section id="install">
-      <h2>Install on Windows</h2>
-      <p>Dashy is still in development and is installed from the source code. You need Windows 10 (2004) or 11, <a href="https://git-scm.com/download/win">Git</a> and the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a>. No administrator rights are needed. Run this in PowerShell:</p>
+      <h2>Install Dashy</h2>
+      <p>Dashy is still in development and is installed from the source code.</p>
+      <h3>Windows</h3>
+      <p>You need Windows 10 (2004) or 11, <a href="https://git-scm.com/download/win">Git</a> and the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a>. No administrator rights are needed. Run this in PowerShell:</p>
       <pre tabindex="0"><code>git clone https://github.com/olavomello/dashy-desktop-notch.git
 cd dashy-desktop-notch
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1</code></pre>
       <p>Then open Dashy from the Start menu. To update, run <code>git pull</code> and the last line again. Add <code>-Uninstall</code> to it to remove Dashy.</p>
-      <h3>On Mac or Linux?</h3>
-      <p>Not yet. Today Dashy runs only on Windows.</p>
+      <h3>macOS and Linux</h3>
+      <p>A first test version has the clock, focus and tasks, the calendar, the file shelf and the themes. Music, clipboard, agents and the keyboard shortcut are not there yet. You need Git and the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a>. Run this in a terminal:</p>
+      <pre tabindex="0"><code>git clone https://github.com/olavomello/dashy-desktop-notch.git
+cd dashy-desktop-notch
+bash scripts/install.sh</code></pre>
+      <p>Then open Dashy from your apps. On macOS it is in the Applications folder inside your home folder. Add <code>--uninstall</code> to the last line to remove it. If something goes wrong, <a href="https://github.com/olavomello/dashy-desktop-notch/issues">tell us on GitHub</a>.</p>
     </section>
   </main>
 

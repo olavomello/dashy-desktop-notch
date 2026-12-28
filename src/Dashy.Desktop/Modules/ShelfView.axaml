@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Dashy.App"
+             xmlns:modules="using:Dashy.Desktop.Modules"
+             xmlns:shell="using:Dashy.Desktop.Shell"
+             x:Class="Dashy.Desktop.Modules.ShelfView"
+             x:ClassModifier="internal">
+  <Panel>
+    <Panel x:Name="EmptyArea">
+      <Rectangle RadiusX="14" RadiusY="14" Stroke="{DynamicResource Pressed}" StrokeDashArray="4,4" StrokeThickness="1.5" />
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+        <shell:Icon Classes="accent" Width="28" Height="28" Kind="Drop" />
+        <TextBlock Classes="muted" FontSize="13" Text="{x:Static app:Strings.ShelfEmpty}" />
+      </StackPanel>
+    </Panel>
+    <DockPanel x:Name="FilledArea">
+      <DockPanel Height="24" DockPanel.Dock="Top">
+        <Button x:Name="ClearButton" Classes="notch text" Height="24" DockPanel.Dock="Right" Content="{x:Static app:Strings.ShelfClear}" />
+        <TextBlock x:Name="CountText" Classes="muted" Margin="4,0" VerticalAlignment="Center" FontSize="12" />
+      </DockPanel>
+      <ScrollViewer Margin="0,6,0,0">
+        <ItemsControl x:Name="Entries">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="modules:ShelfEntry">
+              <Panel Classes="row" Width="86" Height="66" Background="Transparent" ToolTip.Tip="{Binding Details}" AutomationProperties.Name="{Binding Name}"
+                     PointerPressed="OnTilePressed" PointerMoved="OnTileMoved" PointerReleased="OnTileReleased">
+                <StackPanel VerticalAlignment="Center" Opacity="{Binding Opacity}" Spacing="6">
+                  <shell:Icon Width="28" Height="28" Kind="{Binding Icon}" />
+                  <TextBlock Margin="4,0" HorizontalAlignment="Center" FontSize="11" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Classes="notch icon onhover" Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Top" Click="OnRemoved"
+                        AutomationProperties.Name="{x:Static app:Strings.ShelfRemove}">
+                  <shell:Icon Width="9" Height="9" Kind="Close" />
+                </Button>
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Panel>
+</UserControl>

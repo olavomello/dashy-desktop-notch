@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shell="using:Dashy.Desktop.Shell"
+             xmlns:panel="using:Dashy.Desktop.Panel"
+             xmlns:texts="using:Dashy.Desktop"
+             x:Class="Dashy.Desktop.Panel.PanelView"
+             x:ClassModifier="internal"
+             Width="552"
+             Height="160">
+  <Grid ColumnDefinitions="168,*">
+    <DockPanel>
+      <StackPanel x:Name="Tabs" HorizontalAlignment="Left" DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="4" />
+      <StackPanel DockPanel.Dock="Top">
+        <TextBlock x:Name="ClockText" FontSize="30" FontWeight="SemiBold" />
+        <TextBlock x:Name="DateText" FontSize="13" Foreground="{DynamicResource Accent}" />
+      </StackPanel>
+      <!-- As wide as the icons, so the mascot stays centered over them. -->
+      <Panel Width="{Binding #Tabs.Bounds.Width}" Margin="0,3,0,-3" HorizontalAlignment="Left" IsHitTestVisible="False">
+        <panel:MascotView x:Name="Mascot" HorizontalAlignment="Center" />
+      </Panel>
+    </DockPanel>
+    <ContentControl x:Name="ModuleArea" Grid.Column="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+    <Border x:Name="NoticeArea" Grid.Column="1" Padding="12,4,4,4" VerticalAlignment="Bottom" Background="{DynamicResource Pressed}" CornerRadius="8" IsVisible="False">
+      <DockPanel>
+        <Button x:Name="NoticeButton" Classes="notch icon" DockPanel.Dock="Right" AutomationProperties.Name="{x:Static texts:Texts.Dismiss}">
+          <shell:Icon Kind="Close" />
+        </Button>
+        <TextBlock x:Name="NoticeText" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap" />
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

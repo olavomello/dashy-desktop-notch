@@ -1,0 +1,81 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:Dashy.App"
+        xmlns:texts="using:Dashy.Desktop"
+        xmlns:settings="using:Dashy.Desktop.Settings"
+        x:Class="Dashy.Desktop.Settings.SettingsWindow"
+        x:ClassModifier="internal"
+        Title="Dashy"
+        Width="440"
+        CanResize="False"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterScreen">
+  <Window.Styles>
+    <Style Selector="ListBox ListBoxItem">
+      <Setter Property="Padding" Value="3" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </Window.Styles>
+  <ScrollViewer>
+    <StackPanel Margin="24" Spacing="8">
+      <TextBlock Margin="0,0,0,8" FontSize="22" FontWeight="SemiBold" Text="{x:Static app:Strings.OpenSettings}" />
+      <TextBlock Text="{x:Static texts:Texts.Monitor}" />
+      <ComboBox x:Name="MonitorBox" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static texts:Texts.Monitor}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="settings:MonitorChoice">
+            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+
+      <TextBlock Margin="0,10,0,0" Text="{x:Static texts:Texts.CardTheme}" />
+      <ListBox x:Name="ThemeList" Margin="-3,0" Background="Transparent" AutomationProperties.Name="{x:Static texts:Texts.CardTheme}">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="5" />
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="settings:ThemeChoice">
+            <StackPanel Spacing="3">
+              <Border Height="38" Padding="8,0" Background="{Binding Surface}" BorderBrush="#40808080" BorderThickness="1" CornerRadius="7">
+                <DockPanel>
+                  <Border Width="12" Height="12" Background="{Binding Accent}" CornerRadius="6" DockPanel.Dock="Right" />
+                  <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{Binding Ink}" Text="Aa" />
+                </DockPanel>
+              </Border>
+              <TextBlock HorizontalAlignment="Center" FontSize="12" Text="{Binding Name}" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <CheckBox x:Name="StartupBox" Content="{x:Static texts:Texts.OpensAtLogin}" />
+
+      <TextBlock Margin="0,10,0,0" FontSize="16" FontWeight="SemiBold" Text="{x:Static app:Strings.Calendar}" />
+      <DockPanel x:Name="ConnectedArea">
+        <Button x:Name="DisconnectButton" Margin="8,0,0,0" Content="{x:Static app:Strings.Disconnect}" DockPanel.Dock="Right" />
+        <TextBlock x:Name="CalendarStatusText" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      </DockPanel>
+      <StackPanel x:Name="ConnectArea" Spacing="8">
+        <StackPanel x:Name="SignInArea" Spacing="6">
+          <Button x:Name="SignInButton" />
+          <TextBlock x:Name="SignInText" Classes="hint" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+        <TextBlock Text="{x:Static texts:Texts.CalendarAddress}" TextWrapping="Wrap" />
+        <DockPanel>
+          <Button x:Name="SaveButton" Margin="8,0,0,0" Content="{x:Static app:Strings.Save}" DockPanel.Dock="Right" />
+          <TextBox x:Name="CalendarBox" PasswordChar="•" AutomationProperties.Name="{x:Static texts:Texts.CalendarAddress}" />
+        </DockPanel>
+        <TextBlock Classes="hint" Text="{x:Static texts:Texts.CalendarHowTo}" />
+        <TextBlock Classes="hint" Text="{x:Static texts:Texts.CalendarKept}" />
+      </StackPanel>
+      <TextBlock x:Name="Message" Margin="0,8,0,0" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+    </StackPanel>
+  </ScrollViewer>
+</Window>
