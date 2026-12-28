@@ -70,7 +70,7 @@ jobs:
         run: dotnet test tests/Dashy.Desktop.Tests --nologo
       - name: Screen
         if: ${{ !cancelled() && runner.os == 'Linux' }}
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb openbox xdotool imagemagick
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb openbox xdotool x11-xserver-utils imagemagick
       - name: Install, open, use and remove
         if: ${{ !cancelled() }}
         run: bash scripts/try-desktop.sh "$RUNNER_TEMP/pictures"
