@@ -1,3 +1,5 @@
+using Dashy.Core.Updates;
+
 namespace Dashy.App;
 
 /// <summary>Every text shown to the user.</summary>
@@ -147,6 +149,7 @@ internal static class Strings
     public const string CreatedBy = "Created by";
     public const string Author = "Olavo Mello";
     public static readonly Uri AuthorPage = new("https://www.linkedin.com/in/olavo-mello/");
+    public static readonly string AppVersion = $"Dashy {ReleaseFeed.Normalize(typeof(Strings).Assembly.GetName().Version!)}";
     public const string AgentFileUnknown = "Nothing was changed: Dashy could not understand {0}.";
     public const string AgentFileFailed = "Nothing was changed: could not write {0}.";
     public const string CardTheme = "Card _theme";

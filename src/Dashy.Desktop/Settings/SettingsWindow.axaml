@@ -80,6 +80,7 @@
         <TextBlock VerticalAlignment="Center" FontSize="12" Text="{x:Static app:Strings.CreatedBy}" />
         <HyperlinkButton x:Name="AuthorLink" Padding="0" FontSize="12" Content="{x:Static app:Strings.Author}" NavigateUri="{x:Static app:Strings.AuthorPage}" />
       </StackPanel>
+      <TextBlock x:Name="VersionText" Margin="0,4,0,0" HorizontalAlignment="Center" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.AppVersion}" />
     </StackPanel>
   </ScrollViewer>
 </Window>
