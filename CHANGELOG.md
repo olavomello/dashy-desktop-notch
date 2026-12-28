@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 The format follows Keep a Changelog, and this project adheres to Semantic Versioning.
 
 ## [Unreleased]
+### Added
+- The mascot has a film for a Pomodoro with music playing.
 
 ## [1.0.0] - 2026-12-28
 ### Added

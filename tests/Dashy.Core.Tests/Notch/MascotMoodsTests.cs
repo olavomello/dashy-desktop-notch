@@ -12,7 +12,10 @@ public sealed class MascotMoodsTests
     public void Is_neutral_when_nothing_happens() => Assert.Equal(MascotMood.Neutral, MascotMoods.Choose([]));
 
     [Theory]
-    [InlineData(MascotMood.Music, MascotMood.Focused, MascotMood.Focused)]
+    [InlineData(MascotMood.Music, MascotMood.Focused, MascotMood.FocusedWithMusic)]
+    [InlineData(MascotMood.Music, MascotMood.Searching, MascotMood.Searching)]
+    [InlineData(MascotMood.Music, MascotMood.Timer, MascotMood.Timer)]
+    [InlineData(MascotMood.Music, MascotMood.Urgent, MascotMood.Urgent)]
     [InlineData(MascotMood.Focused, MascotMood.Alert, MascotMood.Alert)]
     [InlineData(MascotMood.Confused, MascotMood.Music, MascotMood.Music)]
     [InlineData(MascotMood.Exhausted, MascotMood.Thinking, MascotMood.Thinking)]

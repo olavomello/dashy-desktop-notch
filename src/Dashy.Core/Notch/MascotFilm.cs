@@ -26,6 +26,7 @@ public sealed record MascotFilm(
         [MascotMood.Exhausted] = Loop("ExhaustedLoop", 8, goesBack: true),
         [MascotMood.Updating] = Loop("UpdatingLoop", 8, goesBack: true),
         [MascotMood.Calendar] = Loop("CalendarLoop", 8, goesBack: true),
+        [MascotMood.FocusedWithMusic] = Loop("FocusMusicLoop", 8, goesBack: true),
     };
 
     /// <summary>The moods without a film of their own borrow the closest one.</summary>
@@ -34,6 +35,7 @@ public sealed record MascotFilm(
         [MascotMood.Celebrating] = MascotMood.Ready,
         [MascotMood.Action] = MascotMood.Ready,
         [MascotMood.Timer] = MascotMood.Focused,
+        [MascotMood.Searching] = MascotMood.Focused,
     };
 
     public static IReadOnlyCollection<MascotFilm> All { get; } = [Transition, .. Loops.Values];
