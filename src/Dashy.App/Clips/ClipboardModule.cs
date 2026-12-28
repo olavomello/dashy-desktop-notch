@@ -30,16 +30,12 @@ internal sealed class ClipboardModule : INotchModule
         _view = new ClipboardView(_history);
         _view.CopyRequested += (_, card) => Copy(card);
         _view.KeepToggled += (_, _) => ToggleKeeping();
+        _view.SearchToggled += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
         _history.Changed += (_, _) => SavePins();
         Watch(session.Current.KeepsCopies);
     }
 
-    /// <summary>The clipboard is always there, so nothing about it changes.</summary>
-    public event EventHandler? Changed
-    {
-        add { }
-        remove { }
-    }
+    public event EventHandler? Changed;
 
     public event EventHandler? Finished;
 
@@ -58,6 +54,8 @@ internal sealed class ClipboardModule : INotchModule
     public bool HasActivity => false;
 
     public bool HasFailed { get; private set; }
+
+    public MascotMood? Mood => _view.IsSearching ? MascotMood.Focused : null;
 
     public void Dispose()
     {

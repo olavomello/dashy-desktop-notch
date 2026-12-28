@@ -121,7 +121,7 @@ internal sealed class MascotView : Grid
     private void ShowFace()
     {
         _face.Source = FaceOf(_shown);
-        Play(_shown == MascotMood.Angry && IsMoving ? MascotFilm.Angry : null);
+        Play(IsMoving ? MascotFilm.Of(_shown) : null);
     }
 
     private void Play(MascotFilm? film)
@@ -180,14 +180,15 @@ internal sealed class MascotView : Grid
         }
 
         var sheet = Load(film.Name);
+        var order = film.Order;
         animation = new ObjectAnimationUsingKeyFrames
         {
-            Duration = film.FrameTime * film.Count,
+            Duration = film.FrameTime * order.Count,
             RepeatBehavior = film == MascotFilm.Transition ? new RepeatBehavior(1) : RepeatBehavior.Forever,
         };
-        for (var i = 0; i < film.Count; i++)
+        for (var i = 0; i < order.Count; i++)
         {
-            var (x, y) = film.PlaceOf(i);
+            var (x, y) = film.PlaceOf(order[i]);
             var frame = new CroppedBitmap(sheet, new Int32Rect(x, y, film.FrameWidth, film.FrameHeight));
             frame.Freeze();
             animation.KeyFrames.Add(new DiscreteObjectKeyFrame(frame, film.FrameTime * i));

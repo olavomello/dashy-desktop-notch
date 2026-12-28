@@ -52,6 +52,11 @@ internal sealed partial class ClipboardView : UserControl
     /// <summary>The user wants to stop, or to go back to, keeping what is copied.</summary>
     public event EventHandler? KeepToggled;
 
+    /// <summary>A search began or ended.</summary>
+    public event EventHandler? SearchToggled;
+
+    public bool IsSearching { get; private set; }
+
     /// <summary>Null until the first time the card is shown.</summary>
     private ScrollViewer? Strip => Cards.Template.FindName("Strip", Cards) as ScrollViewer;
 
@@ -99,9 +104,15 @@ internal sealed partial class ClipboardView : UserControl
 
     private void OnFilterChanged()
     {
-        Hint.Visibility = SearchBox.Text.Length > 0 ? Visibility.Collapsed : Visibility.Visible;
+        var isSearching = SearchBox.Text.Length > 0;
+        Hint.Visibility = isSearching ? Visibility.Collapsed : Visibility.Visible;
         Strip?.ScrollToHome();
         Refresh();
+        if (isSearching != IsSearching)
+        {
+            IsSearching = isSearching;
+            SearchToggled?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private void Refresh()

@@ -18,8 +18,11 @@ public sealed class MascotTests(HeadlessApp app) : IClassFixture<HeadlessApp>
 
         Poke();
         Assert.Contains(mascot.Shown, MascotLife.Playful);
-        Poke();
-        Poke();
+        for (var i = 1; i < MascotLife.Pokes; i++)
+        {
+            Poke();
+        }
+
         Assert.Equal(MascotMood.Angry, mascot.Shown);
         window.Close();
 

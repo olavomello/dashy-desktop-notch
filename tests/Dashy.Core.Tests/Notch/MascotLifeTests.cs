@@ -30,7 +30,7 @@ public sealed class MascotLifeTests
         {
             _life.Touch();
             seen.Add(_life.Look());
-            _time.Advance(MascotLife.PokeTime + Second);
+            _time.Advance(MascotLife.ReactionTime);
         }
 
         Assert.DoesNotContain(seen.Zip(seen.Skip(1)), pair => pair.First == pair.Second);
@@ -45,29 +45,32 @@ public sealed class MascotLifeTests
 
         Poke(1);
         Assert.Equal(MascotMood.Angry, _life.Look());
-        _time.Advance(MascotLife.AngerTime);
-        Assert.Equal(MascotMood.Neutral, _life.Look());
     }
 
     [Fact]
-    public void Stays_angry_while_it_is_still_touched()
+    public void Is_happy_again_after_being_angry()
     {
         Poke(MascotLife.Pokes);
+        Poke(2);
         _time.Advance(MascotLife.AngerTime - Second);
-        _life.Touch();
-        _time.Advance(MascotLife.AngerTime - Second);
+        Assert.Equal(MascotMood.Ready, _life.Look());
 
-        Assert.Equal(MascotMood.Angry, _life.Look());
+        _time.Advance(MascotLife.ReactionTime);
+        Assert.Equal(MascotMood.Neutral, _life.Look());
+
+        // It takes as many pokes as before to make it angry again.
+        Poke(MascotLife.Pokes - 1);
+        Assert.NotEqual(MascotMood.Angry, _life.Look());
     }
 
     [Fact]
-    public void Slow_visits_are_not_pokes()
+    public void Likes_to_be_petted_slowly()
     {
-        for (var i = 0; i < 10; i++)
+        for (var i = 0; i < 3 * MascotLife.Pokes; i++)
         {
             _life.Touch();
             Assert.NotEqual(MascotMood.Angry, _life.Look());
-            _time.Advance(MascotLife.PokeTime);
+            _time.Advance(MascotLife.PokeTime + Second);
         }
     }
 
@@ -135,6 +138,17 @@ public sealed class MascotLifeTests
 
         Assert.Equal((0, 0), film.PlaceOf(0));
         Assert.Equal((film.FrameWidth, film.FrameHeight), film.PlaceOf(film.Columns + 1));
+        Assert.Equal(Enumerable.Range(0, film.Count), film.Order);
+    }
+
+    [Fact]
+    public void Plays_some_films_back_to_the_start()
+    {
+        var film = MascotFilm.Of(MascotMood.Neutral)!;
+
+        Assert.Equal([0, 1, 2], film.Order.Take(3));
+        Assert.Equal([2, 1], film.Order.TakeLast(2));
+        Assert.Equal((2 * film.Count) - 2, film.Order.Count);
     }
 
     private void Poke(int times)
