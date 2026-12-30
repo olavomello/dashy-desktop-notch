@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Dashy.App"
+             xmlns:shell="using:Dashy.Desktop.Shell"
+             x:Class="Dashy.Desktop.Prompter.PrompterView"
+             x:ClassModifier="internal">
+  <DockPanel>
+    <DockPanel Height="24" DockPanel.Dock="Top">
+      <Button x:Name="ClearButton" Classes="notch icon" Width="24" Height="24" DockPanel.Dock="Right" ToolTip.Tip="{x:Static app:Strings.PrompterClear}"
+              AutomationProperties.Name="{x:Static app:Strings.PrompterClear}">
+        <shell:Icon Kind="Close" Width="12" Height="12" />
+      </Button>
+      <TextBlock Margin="4,0,8,0" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Text="{x:Static app:Strings.Prompter}" />
+      <TextBlock x:Name="LengthText" Classes="muted" VerticalAlignment="Center" FontSize="12" />
+    </DockPanel>
+    <DockPanel Margin="0,8,0,0" DockPanel.Dock="Bottom">
+      <Button x:Name="StartButton" Classes="notch accent" Height="28" Margin="6,0,0,0" DockPanel.Dock="Right" Content="{x:Static app:Strings.PrompterStart}" />
+      <Button x:Name="ListenButton" Classes="notch text" Height="28" Margin="6,0,0,0" DockPanel.Dock="Right" ToolTip.Tip="{x:Static app:Strings.ListenHint}" />
+      <Button x:Name="OpenButton" Classes="notch text" Height="28" DockPanel.Dock="Left" Content="{x:Static app:Strings.PrompterOpen}" />
+      <Button x:Name="SettingsButton" Classes="notch icon" Margin="4,0,0,0" DockPanel.Dock="Left" ToolTip.Tip="{x:Static app:Strings.PrompterSettings}"
+              AutomationProperties.Name="{x:Static app:Strings.PrompterSettings}">
+        <shell:Icon Kind="Settings" />
+      </Button>
+      <TextBlock x:Name="Note" Classes="muted" MaxHeight="30" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="11" LineHeight="14" TextTrimming="CharacterEllipsis"
+                 TextWrapping="Wrap" ToolTip.Tip="{Binding #Note.Text}" AutomationProperties.LiveSetting="Polite" />
+    </DockPanel>
+    <Border Margin="0,6,0,0" Background="{DynamicResource Raised}" CornerRadius="8">
+      <TextBox x:Name="ScriptBox" Classes="notch" AcceptsReturn="True" PlaceholderText="{x:Static app:Strings.PrompterHint}" TextWrapping="Wrap"
+               VerticalContentAlignment="Top" AutomationProperties.Name="{x:Static app:Strings.Prompter}" />
+    </Border>
+  </DockPanel>
+</UserControl>

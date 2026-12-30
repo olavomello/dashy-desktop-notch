@@ -1,25 +1,20 @@
-using System.IO;
 using System.Net;
-using System.Net.Http;
-using System.Windows.Threading;
 using Dashy.App.Captions;
 using Dashy.App.Hosting;
 using Dashy.Core.Captions;
 
-namespace Dashy.App.Tests.Captions;
+namespace Dashy.Desktop.Tests;
 
-public sealed class ListenSessionTests : IDisposable
+public sealed class ListenSessionTests(HeadlessApp app) : IClassFixture<HeadlessApp>, IDisposable
 {
     private static readonly CaptionSettings Settings = new();
     private readonly string _folder = Directory.CreateTempSubdirectory("dashy-tests-").FullName;
-    private readonly ErrorLog _log;
-
-    public ListenSessionTests() => _log = new ErrorLog(Path.Combine(_folder, "log"));
+    private readonly ErrorLog _log = app.Log();
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
     [Fact]
-    public void Asks_before_it_downloads_and_says_when_it_could_not() => OnWindowThread(async () =>
+    public Task Asks_before_it_downloads_and_says_when_it_could_not() => app.Run(async () =>
     {
         var requests = 0;
         using var models = new SpeechModels(new Answer(() =>
@@ -38,7 +33,7 @@ public sealed class ListenSessionTests : IDisposable
     });
 
     [Fact]
-    public void Never_keeps_a_file_that_is_not_the_published_one() => OnWindowThread(async () =>
+    public Task Never_keeps_a_file_that_is_not_the_published_one() => app.Run(async () =>
     {
         using var models = new SpeechModels(new Answer(() => new HttpResponseMessage { Content = new ByteArrayContent(new byte[SpeechModel.Voice.Size]) }), _folder);
         using var session = new ListenSession(models, NoParts(), TimeProvider.System, _log);
@@ -51,7 +46,7 @@ public sealed class ListenSessionTests : IDisposable
     });
 
     [Fact]
-    public void Shows_what_is_said_until_it_is_stopped() => OnWindowThread(async () =>
+    public Task Shows_what_is_said_until_it_is_stopped() => app.Run(async () =>
     {
         PretendDownloaded();
         using var models = new SpeechModels(new Answer(() => throw new InvalidOperationException()), _folder);
@@ -77,7 +72,7 @@ public sealed class ListenSessionTests : IDisposable
     });
 
     [Fact]
-    public void Says_why_it_cannot_listen() => OnWindowThread(async () =>
+    public Task Says_why_it_cannot_listen() => app.Run(async () =>
     {
         PretendDownloaded();
         using var models = new SpeechModels(new Answer(() => throw new InvalidOperationException()), _folder);
@@ -91,28 +86,6 @@ public sealed class ListenSessionTests : IDisposable
     });
 
     private static ListenParts NoParts() => new(_ => throw new DllNotFoundException(), _ => throw new IOException());
-
-    private static void OnWindowThread(Func<Task> test)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
-            var frame = new DispatcherFrame();
-            Run();
-            Dispatcher.PushFrame(frame);
-
-            async void Run()
-            {
-                error = await Record.ExceptionAsync(test);
-                frame.Continue = false;
-            }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        Assert.Null(error);
-    }
 
     private void PretendDownloaded()
     {

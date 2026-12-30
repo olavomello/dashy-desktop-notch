@@ -20,6 +20,9 @@ internal enum IconKind
     Close,
     Open,
     Done,
+    Script,
+    Settings,
+    Restart,
 }
 
 /// <summary>A line drawing in the color of the text. These systems do not have the icon font of Windows.</summary>
@@ -45,6 +48,9 @@ internal sealed class Icon : Control
         [IconKind.Close] = "M4,4 L12,12 M12,4 L4,12",
         [IconKind.Open] = "M4,2.5 H12 A1.5,1.5 0 0 1 13.5,4 V12 A1.5,1.5 0 0 1 12,13.5 H4 A1.5,1.5 0 0 1 2.5,12 V4 A1.5,1.5 0 0 1 4,2.5 Z",
         [IconKind.Done] = "M4,2.5 H12 A1.5,1.5 0 0 1 13.5,4 V12 A1.5,1.5 0 0 1 12,13.5 H4 A1.5,1.5 0 0 1 2.5,12 V4 A1.5,1.5 0 0 1 4,2.5 Z M5,8 L7.2,10.2 L11,6",
+        [IconKind.Script] = "M2.5,3 H13.5 M2.5,6.5 H13.5 M2.5,10 H9 M2.5,13.5 H7 M11,9.5 L14.5,11.75 L11,14 Z",
+        [IconKind.Settings] = "M2,4.5 H7 M11,4.5 H14 M2,11.5 H5 M9,11.5 H14 M11,4.5 A2,2 0 1 1 7,4.5 A2,2 0 1 1 11,4.5 Z M9,11.5 A2,2 0 1 1 5,11.5 A2,2 0 1 1 9,11.5 Z",
+        [IconKind.Restart] = "M3,2.5 V6 H6.5 M3.2,6 A5.5,5.5 0 1 1 2.7,9.5",
     }.ToDictionary(d => d.Key, d => (Geometry)StreamGeometry.Parse(d.Value));
 
     static Icon()

@@ -53,8 +53,8 @@
 - `Shell/NotchShape.cs`: the fluid outline. `NotchLayout.cs`: size of each state. `NotchWindow.xaml`: the notch, which takes focus only while the user types in it.
 - `Shell/FileDropTarget.cs`: files dragged in, never as a move. `FileIcon.cs`: Explorer's icon of a file.
 - `Shell/ClipboardWatcher.cs`: tells when something is copied, for the clipboard card and while settings wait for the calendar address.
-- `Captions/`: Listen. `ListenSession` downloads the voice model and runs the work, and `CaptionStage` shows it. The rules live in `Captions/` of the core, Whisper in `src/Dashy.Speech` and the sound in `Audio/SoundCapture.cs` of `Dashy.Windows` (ADR 0018).
-- `Prompter/`: the teleprompter. `PrompterView` takes the text, `PrompterStage` fills the notch while it is read, and the rules live in `Prompter/` of the core.
+- `Captions/`: Listen. `ListenSession` downloads the voice model and runs the work, for both apps, and `CaptionStage` shows it. The rules live in `Captions/` of the core, Whisper in `src/Dashy.Speech` and the sound in `Audio/SoundCapture.cs` of `Dashy.Windows` (ADR 0018).
+- `Prompter/`: the teleprompter. `PrompterSession` is what the card does, for both apps. `PrompterView` takes the text, `PrompterStage` fills the notch while it is read, and the rules live in `Prompter/` of the core.
 - `Clips/`: the clipboard card. `ClipData.cs` reads and writes the clipboard and leaves out what is private.
 - `Agents/`: the agents card. `AgentDesk.cs` holds each request until the user answers. `AgentConnection.cs` changes the files of the agents. `AgentMeters.cs` keeps the usage of each plan. `AskView`, `AskDesk.cs` and `AgentQuestion.cs`: the question field and its answer.
 - `Panel/`: the open notch. `INotchModule.cs` is what a module offers to it.
@@ -65,8 +65,9 @@
 
 ## `src/Dashy.Desktop`
 
-- Compiles the texts, settings, calendar and sign-in files of `Dashy.App`, listed in its project file. They must not use WPF.
+- Compiles the texts, settings, calendar, sign-in, teleprompter and Listen files of `Dashy.App`, listed in its project file. They must not use WPF.
 - `Integration/`: single instance, opening at login, the file with the calendar access and the bell.
+- `Sounds/`: hears the computer, with `PulseSound.cs` on Linux and `MacSound.cs` on macOS (ADR 0019).
 - `Shell/NotchWindow.axaml`: the notch, a window as big as its state. `Monitors.cs`: the screens. `FileDrop.cs`: files dragged in and out.
 - `Hosting/NotchHost.cs`, `Panel/`, `Modules/` and `Settings/`: same roles as in `Dashy.App`.
 

@@ -3,10 +3,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using Dashy.Core.Notch;
 using Dashy.Core.Platform;
 using Dashy.Desktop.Panel;
+using Dashy.Desktop.Sounds;
 
 namespace Dashy.Desktop.Shell;
 
@@ -28,6 +30,7 @@ internal sealed partial class NotchWindow : Window
     private double _position;
     private Size _size = NotchLayout.SizeOf(NotchState.Rest);
     private DragSession? _drag;
+    private NotchStage? _stage;
 
     public NotchWindow()
     {
@@ -85,7 +88,7 @@ internal sealed partial class NotchWindow : Window
     public void PlaceOn(MonitorInfo monitor, double position)
     {
         (_monitor, _position) = (monitor, position);
-        Place(NotchLayout.SizeOf(_state).Width);
+        Place(SizeOf(_state).Width);
     }
 
     public void ShowTime(DateTime now)
@@ -101,10 +104,30 @@ internal sealed partial class NotchWindow : Window
         ShowClosed();
     }
 
+    /// <summary>What fills the notch while it is presenting. It may change size meanwhile.</summary>
+    public void SetStage(NotchStage? stage)
+    {
+        _stage = stage;
+        if (OperatingSystem.IsMacOS() && TryGetPlatformHandle() is IMacOSTopLevelPlatformHandle window)
+        {
+            MacInterop.SetPrivate(window.NSWindow, stage is { IsPrivate: true });
+        }
+
+        if (stage is not null)
+        {
+            // Of its own size, so the text does not move while the notch grows and shrinks around it.
+            (StageArea.Content, StageArea.Width, StageArea.Height) = (stage.View, stage.Size.Width, stage.Size.Height);
+            if (_state == NotchState.Presenting)
+            {
+                ShowState(_state);
+            }
+        }
+    }
+
     public void ShowState(NotchState state)
     {
         _state = state;
-        var size = NotchLayout.SizeOf(state);
+        var size = SizeOf(state);
         var isOpen = NotchLayout.IsOpen(state);
         if (!isOpen)
         {
@@ -125,9 +148,12 @@ internal sealed partial class NotchWindow : Window
         ShowClosed();
         Fade(PanelArea, isOpen);
         PanelArea.SetAwake(isOpen);
+        Fade(StageArea, state == NotchState.Presenting);
     }
 
     private static void Fade(Control element, bool isVisible) => (element.Opacity, element.IsHitTestVisible) = (isVisible ? 1 : 0, isVisible);
+
+    private Size SizeOf(NotchState state) => state == NotchState.Presenting && _stage is { } stage ? stage.Size : NotchLayout.SizeOf(state);
 
     private static double EdgeOf(MonitorInfo monitor) => monitor.WorkArea.Width / monitor.Scale;
 
@@ -136,13 +162,13 @@ internal sealed partial class NotchWindow : Window
         var view = _state == NotchState.Activity ? ActivityArea.Content as ActivityView : null;
         ActivityArea.Opacity = view is null ? 0 : 1;
         ClockText.HorizontalAlignment = view is null ? HorizontalAlignment.Center : HorizontalAlignment.Right;
-        ClockText.Opacity = NotchLayout.IsOpen(_state) || view is { HidesClock: true } ? 0 : 1;
+        ClockText.Opacity = !NotchLayout.IsClosed(_state) || view is { HidesClock: true } ? 0 : 1;
     }
 
     private void FitWindow()
     {
         _shrink.Stop();
-        Resize(NotchLayout.SizeOf(_state), NotchLayout.SizeOf(_state).Width);
+        Resize(SizeOf(_state), SizeOf(_state).Width);
     }
 
     /// <param name="shape">Width of the shape at this moment.</param>
@@ -178,7 +204,7 @@ internal sealed partial class NotchWindow : Window
         if (_monitor is { } monitor && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             e.Pointer.Capture(Body);
-            var center = NotchPlacement.VisibleCenter(EdgeOf(monitor), NotchLayout.SizeOf(_state).Width, _position);
+            var center = NotchPlacement.VisibleCenter(EdgeOf(monitor), SizeOf(_state).Width, _position);
             _drag = new DragSession(monitor, this.PointToScreen(e.GetPosition(this)).X, center, IsMoving: false);
         }
     }
@@ -203,7 +229,7 @@ internal sealed partial class NotchWindow : Window
         }
 
         _position = NotchPlacement.Drag(EdgeOf(drag.Monitor), NotchLayout.SizeOf(NotchState.Rest).Width, drag.Center, distance);
-        Place(NotchLayout.SizeOf(_state).Width);
+        Place(SizeOf(_state).Width);
     }
 
     private void EndDrag()

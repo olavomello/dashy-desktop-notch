@@ -24,6 +24,14 @@ public sealed class HeadlessApp : IDisposable
 
     public Task Run(Action test) => _session.Dispatch(test, TestContext.Current.CancellationToken);
 
+    public Task Run(Func<Task> test) => _session.Dispatch(
+        async () =>
+        {
+            await test();
+            return true;
+        },
+        TestContext.Current.CancellationToken);
+
     internal DataFile<T> FileFor<T>(string name)
         where T : class, new() =>
         new(new JsonStore<T>(Path.Combine(Folder, name), TimeProvider.System, value => value), name, Log(), Warnings.Add);

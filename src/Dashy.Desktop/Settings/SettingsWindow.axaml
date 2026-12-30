@@ -6,7 +6,7 @@
         x:Class="Dashy.Desktop.Settings.SettingsWindow"
         x:ClassModifier="internal"
         Title="Dashy"
-        Width="440"
+        Width="860"
         CanResize="False"
         SizeToContent="Height"
         WindowStartupLocation="CenterScreen">
@@ -21,61 +21,115 @@
       <Setter Property="Opacity" Value="0.7" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Padding" Value="18,14,18,16" />
+      <Setter Property="Background" Value="#14808080" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="Margin" Value="0,0,0,4" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
   </Window.Styles>
   <ScrollViewer>
     <StackPanel Margin="24" Spacing="8">
       <TextBlock Margin="0,0,0,8" FontSize="22" FontWeight="SemiBold" Text="{x:Static app:Strings.OpenSettings}" />
-      <TextBlock Text="{x:Static texts:Texts.Monitor}" />
-      <ComboBox x:Name="MonitorBox" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static texts:Texts.Monitor}">
-        <ComboBox.ItemTemplate>
-          <DataTemplate x:DataType="settings:MonitorChoice">
-            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-          </DataTemplate>
-        </ComboBox.ItemTemplate>
-      </ComboBox>
-
-      <TextBlock Margin="0,10,0,0" Text="{x:Static texts:Texts.CardTheme}" />
-      <ListBox x:Name="ThemeList" Margin="-3,0" Background="Transparent" AutomationProperties.Name="{x:Static texts:Texts.CardTheme}">
-        <ListBox.ItemsPanel>
-          <ItemsPanelTemplate>
-            <UniformGrid Columns="5" />
-          </ItemsPanelTemplate>
-        </ListBox.ItemsPanel>
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="settings:ThemeChoice">
-            <StackPanel Spacing="3">
-              <Border Height="38" Padding="8,0" Background="{Binding Surface}" BorderBrush="#40808080" BorderThickness="1" CornerRadius="7">
-                <DockPanel>
-                  <Border Width="12" Height="12" Background="{Binding Accent}" CornerRadius="6" DockPanel.Dock="Right" />
-                  <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{Binding Ink}" Text="Aa" />
-                </DockPanel>
-              </Border>
-              <TextBlock HorizontalAlignment="Center" FontSize="12" Text="{Binding Name}" />
+      <TextBlock x:Name="Message" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+      <Grid ColumnDefinitions="*,16,1.1*">
+        <StackPanel Spacing="16">
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="title" Text="{x:Static app:Strings.General}" />
+              <TextBlock Text="{x:Static texts:Texts.Monitor}" />
+              <ComboBox x:Name="MonitorBox" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static texts:Texts.Monitor}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="settings:MonitorChoice">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <CheckBox x:Name="StartupBox" Content="{x:Static texts:Texts.OpensAtLogin}" />
             </StackPanel>
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
-      <CheckBox x:Name="StartupBox" Content="{x:Static texts:Texts.OpensAtLogin}" />
-
-      <TextBlock Margin="0,10,0,0" FontSize="16" FontWeight="SemiBold" Text="{x:Static app:Strings.Calendar}" />
-      <DockPanel x:Name="ConnectedArea">
-        <Button x:Name="DisconnectButton" Margin="8,0,0,0" Content="{x:Static app:Strings.Disconnect}" DockPanel.Dock="Right" />
-        <TextBlock x:Name="CalendarStatusText" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-      </DockPanel>
-      <StackPanel x:Name="ConnectArea" Spacing="8">
-        <StackPanel x:Name="SignInArea" Spacing="6">
-          <Button x:Name="SignInButton" />
-          <TextBlock x:Name="SignInText" Classes="hint" AutomationProperties.LiveSetting="Polite" />
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="title" Text="{x:Static app:Strings.Calendar}" />
+              <DockPanel x:Name="ConnectedArea">
+                <Button x:Name="DisconnectButton" Margin="8,0,0,0" Content="{x:Static app:Strings.Disconnect}" DockPanel.Dock="Right" />
+                <TextBlock x:Name="CalendarStatusText" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+              </DockPanel>
+              <StackPanel x:Name="ConnectArea" Spacing="8">
+                <StackPanel x:Name="SignInArea" Spacing="6">
+                  <Button x:Name="SignInButton" />
+                  <TextBlock x:Name="SignInText" Classes="hint" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+                <TextBlock Text="{x:Static texts:Texts.CalendarAddress}" TextWrapping="Wrap" />
+                <DockPanel>
+                  <Button x:Name="SaveButton" Margin="8,0,0,0" Content="{x:Static app:Strings.Save}" DockPanel.Dock="Right" />
+                  <TextBox x:Name="CalendarBox" PasswordChar="•" AutomationProperties.Name="{x:Static texts:Texts.CalendarAddress}" />
+                </DockPanel>
+                <TextBlock Classes="hint" Text="{x:Static texts:Texts.CalendarHowTo}" />
+                <TextBlock Classes="hint" Text="{x:Static texts:Texts.CalendarKept}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="title" Text="{x:Static app:Strings.Listen}" />
+              <TextBlock Text="{x:Static app:Strings.CaptionLanguage}" />
+              <ComboBox x:Name="LanguageBox" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static app:Strings.CaptionLanguage}" />
+              <TextBlock Margin="0,6,0,0" Text="{x:Static app:Strings.CaptionModel}" />
+              <ComboBox x:Name="ModelBox" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static app:Strings.CaptionModel}" />
+              <CheckBox x:Name="MicrophoneBox" Content="{x:Static app:Strings.CaptionMicrophone}" />
+              <TextBlock Classes="hint" Text="{x:Static texts:Texts.CaptionPrivacy}" />
+            </StackPanel>
+          </Border>
         </StackPanel>
-        <TextBlock Text="{x:Static texts:Texts.CalendarAddress}" TextWrapping="Wrap" />
-        <DockPanel>
-          <Button x:Name="SaveButton" Margin="8,0,0,0" Content="{x:Static app:Strings.Save}" DockPanel.Dock="Right" />
-          <TextBox x:Name="CalendarBox" PasswordChar="•" AutomationProperties.Name="{x:Static texts:Texts.CalendarAddress}" />
-        </DockPanel>
-        <TextBlock Classes="hint" Text="{x:Static texts:Texts.CalendarHowTo}" />
-        <TextBlock Classes="hint" Text="{x:Static texts:Texts.CalendarKept}" />
-      </StackPanel>
-      <TextBlock x:Name="Message" Margin="0,8,0,0" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+        <StackPanel Grid.Column="2" Spacing="16">
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="title" Text="{x:Static texts:Texts.CardTheme}" />
+              <ListBox x:Name="ThemeList" Margin="-3,0" Background="Transparent" AutomationProperties.Name="{x:Static texts:Texts.CardTheme}">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <UniformGrid Columns="5" />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="settings:ThemeChoice">
+                    <StackPanel Spacing="3">
+                      <Border Height="38" Padding="8,0" Background="{Binding Surface}" BorderBrush="#40808080" BorderThickness="1" CornerRadius="7">
+                        <DockPanel>
+                          <Border Width="12" Height="12" Background="{Binding Accent}" CornerRadius="6" DockPanel.Dock="Right" />
+                          <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{Binding Ink}" Text="Aa" />
+                        </DockPanel>
+                      </Border>
+                      <TextBlock HorizontalAlignment="Center" FontSize="12" Text="{Binding Name}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="title" Text="{x:Static app:Strings.Prompter}" />
+              <Grid ColumnDefinitions="*,24,*" RowDefinitions="Auto,Auto">
+                <settings:SliderRow x:Name="PaceRow" />
+                <settings:SliderRow x:Name="TextSizeRow" Grid.Column="2" />
+                <settings:SliderRow x:Name="LinesRow" Grid.Row="1" />
+                <settings:SliderRow x:Name="CountdownRow" Grid.Row="1" Grid.Column="2" />
+              </Grid>
+              <CheckBox x:Name="MarkBox" Content="{x:Static app:Strings.PrompterMarkWord}" />
+              <CheckBox x:Name="CenterBox" Content="{x:Static app:Strings.PrompterCenter}" />
+              <CheckBox x:Name="MirrorBox" Content="{x:Static app:Strings.PrompterMirror}" />
+              <CheckBox x:Name="PrivateBox" Content="{x:Static app:Strings.PrompterPrivate}" />
+              <TextBlock Classes="hint" Text="{x:Static texts:Texts.PrompterPrivateHint}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
       <StackPanel Margin="0,8,0,0" HorizontalAlignment="Center" Orientation="Horizontal" Spacing="4">
         <TextBlock VerticalAlignment="Center" FontSize="12" Text="{x:Static app:Strings.CreatedBy}" />
         <HyperlinkButton x:Name="AuthorLink" Padding="0" FontSize="12" Content="{x:Static app:Strings.Author}" NavigateUri="{x:Static app:Strings.AuthorPage}" />

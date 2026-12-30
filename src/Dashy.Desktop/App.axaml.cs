@@ -1,21 +1,28 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Dashy.App;
+using Dashy.App.Captions;
 using Dashy.App.Hosting;
 using Dashy.App.Shell;
+using Dashy.Core.Captions;
 using Dashy.Core.Focus;
+using Dashy.Core.Prompter;
 using Dashy.Core.Settings;
 using Dashy.Core.Shelf;
 using Dashy.Core.Storage;
 using Dashy.Desktop.Hosting;
 using Dashy.Desktop.Modules;
 using Dashy.Desktop.Panel;
+using Dashy.Desktop.Prompter;
 using Dashy.Desktop.Settings;
 using Dashy.Desktop.Shell;
 using Dashy.Desktop.Integration;
+using Dashy.Desktop.Sounds;
+using Dashy.Speech;
 
 namespace Dashy.Desktop;
 
@@ -90,6 +97,8 @@ internal sealed partial class App : Application
             log));
         var signIn = Own(new SignInSession(calendar, page => Browser.Open(page, log), log));
         var calendarModule = Own(new CalendarModule(calendar, page => Browser.Open(page, log)));
+        var prompter = Own(new PrompterModule(
+            DataFileFor<PrompterData>("prompter.json", Strings.Prompter, data => data.Sanitize()), session, CreateListening(time, log), time, log));
         var host = Own(new NotchHost(
             window,
             session,
@@ -101,6 +110,7 @@ internal sealed partial class App : Application
                     time)),
                 calendarModule,
                 Own(new ShelfModule(DataFileFor<ShelfData>("shelf.json", Strings.Shelf, data => data.Sanitize()))),
+                prompter,
             ]));
 
         var update = PackageInstaller.ForThisSystem() is { } installer ? WatchUpdates(installer, host, log, exit) : null;
@@ -117,6 +127,7 @@ internal sealed partial class App : Application
 
         signIn.Finished += (_, _) => ShowSettings();
         calendarModule.ConnectRequested += (_, _) => ShowSettings();
+        prompter.SettingsRequested += (_, _) => ShowSettings();
 
         // Not every Linux desktop has a tray, so the notch offers the same menu.
         var actions = new (string, Action)[] { (Strings.OpenSettings, ShowSettings), (Strings.CenterNotch, host.Center), (Strings.Exit, exit) };
@@ -130,6 +141,15 @@ internal sealed partial class App : Application
         DataFile<T> DataFileFor<T>(string file, string name, Func<T, T> sanitize)
             where T : class, new() =>
             new(new JsonStore<T>(Path.Combine(folder, file), time, sanitize), name, log, window.Notify);
+    }
+
+    private ListenSession CreateListening(TimeProvider time, ErrorLog log)
+    {
+        var models = Own(new SpeechModels(new HttpClientHandler { UseCookies = false }, Path.Combine(Path.GetDirectoryName(UpdateSession.DefaultFolder)!, "Speech")));
+        return Own(new ListenSession(models, new ListenParts(OpenReader, settings => SoundListener.ForThisSystem(settings.HearsMicrophone, time)), time, log));
+
+        ISpeechReader OpenReader(CaptionSettings settings) => new WhisperReader(
+            models.PathOf(SpeechModel.Of(settings.Model)), models.PathOf(SpeechModel.Voice), settings.LanguageOr(CultureInfo.CurrentUICulture));
     }
 
     /// <summary>Looks for new versions, and lets nothing else be used while one waits to be installed.</summary>
