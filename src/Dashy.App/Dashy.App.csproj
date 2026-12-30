@@ -34,11 +34,5 @@
     <ProjectReference Include="..\Dashy.Speech\Dashy.Speech.csproj" />
     <ProjectReference Include="..\Dashy.Windows\Dashy.Windows.csproj" />
   </ItemGroup>
-  <!-- The speech library brings files for every system. The installers need only the ones of this one. -->
-  <Target Name="LeaveOutOtherSystems" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(RuntimeIdentifier)' != ''">
-    <ItemGroup>
-      <OtherSystem Include="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('\', '/').StartsWith('runtimes/')) And !$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('\', '/').StartsWith('runtimes/$(RuntimeIdentifier)/'))" />
-      <ResolvedFileToPublish Remove="@(OtherSystem)" />
-    </ItemGroup>
-  </Target>
+  <Import Project="..\Dashy.Speech\OneSystem.targets" />
 </Project>

@@ -14,13 +14,13 @@ internal static class ListenText
     };
 
     /// <summary>Null when there is nothing to say.</summary>
-    public static string? NoteOf(ListenStep step, int megabytes, double progress) => step switch
+    public static string? NoteOf(ListenStep step, int megabytes, double progress, ListenTexts texts) => step switch
     {
         ListenStep.Asking => string.Format(CultureInfo.InvariantCulture, Strings.ListenAsk, megabytes),
         ListenStep.Downloading => string.Format(CultureInfo.InvariantCulture, Strings.ListenProgress, (int)(progress * 100)),
         ListenStep.DownloadFailed => Strings.ListenDownloadFailed,
-        ListenStep.CannotRun => Strings.ListenCannotRun,
-        ListenStep.CannotHear => Strings.ListenCannotHear,
+        ListenStep.CannotRun => texts.CannotRun,
+        ListenStep.CannotHear => texts.CannotHear,
         _ => null,
     };
 
