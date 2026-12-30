@@ -8,8 +8,6 @@ namespace Dashy.App.Captions;
 /// <summary>What is being said, in large letters. It looks like the teleprompter and shares its settings.</summary>
 internal sealed partial class CaptionStage : UserControl
 {
-    private const double Frame = 58;
-
     public CaptionStage()
     {
         InitializeComponent();
@@ -19,12 +17,12 @@ internal sealed partial class CaptionStage : UserControl
     public event EventHandler? Ended;
 
     public static Size SizeFor(PrompterSettings settings) =>
-        new(PrompterStage.WidthFor(settings), Math.Ceiling(settings.Lines * settings.TextSize * PrompterStage.LineRatio) + Frame);
+        new(StageLayout.WidthFor(settings), StageLayout.CaptionHeightFor(settings));
 
     public void Apply(PrompterSettings settings)
     {
         CaptionLines.FontSize = settings.TextSize;
-        CaptionLines.LineHeight = settings.TextSize * PrompterStage.LineRatio;
+        CaptionLines.LineHeight = settings.TextSize * StageLayout.LineRatio;
         CaptionLines.TextAlignment = settings.IsCentered ? TextAlignment.Center : TextAlignment.Left;
     }
 

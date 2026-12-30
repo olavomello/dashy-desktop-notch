@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Dashy.App"
+             x:Class="Dashy.Desktop.Captions.CaptionStage"
+             x:ClassModifier="internal">
+  <DockPanel Margin="44,10,44,14">
+    <DockPanel Height="28" Margin="0,0,0,6" DockPanel.Dock="Top">
+      <Button x:Name="EndButton" Classes="notch text" Height="24" DockPanel.Dock="Right" Content="{x:Static app:Strings.PrompterEnd}" />
+      <Ellipse Width="8" Height="8" Margin="6,0,8,0" VerticalAlignment="Center" DockPanel.Dock="Left" Fill="{DynamicResource Accent}" />
+      <TextBlock x:Name="StatusText" Classes="muted" VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis" />
+    </DockPanel>
+    <!-- The newest line stays at the bottom, and the older ones leave through the top. -->
+    <Canvas x:Name="Screen" ClipToBounds="True">
+      <TextBlock x:Name="CaptionLines" Canvas.Bottom="0" Width="{Binding #Screen.Bounds.Width}" Padding="6,0" FontWeight="SemiBold" TextWrapping="Wrap"
+                 AutomationProperties.LiveSetting="Polite"><Run x:Name="SaidText" /><Run x:Name="SayingText" Foreground="{DynamicResource Muted}" /></TextBlock>
+    </Canvas>
+  </DockPanel>
+</UserControl>

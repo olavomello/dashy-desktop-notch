@@ -1,0 +1,13 @@
+<Project>
+  <!-- The speech library brings files for every system. The installers need only the ones of theirs. -->
+  <Target Name="LeaveOutOtherSystems" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(RuntimeIdentifier)' != ''">
+    <PropertyGroup>
+      <!-- It names macOS in its own way. -->
+      <SpeechFiles>runtimes/$(RuntimeIdentifier.Replace('osx-', 'macos-'))/</SpeechFiles>
+    </PropertyGroup>
+    <ItemGroup>
+      <OtherSystem Include="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('\', '/').StartsWith('runtimes/')) And !$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('\', '/').StartsWith('$(SpeechFiles)'))" />
+      <ResolvedFileToPublish Remove="@(OtherSystem)" />
+    </ItemGroup>
+  </Target>
+</Project>

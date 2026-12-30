@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Dashy.Desktop.Settings.SliderRow"
+             x:ClassModifier="internal">
+  <StackPanel>
+    <DockPanel>
+      <TextBlock x:Name="ValueText" VerticalAlignment="Center" DockPanel.Dock="Right" FontSize="12" Opacity="0.7" />
+      <TextBlock x:Name="LabelText" />
+    </DockPanel>
+    <Slider x:Name="Bar" IsSnapToTickEnabled="True" />
+  </StackPanel>
+</UserControl>

@@ -12,7 +12,7 @@ namespace Dashy.Desktop.Panel;
 internal sealed partial class PanelView : UserControl
 {
     private readonly Dictionary<ModuleKind, (INotchModule Module, RadioButton Tab)> _modules = [];
-    private Control? _shown;
+    private ModuleKind? _shown;
     private Control? _cover;
 
     public PanelView()
@@ -23,6 +23,9 @@ internal sealed partial class PanelView : UserControl
         NoticeButton.Click += (_, _) => NoticeArea.IsVisible = false;
     }
 
+    /// <summary>The module in view.</summary>
+    public ModuleKind? Shown => _shown;
+
     public void Add(INotchModule module)
     {
         var tab = new RadioButton { Classes = { "tab" }, Content = new Icon { Kind = module.Icon } };
@@ -32,8 +35,8 @@ internal sealed partial class PanelView : UserControl
         {
             if (tab.IsChecked == true)
             {
-                _shown = module.View;
-                ModuleArea.Content = _cover ?? _shown;
+                _shown = module.Kind;
+                ModuleArea.Content = _cover ?? module.View;
             }
         };
         if (module.Kind == ModuleKind.Calendar)
@@ -71,7 +74,7 @@ internal sealed partial class PanelView : UserControl
         _cover = view;
         Tabs.Opacity = view is null ? 1 : 0; // Its width keeps the mascot in place.
         Tabs.IsEnabled = Tabs.IsHitTestVisible = view is null;
-        ModuleArea.Content = _cover ?? _shown;
+        ModuleArea.Content = _cover ?? (_shown is { } kind ? _modules[kind].Module.View : null);
     }
 
     public void SetAwake(bool isAwake) => Mascot.SetAwake(isAwake);

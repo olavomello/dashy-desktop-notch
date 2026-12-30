@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Dashy.App"
+             xmlns:shell="using:Dashy.Desktop.Shell"
+             x:Class="Dashy.Desktop.Prompter.PrompterStage"
+             x:ClassModifier="internal">
+  <DockPanel Margin="44,12,44,8">
+    <StackPanel DockPanel.Dock="Bottom">
+      <Border Height="3" Margin="0,8,0,4" Background="{DynamicResource Raised}" CornerRadius="1.5">
+        <Border x:Name="Bar" HorizontalAlignment="Left" Background="{DynamicResource Accent}" CornerRadius="1.5" />
+      </Border>
+      <Panel Height="28">
+        <TextBlock x:Name="LeftText" Classes="muted" HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="12" />
+        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+          <Button x:Name="RestartButton" Classes="notch icon" ToolTip.Tip="{x:Static app:Strings.PrompterRestart}" AutomationProperties.Name="{x:Static app:Strings.PrompterRestart}">
+            <shell:Icon Kind="Restart" />
+          </Button>
+          <Button x:Name="SlowerButton" Classes="notch icon" ToolTip.Tip="{x:Static app:Strings.PrompterSlower}" AutomationProperties.Name="{x:Static app:Strings.PrompterSlower}">
+            <shell:Icon Kind="Less" />
+          </Button>
+          <TextBlock x:Name="PaceText" MinWidth="62" VerticalAlignment="Center" FontSize="12" TextAlignment="Center" />
+          <Button x:Name="FasterButton" Classes="notch icon" ToolTip.Tip="{x:Static app:Strings.PrompterFaster}" AutomationProperties.Name="{x:Static app:Strings.PrompterFaster}">
+            <shell:Icon Kind="More" />
+          </Button>
+          <Button x:Name="ToggleButton" Classes="notch icon">
+            <shell:Icon x:Name="ToggleIcon" Kind="Pause" />
+          </Button>
+        </StackPanel>
+        <Button x:Name="EndButton" Classes="notch text" Height="24" HorizontalAlignment="Right" Content="{x:Static app:Strings.PrompterEnd}" />
+      </Panel>
+    </StackPanel>
+    <Canvas x:Name="Screen" Background="Transparent" ClipToBounds="True">
+      <Canvas x:Name="Page">
+        <Canvas.Transitions>
+          <Transitions>
+            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.35" Easing="QuadraticEaseInOut" />
+          </Transitions>
+        </Canvas.Transitions>
+        <TextBlock x:Name="ScriptText" Width="{Binding #Screen.Bounds.Width}" Padding="6,0" Background="Transparent" Cursor="Hand" FontWeight="SemiBold" TextWrapping="Wrap"
+                   ToolTip.ShowDelay="1500" ToolTip.Tip="{x:Static app:Strings.PrompterJump}" />
+        <Border x:Name="Mark" Padding="3,0" Background="{DynamicResource Accent}" CornerRadius="4" IsHitTestVisible="False">
+          <TextBlock x:Name="MarkText" FontWeight="SemiBold" Foreground="{DynamicResource OnAccent}" />
+        </Border>
+      </Canvas>
+    </Canvas>
+  </DockPanel>
+</UserControl>

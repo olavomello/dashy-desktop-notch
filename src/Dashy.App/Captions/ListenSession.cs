@@ -1,4 +1,3 @@
-using System.Windows.Threading;
 using Dashy.App.Hosting;
 using Dashy.Core.Captions;
 
@@ -15,7 +14,7 @@ internal enum ListenStep
     Listening,
     DownloadFailed,
 
-    /// <summary>This computer cannot run the model, usually for lack of a part of Windows.</summary>
+    /// <summary>This computer cannot run the model, usually for lack of a part of the system.</summary>
     CannotRun,
     CannotHear,
 }
@@ -28,7 +27,6 @@ internal sealed class ListenSession(SpeechModels models, ListenParts parts, Time
 {
     private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(100);
 
-    private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
     private CancellationTokenSource? _working;
 
     public event EventHandler? Changed;
@@ -126,6 +124,7 @@ internal sealed class ListenSession(SpeechModels models, ListenParts parts, Time
     private async Task ListenAsync(CaptionSettings settings)
     {
         var working = _working = new CancellationTokenSource();
+        var ui = SynchronizationContext.Current ?? throw new InvalidOperationException("Not on the UI thread.");
         GoTo(ListenStep.Starting);
         ISpeechReader reader;
         try
@@ -140,7 +139,7 @@ internal sealed class ListenSession(SpeechModels models, ListenParts parts, Time
 
         try
         {
-            await Task.Factory.StartNew(() => Write(settings, reader, working), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+            await Task.Factory.StartNew(() => Write(settings, reader, working, ui), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         }
         catch (Exception e)
         {
@@ -148,7 +147,7 @@ internal sealed class ListenSession(SpeechModels models, ListenParts parts, Time
         }
     }
 
-    private void Write(CaptionSettings settings, ISpeechReader reader, CancellationTokenSource working)
+    private void Write(CaptionSettings settings, ISpeechReader reader, CancellationTokenSource working, SynchronizationContext ui)
     {
         using (reader)
         {
@@ -161,24 +160,26 @@ internal sealed class ListenSession(SpeechModels models, ListenParts parts, Time
             Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
             using var sound = parts.OpenSound(settings);
             var writer = new CaptionWriter(sound, reader, time);
-            Tell(working, () => GoTo(ListenStep.Listening));
+            Tell(ui, working, () => GoTo(ListenStep.Listening));
             while (!working.Token.WaitHandle.WaitOne(Interval))
             {
                 if (writer.Write(working.Token) is { } text)
                 {
-                    Tell(working, () => Show(text));
+                    Tell(ui, working, () => Show(text));
                 }
             }
         }
     }
 
-    private void Tell(CancellationTokenSource working, Action action) => _dispatcher.BeginInvoke(() =>
-    {
-        if (_working == working)
+    private void Tell(SynchronizationContext ui, CancellationTokenSource working, Action action) => ui.Post(
+        _ =>
         {
-            action();
-        }
-    });
+            if (_working == working)
+            {
+                action();
+            }
+        },
+        null);
 
     private void Show((string Said, string Saying) text)
     {

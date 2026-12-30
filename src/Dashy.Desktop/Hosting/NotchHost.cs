@@ -2,9 +2,11 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Dashy.App.Hosting;
 using Dashy.Core.Notch;
+using Dashy.Core.Prompter;
 using Dashy.Core.Settings;
 using Dashy.Desktop.Modules;
 using Dashy.Desktop.Panel;
+using Dashy.Desktop.Prompter;
 using Dashy.Desktop.Shell;
 
 namespace Dashy.Desktop.Hosting;
@@ -49,6 +51,7 @@ internal sealed class NotchHost : IDisposable
             _window.Modules.Add(module);
             module.Changed += OnModuleChanged;
             module.Reacted += OnReacted;
+            module.Called += OnCalled;
         }
 
         _clock.Tick += (_, _) => ShowTime(DateTime.Now);
@@ -82,6 +85,7 @@ internal sealed class NotchHost : IDisposable
         {
             module.Changed -= OnModuleChanged;
             module.Reacted -= OnReacted;
+            module.Called -= OnCalled;
         }
 
         _controller.Dispose();
@@ -101,7 +105,7 @@ internal sealed class NotchHost : IDisposable
 
     private void ApplyCover()
     {
-        if (_isCovered == _cover is not null || (_cover is not null && _controller.IsEditing))
+        if (_isCovered == _cover is not null || (_cover is not null && (_controller.IsEditing || _controller.IsPresenting)))
         {
             return;
         }
@@ -124,8 +128,30 @@ internal sealed class NotchHost : IDisposable
 
     private void OnModuleChanged(object? sender, EventArgs e)
     {
+        ShowStage();
         UpdateActivity();
         ShowMood();
+    }
+
+    private void ShowStage()
+    {
+        var stage = _modules.FirstOrDefault(m => m.Stage is not null)?.Stage;
+        _window.SetStage(stage);
+        if (_controller.IsPresenting == stage is null)
+        {
+            _controller.SetPresenting(stage is not null);
+            ApplyCover();
+        }
+    }
+
+    private void OnCalled(object? sender, EventArgs e)
+    {
+        if (!_isCovered)
+        {
+            // Opening shows what is going on, such as the timer, so its card is chosen afterwards.
+            _controller.FileDropped();
+            _window.Modules.Select(((INotchModule)sender!).Kind);
+        }
     }
 
     private void OnReacted(object? sender, MascotMood mood) => _window.Modules.React(mood);
@@ -139,15 +165,27 @@ internal sealed class NotchHost : IDisposable
             return;
         }
 
-        _modules.OfType<ShelfModule>().Single().Add(paths);
         _controller.FileDropped();
+        if (_window.Modules.Shown == ModuleKind.Prompter && paths is [var script] && ScriptFile.CanRead(script)
+            && _modules.OfType<PrompterModule>().FirstOrDefault() is { } prompter)
+        {
+            _ = prompter.OpenAsync(script);
+            return;
+        }
+
+        _window.Modules.Select(ModuleKind.Shelf);
+        _modules.OfType<ShelfModule>().Single().Add(paths);
     }
 
     private void ShowState()
     {
         if (_controller.State == NotchState.Receiving)
         {
-            _window.Modules.Select(ModuleKind.Shelf);
+            // The teleprompter takes files too, when it is the one in view.
+            if (_shown != NotchState.Open || _window.Modules.Shown != ModuleKind.Prompter)
+            {
+                _window.Modules.Select(ModuleKind.Shelf);
+            }
         }
         else if (_controller.State == NotchState.Open && _shown != NotchState.Receiving && _active is { } active)
         {

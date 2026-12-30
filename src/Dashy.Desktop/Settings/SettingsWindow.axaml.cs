@@ -3,7 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Dashy.App;
 using Dashy.App.Hosting;
+using Dashy.Core.Captions;
 using Dashy.Core.Platform;
+using Dashy.Core.Prompter;
 using Dashy.Core.Settings;
 using Dashy.Desktop.Shell;
 
@@ -51,6 +53,9 @@ internal sealed partial class SettingsWindow : Window
         SignInButton.Click += (_, _) => ToggleSignIn();
         SaveButton.Click += (_, _) => Connect();
         DisconnectButton.Click += (_, _) => Report(_calendar.Disconnect());
+        FillPrompter();
+        FillCaptions();
+        _session.Changed += OnSettingsChanged;
         _signIn.Changed += OnSignInChanged;
         _calendar.Changed += OnCalendarChanged;
         Report(calendar.IsConnected ? null : signIn.Problem);
@@ -67,10 +72,52 @@ internal sealed partial class SettingsWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _session.Changed -= OnSettingsChanged;
         _signIn.Changed -= OnSignInChanged;
         _calendar.Changed -= OnCalendarChanged;
         base.OnClosed(e);
     }
+
+    private void FillPrompter()
+    {
+        var now = _session.Current.Prompter;
+        PaceRow.Set(Strings.PrompterSpeed, Strings.PrompterPace, PrompterSettings.SlowestPace, PrompterSettings.FastestPace, PrompterSettings.PaceStep, now.Pace, v => Change(p => p with { Pace = v }));
+        TextSizeRow.Set(Strings.PrompterTextSize, "{0}", PrompterSettings.SmallestText, PrompterSettings.LargestText, 2, now.TextSize, v => Change(p => p with { TextSize = v }));
+        LinesRow.Set(Strings.PrompterLines, "{0}", PrompterSettings.FewestLines, PrompterSettings.MostLines, 1, now.Lines, v => Change(p => p with { Lines = v }));
+        CountdownRow.Set(Strings.PrompterWait, Strings.PrompterSeconds, 0, PrompterSettings.LongestCountdown, 1, now.Countdown, v => Change(p => p with { Countdown = v }));
+        Tie(MarkBox, now.MarksWord, (p, v) => p with { MarksWord = v });
+        Tie(CenterBox, now.IsCentered, (p, v) => p with { IsCentered = v });
+        Tie(MirrorBox, now.IsMirrored, (p, v) => p with { IsMirrored = v });
+        Tie(PrivateBox, now.IsPrivate, (p, v) => p with { IsPrivate = v });
+        PrivateBox.IsVisible = OperatingSystem.IsMacOS(); // Linux has nothing like it.
+
+        void Change(Func<PrompterSettings, PrompterSettings> change) => Report(_session.ChangePrompter(change));
+
+        void Tie(CheckBox box, bool value, Func<PrompterSettings, bool, PrompterSettings> change)
+        {
+            box.IsChecked = value;
+            box.Click += (_, _) => Change(p => change(p, box.IsChecked == true));
+        }
+    }
+
+    private void FillCaptions()
+    {
+        var now = _session.Current.Captions;
+        LanguageBox.ItemsSource = SpeechLanguage.All.Select(l => l.Name).Prepend(Texts.CaptionSameLanguage).ToList();
+        LanguageBox.SelectedIndex = SpeechLanguage.All.Select(l => l.Code).Prepend(null).ToList().IndexOf(now.Language);
+        ModelBox.ItemsSource = new[] { Strings.CaptionFast, Strings.CaptionAccurate };
+        ModelBox.SelectedIndex = (int)now.Model;
+        MicrophoneBox.IsChecked = now.HearsMicrophone;
+
+        LanguageBox.SelectionChanged += (_, _) => Change(c => c with { Language = LanguageBox.SelectedIndex > 0 ? SpeechLanguage.All[LanguageBox.SelectedIndex - 1].Code : null });
+        ModelBox.SelectionChanged += (_, _) => Change(c => c with { Model = (SpeechModelKind)ModelBox.SelectedIndex });
+        MicrophoneBox.Click += (_, _) => Change(c => c with { HearsMicrophone = MicrophoneBox.IsChecked == true });
+
+        void Change(Func<CaptionSettings, CaptionSettings> change) => Report(_session.ChangeCaptions(change));
+    }
+
+    /// <summary>The speed also changes in the notch, while reading.</summary>
+    private void OnSettingsChanged(object? sender, EventArgs e) => PaceRow.Show(_session.Current.Prompter.Pace);
 
     private void FillMonitors(IReadOnlyList<MonitorInfo> monitors)
     {

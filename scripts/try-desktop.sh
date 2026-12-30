@@ -83,6 +83,20 @@ else
   top=10
 fi
 
+# Plays a sound and sees if Dashy hears it. macOS asks a person first, so there it only gets ready to listen.
+try_sound() {
+  local tests="SoundTests"
+  if [ "$(uname -s)" = "Darwin" ]; then
+    tests="SoundTests.Gets_ready"
+  else
+    command -v pactl > /dev/null && command -v pulseaudio > /dev/null || sudo apt-get install -y -qq pulseaudio pulseaudio-utils > /dev/null
+    pulseaudio --start --exit-idle-time=-1
+    pactl load-module module-null-sink sink_name=dashy_test > /dev/null
+    pactl set-default-sink dashy_test
+  fi
+  DASHY_TRY_SOUND=1 "${DASHY_DOTNET:-dotnet}" test "$here/../tests/Dashy.Desktop.Tests" --nologo --filter "FullyQualifiedName~$tests" || fail "It does not hear the computer."
+}
+
 [ ! -e "$app" ] || fail "There is already an installation in $app."
 install
 [ -x "$program" ] || fail "The program is not there."
@@ -120,13 +134,26 @@ if [ "$(uname -s)" = "Linux" ]; then
   xdotool mousemove 412 166 click 1
   sleep 1
   picture 4-calendar
+  # A text, read from the notch.
+  xdotool mousemove 481 166 click 1
+  sleep 1
+  xdotool mousemove 730 110 click 1
+  sleep 1
+  xdotool type "Good morning, everyone. Thank you for coming today."
+  sleep 1
+  xdotool mousemove 888 166 click 1
+  sleep 5
+  picture 5-teleprompter
+  xdotool mousemove 924 165 click 1
+  sleep 1
+  grep -q "Good morning" "$DASHY_DATA_FOLDER/prompter.json" || fail "The text was not saved."
   xdotool mousemove 640 600
   sleep 2
-  picture 5-closed-again
+  picture 6-closed-again
   # Some small desktops have no transparent windows.
   kill $compositor
   sleep 2
-  picture 6-no-transparency
+  picture 7-no-transparency
 fi
 
 kill -0 $pid || fail "It closed while in use."
@@ -158,4 +185,5 @@ fi
 [ ! -e "$app.old" ] || fail "The update left the old version behind."
 uninstall
 [ ! -e "$app" ] || fail "It was not removed."
+if [ -z "$package" ]; then try_sound; fi
 echo "All good."

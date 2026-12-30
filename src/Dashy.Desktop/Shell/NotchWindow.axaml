@@ -37,6 +37,8 @@
       <TextBlock x:Name="ClockText" Classes="fades" Margin="28,0" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" />
       <ContentControl x:Name="ActivityArea" Classes="fades" Height="32" Margin="28,0" VerticalAlignment="Top" VerticalContentAlignment="Center" IsHitTestVisible="False" Opacity="0" />
       <panel:PanelView x:Name="PanelArea" Classes="fades" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" />
+      <ContentControl x:Name="StageArea" Classes="fades" HorizontalAlignment="Center" VerticalAlignment="Top" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                      IsHitTestVisible="False" Opacity="0" />
     </Panel>
   </shell:NotchBody>
 </Window>

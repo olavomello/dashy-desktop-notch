@@ -30,24 +30,21 @@ internal sealed partial class PrompterView : UserControl
 
     public event EventHandler? ListenRequested;
 
-    public string Text
+    public void Show(PrompterSession session)
     {
-        get => ScriptBox.Text;
-        set => ScriptBox.Text = value;
-    }
+        if (ScriptBox.Text != session.Text)
+        {
+            ScriptBox.Text = session.Text;
+        }
 
-    public void Show(Script script, int pace)
-    {
+        var script = session.Script;
         var isEmpty = script.Words.Count == 0;
         Hint.Visibility = ScriptBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         ClearButton.Visibility = ScriptBox.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         StartButton.IsEnabled = !isEmpty;
         LengthText.Text = isEmpty ? "" : string.Format(
-            CultureInfo.InvariantCulture, Strings.PrompterLength, script.Words.Count, PrompterStage.Clock(script.TimeAt(pace)));
+            CultureInfo.InvariantCulture, Strings.PrompterLength, script.Words.Count, StageLayout.Clock(script.TimeAt(session.Settings.Pace)));
+        (ListenButton.Content, ListenButton.ToolTip) = (session.ListenAction, Strings.ListenHint);
+        Note.Text = session.Note;
     }
-
-    /// <param name="action">What the button for captions does now.</param>
-    public void ShowListening(string action, string hint) => (ListenButton.Content, ListenButton.ToolTip) = (action, hint);
-
-    public void ShowNote(string? note) => Note.Text = note;
 }

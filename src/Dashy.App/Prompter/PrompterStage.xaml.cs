@@ -13,8 +13,6 @@ namespace Dashy.App.Prompter;
 /// <summary>The script while it is read: the word of the moment always on the same line, close to the camera.</summary>
 internal sealed partial class PrompterStage : UserControl
 {
-    public const double LineRatio = 1.4;
-    private const double Frame = 63;
     private const double MarkPadding = 3;
     private const int WordsPerTurn = 6;
     private static readonly TimeSpan ScrollTime = TimeSpan.FromMilliseconds(350);
@@ -47,51 +45,50 @@ internal sealed partial class PrompterStage : UserControl
 
     /// <summary>What the notch needs to show the chosen number of lines.</summary>
     public static Size SizeFor(PrompterSettings settings) =>
-        new(WidthFor(settings), Math.Ceiling(settings.Lines * settings.TextSize * LineRatio) + Frame);
+        new(StageLayout.WidthFor(settings), StageLayout.ScriptHeightFor(settings));
 
-    public static double WidthFor(PrompterSettings settings) => Math.Clamp(440 + (settings.TextSize * 12), 640, 800);
-
-    public static string Clock(TimeSpan time) => $"{(int)time.TotalMinutes}:{time.Seconds.ToString("00", CultureInfo.InvariantCulture)}";
-
-    public void Start(ScriptReading reading, PrompterSettings settings)
+    /// <summary>Follows a reading, or nothing. Changes made in the settings show at once.</summary>
+    public void Show(ScriptReading? reading, PrompterSettings settings)
     {
-        _reading = reading;
-        Write(reading.Script);
-        Apply(settings);
-        _timer.Start();
-    }
-
-    public void Stop()
-    {
-        _timer.Stop();
-        _reading = null;
-    }
-
-    /// <summary>Changes made in the settings show at once.</summary>
-    public void Apply(PrompterSettings settings)
-    {
-        if (_reading is null)
+        if (reading == _reading && settings == _settings)
         {
             return;
         }
 
-        _settings = settings;
-        _reading.Pace = settings.Pace;
-        PaceText.Text = string.Format(CultureInfo.InvariantCulture, Strings.PrompterPace, settings.Pace);
-        SlowerButton.IsEnabled = settings.Pace > PrompterSettings.SlowestPace;
-        FasterButton.IsEnabled = settings.Pace < PrompterSettings.FastestPace;
-        ScriptText.TextAlignment = settings.IsCentered ? TextAlignment.Center : TextAlignment.Left;
-        (ScriptText.FontSize, MarkText.FontSize) = (settings.TextSize, settings.TextSize);
-        (ScriptText.LineHeight, MarkText.LineHeight) = (settings.TextSize * LineRatio, settings.TextSize * LineRatio);
-        Screen.RenderTransform = settings.IsMirrored ? new ScaleTransform(-1, 1) : Transform.Identity;
-        Mark.Visibility = settings.MarksWord ? Visibility.Visible : Visibility.Hidden;
-        Relayout();
+        var isNew = reading != _reading;
+        (_reading, _settings) = (reading, settings);
+        _timer.IsEnabled = reading is not null;
+        if (reading is null)
+        {
+            return;
+        }
+
+        if (isNew)
+        {
+            Write(reading.Script);
+        }
+
+        Apply(reading, settings);
     }
 
     public void Toggle()
     {
         _reading?.Toggle();
         Follow();
+    }
+
+    private void Apply(ScriptReading reading, PrompterSettings settings)
+    {
+        reading.Pace = settings.Pace;
+        PaceText.Text = string.Format(CultureInfo.InvariantCulture, Strings.PrompterPace, settings.Pace);
+        SlowerButton.IsEnabled = settings.Pace > PrompterSettings.SlowestPace;
+        FasterButton.IsEnabled = settings.Pace < PrompterSettings.FastestPace;
+        ScriptText.TextAlignment = settings.IsCentered ? TextAlignment.Center : TextAlignment.Left;
+        (ScriptText.FontSize, MarkText.FontSize) = (settings.TextSize, settings.TextSize);
+        (ScriptText.LineHeight, MarkText.LineHeight) = (settings.TextSize * StageLayout.LineRatio, settings.TextSize * StageLayout.LineRatio);
+        Screen.RenderTransform = settings.IsMirrored ? new ScaleTransform(-1, 1) : Transform.Identity;
+        Mark.Visibility = settings.MarksWord ? Visibility.Visible : Visibility.Hidden;
+        Relayout();
     }
 
     private void GoTo(int word)
@@ -145,7 +142,7 @@ internal sealed partial class PrompterStage : UserControl
         {
             ReadingStep.CountingDown => string.Format(CultureInfo.InvariantCulture, Strings.PrompterCountdown, reading.SecondsToStart),
             ReadingStep.Finished => Strings.PrompterFinished,
-            _ => string.Format(CultureInfo.InvariantCulture, Strings.PrompterLeft, Clock(reading.Left)),
+            _ => string.Format(CultureInfo.InvariantCulture, Strings.PrompterLeft, StageLayout.Clock(reading.Left)),
         };
         var isMoving = reading.Step is ReadingStep.Reading or ReadingStep.CountingDown;
         ToggleButton.Content = isMoving ? "\uE769" : "\uE768";
@@ -170,7 +167,7 @@ internal sealed partial class PrompterStage : UserControl
         _shownWord = word;
         MarkText.Text = _reading.Script.Words[word].Text;
         Canvas.SetLeft(Mark, place.X - MarkPadding);
-        var line = _settings.TextSize * LineRatio;
+        var line = _settings.TextSize * StageLayout.LineRatio;
         var top = Math.Floor((place.Y / line) + 0.1) * line;
         Canvas.SetTop(Mark, top);
         ScrollTo(top - (_settings.Lines > PrompterSettings.FewestLines ? line : 0));

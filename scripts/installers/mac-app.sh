@@ -21,6 +21,8 @@ make_mac_app() { # <repository> <folder .app>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSAudioCaptureUsageDescription</key><string>Dashy turns what is said on this Mac into captions, on the Mac itself. Nothing is recorded or sent.</string>
+  <key>NSMicrophoneUsageDescription</key><string>Dashy turns what you say into captions, on the Mac itself. Nothing is recorded or sent.</string>
 </dict>
 </plist>
 PLIST

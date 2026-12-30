@@ -37,7 +37,7 @@ public sealed class PrompterModuleTests : IDisposable
         module.Start();
         Assert.Null(module.Stage);
 
-        View(module).Text = "Good morning, everyone.";
+        Script(module).Text = "Good morning, everyone.";
         var isKeyboardFree = false;
         module.Finished += (_, _) => isKeyboardFree = true;
         module.Start();
@@ -54,18 +54,18 @@ public sealed class PrompterModuleTests : IDisposable
     {
         using (var module = NewModule())
         {
-            View(module).Text = "Good morning, everyone.";
+            Script(module).Text = "Good morning, everyone.";
         }
 
         using var next = NewModule();
-        Assert.Equal("Good morning, everyone.", View(next).Text);
+        Assert.Equal("Good morning, everyone.", Script(next).Text);
     });
 
     [Fact]
     public void Changes_in_the_settings_show_while_reading() => OnWindowThread(() =>
     {
         using var module = NewModule();
-        View(module).Text = "Good morning, everyone.";
+        Script(module).Text = "Good morning, everyone.";
         module.Start();
         var before = module.Stage!;
 
@@ -79,7 +79,7 @@ public sealed class PrompterModuleTests : IDisposable
     public void The_speed_chosen_while_reading_is_kept_in_the_settings() => OnWindowThread(() =>
     {
         using var module = NewModule();
-        View(module).Text = "Good morning, everyone.";
+        Script(module).Text = "Good morning, everyone.";
         module.Start();
         var faster = (Button)((PrompterStage)module.Stage!.View).FindName("FasterButton");
         var before = _session.Current.Prompter.Pace;
@@ -99,11 +99,11 @@ public sealed class PrompterModuleTests : IDisposable
         var path = Path.Combine(_folder, name);
         await File.WriteAllTextAsync(path, content);
         using var module = NewModule();
-        View(module).Text = "before";
+        Script(module).Text = "before";
 
         await module.OpenAsync(path);
 
-        Assert.Equal(expected, View(module).Text.Trim());
+        Assert.Equal(expected, Script(module).Text.Trim());
         Assert.Equal(note ?? "", ((TextBlock)View(module).FindName("Note")).Text);
     });
 
@@ -137,6 +137,8 @@ public sealed class PrompterModuleTests : IDisposable
     }
 
     private static PrompterView View(PrompterModule module) => (PrompterView)module.View;
+
+    private static TextBox Script(PrompterModule module) => (TextBox)View(module).FindName("ScriptBox");
 
     private PrompterModule NewModule()
     {

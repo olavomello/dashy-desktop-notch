@@ -20,6 +20,7 @@
   <ItemGroup>
     <Compile Include="..\Dashy.App\Strings.cs" Link="Shared\Strings.cs" />
     <Compile Include="..\Dashy.App\Hosting\*.cs" Exclude="..\Dashy.App\Hosting\NotchHost.cs" Link="Shared\%(Filename)%(Extension)" />
+    <Compile Include="..\Dashy.App\Captions\Listen*.cs;..\Dashy.App\Captions\SpeechModels.cs;..\Dashy.App\Prompter\PrompterSession.cs;..\Dashy.App\Prompter\StageLayout.cs" Link="Shared\%(Filename)%(Extension)" />
     <Compile Include="..\Dashy.App\Modules\ClockFormat.cs;..\Dashy.App\Modules\EventText.cs;..\Dashy.App\Modules\FocusText.cs" Link="Shared\%(Filename)%(Extension)" />
     <Compile Include="..\Dashy.App\Shell\Browser.cs" Link="Shared\Browser.cs" />
     <AvaloniaResource Include="..\Dashy.App\Dashy.ico" Link="Assets\Dashy.ico" />
@@ -35,5 +36,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Dashy.Core\Dashy.Core.csproj" />
+    <ProjectReference Include="..\Dashy.Speech\Dashy.Speech.csproj" />
   </ItemGroup>
+  <Import Project="..\Dashy.Speech\OneSystem.targets" />
 </Project>
