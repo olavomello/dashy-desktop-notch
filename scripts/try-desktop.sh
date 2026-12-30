@@ -86,12 +86,12 @@ fi
 # Plays a sound and sees if Dashy hears it.
 try_sound() {
   if [ "$(uname -s)" = "Linux" ]; then
-    command -v pactl > /dev/null && command -v pulseaudio > /dev/null || sudo apt-get install -y -qq pulseaudio pulseaudio-utils > /dev/null
+    command -v pactl > /dev/null && command -v pulseaudio > /dev/null || sudo apt-get install -y -qq pulseaudio pulseaudio-utils espeak-ng > /dev/null
     pulseaudio --start --exit-idle-time=-1
     pactl load-module module-null-sink sink_name=dashy_test > /dev/null
     pactl set-default-sink dashy_test
   fi
-  DASHY_TRY_SOUND=1 "${DASHY_DOTNET:-dotnet}" test "$here/../tests/Dashy.Desktop.Tests" --nologo --filter "FullyQualifiedName~SoundTests" || fail "It does not hear the computer."
+  DASHY_TRY_SOUND=all "${DASHY_DOTNET:-dotnet}" test "$here/../tests/Dashy.Desktop.Tests" --nologo --filter "FullyQualifiedName~SoundTests" || fail "It does not hear the computer."
 }
 
 [ ! -e "$app" ] || fail "There is already an installation in $app."
