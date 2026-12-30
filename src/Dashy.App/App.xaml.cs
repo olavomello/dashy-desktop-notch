@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.IO;
 using System.Net.Http;
 using System.Windows;
 using System.Windows.Threading;
 using Dashy.App.Agents;
+using Dashy.App.Captions;
 using Dashy.App.Clips;
 using Dashy.App.Hosting;
 using Dashy.App.Modules;
@@ -12,6 +14,7 @@ using Dashy.App.Settings;
 using Dashy.App.Shell;
 using Dashy.App.Spotify;
 using Dashy.App.Themes;
+using Dashy.Core.Captions;
 using Dashy.Core.Clips;
 using Dashy.Core.Media;
 using Dashy.Core.Focus;
@@ -19,8 +22,10 @@ using Dashy.Core.Prompter;
 using Dashy.Core.Settings;
 using Dashy.Core.Shelf;
 using Dashy.Core.Storage;
+using Dashy.Speech;
 using Dashy.Windows;
 using Dashy.Windows.Agents;
+using Dashy.Windows.Audio;
 
 namespace Dashy.App;
 
@@ -187,13 +192,26 @@ public sealed partial class App : Application, IDisposable
             Own(new CalendarModule(calendar, log)),
             Own(new ShelfModule(DataFileFor<ShelfData>("shelf.json", Strings.Shelf, data => data.Sanitize()))),
             Own(new ClipboardModule(session, new PinnedClips(new SecretStore(Path.Combine(folder, "pinned.dat"), "Dashy.Clipboard")), log, tray.Warn)),
-            Own(new PrompterModule(DataFileFor<PrompterData>("prompter.json", Strings.Prompter, data => data.Sanitize()), session, time, log)),
+            Own(new PrompterModule(DataFileFor<PrompterData>("prompter.json", Strings.Prompter, data => data.Sanitize()), session, CreateListening(time, log), time, log)),
             Own(new AgentsModule(AgentPipe.NameFor(folder), agents, new AgentUsage(folder, time).ReadAsync, new AgentChat(folder).AskAsync, time, log)),
         ];
 
         DataFile<T> DataFileFor<T>(string file, string name, Func<T, T> sanitize)
             where T : class, new() =>
             new(new JsonStore<T>(Path.Combine(folder, file), time, sanitize), name, log, tray.Warn);
+    }
+
+    private ListenSession CreateListening(TimeProvider time, ErrorLog log)
+    {
+        var models = Own(new SpeechModels(new HttpClientHandler { UseCookies = false }, Path.Combine(Path.GetDirectoryName(UpdateSession.DefaultFolder)!, "Speech")));
+        return Own(new ListenSession(models, new ListenParts(OpenReader, OpenSound), time, log));
+
+        ISpeechReader OpenReader(CaptionSettings settings) => new WhisperReader(
+            models.PathOf(SpeechModel.Of(settings.Model)), models.PathOf(SpeechModel.Voice), settings.LanguageOr(CultureInfo.CurrentUICulture));
+
+        ISoundSource OpenSound(CaptionSettings settings) => settings.HearsMicrophone
+            ? new SoundMixer([SoundCapture.OfComputer(time), SoundCapture.OfMicrophone(time)])
+            : SoundCapture.OfComputer(time);
     }
 
     private static string? ProblemWith(LoadStatus status) => status switch

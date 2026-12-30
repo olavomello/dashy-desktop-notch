@@ -13,7 +13,7 @@ namespace Dashy.App.Prompter;
 /// <summary>The script while it is read: the word of the moment always on the same line, close to the camera.</summary>
 internal sealed partial class PrompterStage : UserControl
 {
-    private const double LineRatio = 1.4;
+    public const double LineRatio = 1.4;
     private const double Frame = 63;
     private const double MarkPadding = 3;
     private const int WordsPerTurn = 6;
@@ -47,7 +47,9 @@ internal sealed partial class PrompterStage : UserControl
 
     /// <summary>What the notch needs to show the chosen number of lines.</summary>
     public static Size SizeFor(PrompterSettings settings) =>
-        new(Math.Clamp(440 + (settings.TextSize * 12), 640, 800), Math.Ceiling(settings.Lines * settings.TextSize * LineRatio) + Frame);
+        new(WidthFor(settings), Math.Ceiling(settings.Lines * settings.TextSize * LineRatio) + Frame);
+
+    public static double WidthFor(PrompterSettings settings) => Math.Clamp(440 + (settings.TextSize * 12), 640, 800);
 
     public static string Clock(TimeSpan time) => $"{(int)time.TotalMinutes}:{time.Seconds.ToString("00", CultureInfo.InvariantCulture)}";
 

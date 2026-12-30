@@ -118,6 +118,17 @@
               </StackPanel>
             </StackPanel>
           </Border>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource CardTitle}" Text="{x:Static app:Strings.Listen}" />
+              <Label Padding="0,0,0,6" Content="{x:Static app:Strings.CaptionLanguage}" Target="{Binding ElementName=LanguageBox}" />
+              <ComboBox x:Name="LanguageBox" HorizontalAlignment="Stretch" />
+              <Label Margin="0,14,0,0" Padding="0,0,0,6" Content="{x:Static app:Strings.CaptionModel}" Target="{Binding ElementName=ModelBox}" />
+              <ComboBox x:Name="ModelBox" HorizontalAlignment="Stretch" />
+              <CheckBox x:Name="MicrophoneBox" Margin="0,12,0,0" Content="{x:Static app:Strings.CaptionMicrophone}" />
+              <TextBlock Style="{StaticResource Quiet}" Margin="0,8,0,0" Text="{x:Static app:Strings.CaptionPrivacy}" />
+            </StackPanel>
+          </Border>
         </StackPanel>
         <StackPanel Grid.Column="2">
           <Border Style="{StaticResource Card}">

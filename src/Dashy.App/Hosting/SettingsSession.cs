@@ -1,5 +1,6 @@
 using System.IO;
 using System.Security;
+using Dashy.Core.Captions;
 using Dashy.Core.Platform;
 using Dashy.Core.Prompter;
 using Dashy.Core.Settings;
@@ -30,6 +31,8 @@ internal sealed class SettingsSession(
 
     /// <summary>Keeps it within what the teleprompter can do.</summary>
     public string? ChangePrompter(Func<PrompterSettings, PrompterSettings> change) => Apply(Current with { Prompter = change(Current.Prompter).Sanitize() });
+
+    public string? ChangeCaptions(Func<CaptionSettings, CaptionSettings> change) => Apply(Current with { Captions = change(Current.Captions).Sanitize() });
 
     public string? ChangeShortcut(Shortcut shortcut)
     {

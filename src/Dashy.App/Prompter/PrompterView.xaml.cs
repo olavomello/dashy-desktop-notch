@@ -16,6 +16,7 @@ internal sealed partial class PrompterView : UserControl
         ClearButton.Click += (_, _) => ScriptBox.Clear();
         OpenButton.Click += (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty);
         SettingsButton.Click += (_, _) => SettingsRequested?.Invoke(this, EventArgs.Empty);
+        ListenButton.Click += (_, _) => ListenRequested?.Invoke(this, EventArgs.Empty);
         StartButton.Click += (_, _) => StartRequested?.Invoke(this, EventArgs.Empty);
     }
 
@@ -26,6 +27,8 @@ internal sealed partial class PrompterView : UserControl
     public event EventHandler? SettingsRequested;
 
     public event EventHandler? StartRequested;
+
+    public event EventHandler? ListenRequested;
 
     public string Text
     {
@@ -42,6 +45,9 @@ internal sealed partial class PrompterView : UserControl
         LengthText.Text = isEmpty ? "" : string.Format(
             CultureInfo.InvariantCulture, Strings.PrompterLength, script.Words.Count, PrompterStage.Clock(script.TimeAt(pace)));
     }
+
+    /// <param name="action">What the button for captions does now.</param>
+    public void ShowListening(string action, string hint) => (ListenButton.Content, ListenButton.ToolTip) = (action, hint);
 
     public void ShowNote(string? note) => Note.Text = note;
 }

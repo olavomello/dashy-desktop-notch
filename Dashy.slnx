@@ -4,6 +4,7 @@
     <Project Path="src/Dashy.Core/Dashy.Core.csproj" />
     <Project Path="src/Dashy.Desktop/Dashy.Desktop.csproj" />
     <Project Path="src/Dashy.Hook/Dashy.Hook.csproj" />
+    <Project Path="src/Dashy.Speech/Dashy.Speech.csproj" />
     <Project Path="src/Dashy.Windows/Dashy.Windows.csproj" />
   </Folder>
   <Folder Name="/tests/">

@@ -5,6 +5,7 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 
 ## [Unreleased]
 ### Added
+- Listen: live captions of what is said on this computer, such as a meeting, made on the computer itself with Whisper. Nothing is recorded or sent. The voice model is downloaded the first time.
 - Teleprompter: write, paste or drop a text or Word file and read it from the notch, under the camera. The word to say is marked, and you choose the speed, the text size, the lines, a countdown and more. It can stay out of shared screens and recordings.
 - A way to report an answer that is not appropriate, next to the answer.
 - The version of Dashy, at the end of the settings.

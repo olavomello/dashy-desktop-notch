@@ -7,6 +7,7 @@ using Dashy.App.Hosting;
 using Dashy.App.Shell;
 using Dashy.Core.Agents;
 using Dashy.Core.Calendar;
+using Dashy.Core.Captions;
 using Dashy.Core.Platform;
 using Dashy.Core.Prompter;
 using Dashy.Core.Settings;
@@ -65,6 +66,7 @@ internal sealed partial class SettingsWindow : Window
         StartupBox.Click += OnStartupClicked;
         ShortcutBox.PreviewKeyDown += OnShortcutKeyDown;
         FillPrompter();
+        FillCaptions();
         _session.Changed += OnSettingsChanged;
         Report(calendar.IsConnected ? null : _signIn.Problem);
     }
@@ -100,6 +102,22 @@ internal sealed partial class SettingsWindow : Window
             box.IsChecked = value;
             box.Click += (_, _) => Change(p => change(p, box.IsChecked == true));
         }
+    }
+
+    private void FillCaptions()
+    {
+        var now = _session.Current.Captions;
+        LanguageBox.ItemsSource = SpeechLanguage.All.Select(l => l.Name).Prepend(Strings.CaptionSameLanguage).ToList();
+        LanguageBox.SelectedIndex = SpeechLanguage.All.Select(l => l.Code).Prepend(null).ToList().IndexOf(now.Language);
+        ModelBox.ItemsSource = new[] { Strings.CaptionFast, Strings.CaptionAccurate };
+        ModelBox.SelectedIndex = (int)now.Model;
+        MicrophoneBox.IsChecked = now.HearsMicrophone;
+
+        LanguageBox.SelectionChanged += (_, _) => Change(c => c with { Language = LanguageBox.SelectedIndex > 0 ? SpeechLanguage.All[LanguageBox.SelectedIndex - 1].Code : null });
+        ModelBox.SelectionChanged += (_, _) => Change(c => c with { Model = (SpeechModelKind)ModelBox.SelectedIndex });
+        MicrophoneBox.Click += (_, _) => Change(c => c with { HearsMicrophone = MicrophoneBox.IsChecked == true });
+
+        void Change(Func<CaptionSettings, CaptionSettings> change) => Report(_session.ChangeCaptions(change));
     }
 
     /// <summary>The speed also changes in the notch, while reading.</summary>
