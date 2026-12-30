@@ -60,12 +60,14 @@ They have a first test version, with part of the cards:
 | | Windows | macOS and Linux |
 |---|---|---|
 | Clock, focus and tasks, calendar, file shelf, themes | Yes | Yes |
-| Music, clipboard, teleprompter, captions, agents | Yes | Not yet |
+| Teleprompter and Listen, the live captions | Yes | From the next version |
+| Teleprompter out of shared screens | Yes | Only on macOS, and some programs may still show it |
+| Music, clipboard, agents | Yes | Not yet |
 | Global shortcut | Yes | Not yet |
 | Strip over maximized windows, hiding under fullscreen ones | Yes | Not yet |
 | Keeps the keyboard in the app you are using | Yes | No, a click on the notch takes it |
 
-Every change is built, installed and opened on macOS and on Linux with X11 by the automated checks. It has not been used day to day on them yet, and on some Wayland desktops the notch may not stay at the top. Please [report what goes wrong](https://github.com/olavomello/dashy-desktop-notch/issues).
+Every change is built, installed and opened on macOS and on Linux with X11 by the automated checks. Listen needs macOS 14.2 or later, which asks for your permission, and PulseAudio or PipeWire on Linux. It was not tried yet on a real Mac. Dashy has not been used day to day on them yet, and on some Wayland desktops the notch may not stay at the top. Please [report what goes wrong](https://github.com/olavomello/dashy-desktop-notch/issues).
 
 <a id="build-it-yourself"></a>
 <details>
