@@ -1,0 +1,39 @@
+<UserControl x:Class="Dashy.App.Prompter.PrompterStage"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Dashy.App">
+  <DockPanel Margin="44,12,44,8">
+    <StackPanel DockPanel.Dock="Bottom">
+      <Border Height="3" Margin="0,8,0,4" Background="{DynamicResource Raised}" CornerRadius="1.5">
+        <Border x:Name="Bar" HorizontalAlignment="Left" Background="{DynamicResource Accent}" CornerRadius="1.5" />
+      </Border>
+      <Grid Height="28">
+        <TextBlock x:Name="LeftText" HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" />
+        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+          <Button x:Name="RestartButton" Style="{DynamicResource IconButton}" Content="&#xE72C;" ToolTip="{x:Static app:Strings.PrompterRestart}"
+                  AutomationProperties.Name="{x:Static app:Strings.PrompterRestart}" />
+          <Button x:Name="SlowerButton" Style="{DynamicResource IconButton}" Content="&#xE738;" ToolTip="{x:Static app:Strings.PrompterSlower}"
+                  AutomationProperties.Name="{x:Static app:Strings.PrompterSlower}" />
+          <TextBlock x:Name="PaceText" MinWidth="62" VerticalAlignment="Center" FontSize="12" TextAlignment="Center" />
+          <Button x:Name="FasterButton" Style="{DynamicResource IconButton}" Content="&#xE710;" ToolTip="{x:Static app:Strings.PrompterFaster}"
+                  AutomationProperties.Name="{x:Static app:Strings.PrompterFaster}" />
+          <Button x:Name="ToggleButton" Style="{DynamicResource IconButton}" />
+        </StackPanel>
+        <Button x:Name="EndButton" Height="24" HorizontalAlignment="Right" Style="{DynamicResource TextButton}" Content="{x:Static app:Strings.PrompterEnd}" />
+      </Grid>
+    </StackPanel>
+    <Canvas x:Name="Screen" Background="Transparent" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
+      <Canvas x:Name="Page">
+        <Canvas.RenderTransform>
+          <TranslateTransform x:Name="Scroll" />
+        </Canvas.RenderTransform>
+        <TextBlock x:Name="ScriptText" Width="{Binding ActualWidth, ElementName=Screen}" Padding="6,0" Cursor="Hand" FontWeight="SemiBold" LineStackingStrategy="BlockLineHeight"
+                   TextWrapping="Wrap" ToolTip="{x:Static app:Strings.PrompterJump}" ToolTipService.InitialShowDelay="1500" />
+        <Border x:Name="Mark" Padding="3,0" Background="{DynamicResource Accent}" CornerRadius="4" IsHitTestVisible="False">
+          <TextBlock x:Name="MarkText" FontWeight="SemiBold" Foreground="{DynamicResource OnAccent}" LineStackingStrategy="BlockLineHeight" />
+        </Border>
+      </Canvas>
+    </Canvas>
+  </DockPanel>
+</UserControl>

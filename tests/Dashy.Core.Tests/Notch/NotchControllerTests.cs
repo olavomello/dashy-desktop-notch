@@ -30,6 +30,23 @@ public sealed class NotchControllerTests : IDisposable
     }
 
     [Fact]
+    public void Presenting_stays_over_everything_and_closes_at_the_end()
+    {
+        OpenByPointer();
+        _controller.SetPresenting(true);
+        _controller.PointerLeft();
+        _controller.SetCoverage(WindowCoverage.Fullscreen);
+        _controller.SetAlert(true);
+        _time.Advance(1000);
+        Assert.Equal(NotchState.Presenting, _controller.State);
+
+        _controller.SetAlert(false);
+        _controller.SetCoverage(WindowCoverage.None);
+        _controller.SetPresenting(false);
+        Assert.Equal(NotchState.Rest, _controller.State);
+    }
+
+    [Fact]
     public void An_alert_opens_it_until_the_user_visits_it()
     {
         _controller.SetAlert(true);

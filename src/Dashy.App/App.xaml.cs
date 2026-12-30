@@ -7,6 +7,7 @@ using Dashy.App.Clips;
 using Dashy.App.Hosting;
 using Dashy.App.Modules;
 using Dashy.App.Panel;
+using Dashy.App.Prompter;
 using Dashy.App.Settings;
 using Dashy.App.Shell;
 using Dashy.App.Spotify;
@@ -14,6 +15,7 @@ using Dashy.App.Themes;
 using Dashy.Core.Clips;
 using Dashy.Core.Media;
 using Dashy.Core.Focus;
+using Dashy.Core.Prompter;
 using Dashy.Core.Settings;
 using Dashy.Core.Shelf;
 using Dashy.Core.Storage;
@@ -128,6 +130,7 @@ public sealed partial class App : Application, IDisposable
 
         tray.SettingsRequested += (_, _) => ShowSettings();
         modules.OfType<CalendarModule>().Single().ConnectRequested += (_, _) => ShowSettings();
+        modules.OfType<PrompterModule>().Single().SettingsRequested += (_, _) => ShowSettings();
         modules.OfType<AgentsModule>().Single().ConnectRequested += (_, _) => ShowSettings();
         tray.ExitRequested += (_, _) => Shutdown();
         tray.StartupToggled += (_, _) => WarnIf(tray, session.SetStartup(!session.IsStartupEnabled));
@@ -184,6 +187,7 @@ public sealed partial class App : Application, IDisposable
             Own(new CalendarModule(calendar, log)),
             Own(new ShelfModule(DataFileFor<ShelfData>("shelf.json", Strings.Shelf, data => data.Sanitize()))),
             Own(new ClipboardModule(session, new PinnedClips(new SecretStore(Path.Combine(folder, "pinned.dat"), "Dashy.Clipboard")), log, tray.Warn)),
+            Own(new PrompterModule(DataFileFor<PrompterData>("prompter.json", Strings.Prompter, data => data.Sanitize()), session, time, log)),
             Own(new AgentsModule(AgentPipe.NameFor(folder), agents, new AgentUsage(folder, time).ReadAsync, new AgentChat(folder).AskAsync, time, log)),
         ];
 

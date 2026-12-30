@@ -1,6 +1,7 @@
 using System.IO;
 using System.Security;
 using Dashy.Core.Platform;
+using Dashy.Core.Prompter;
 using Dashy.Core.Settings;
 
 namespace Dashy.App.Hosting;
@@ -26,6 +27,9 @@ internal sealed class SettingsSession(
     public string? ChooseTheme(CardTheme theme) => Apply(Current with { Theme = theme });
 
     public string? SetKeepsCopies(bool isKeeping) => Apply(Current with { KeepsCopies = isKeeping });
+
+    /// <summary>Keeps it within what the teleprompter can do.</summary>
+    public string? ChangePrompter(Func<PrompterSettings, PrompterSettings> change) => Apply(Current with { Prompter = change(Current.Prompter).Sanitize() });
 
     public string? ChangeShortcut(Shortcut shortcut)
     {

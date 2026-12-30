@@ -24,6 +24,7 @@
                  FontWeight="SemiBold" />
       <ContentControl x:Name="Activity" Height="32" Margin="24,0" VerticalAlignment="Top" Focusable="False" />
       <panel:PanelView x:Name="Panel" VerticalAlignment="Center" />
+      <ContentControl x:Name="Stage" Focusable="False" />
     </Grid>
   </shell:NotchBody>
 </Window>

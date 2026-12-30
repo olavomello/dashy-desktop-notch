@@ -24,6 +24,9 @@ internal sealed partial class PanelView : UserControl
         }
     }
 
+    /// <summary>The module in view. Null when there is none.</summary>
+    public ModuleKind? Shown => _shown;
+
     public void Add(INotchModule module)
     {
         var tab = new RadioButton { Content = module.Icon ?? (object)module.Glyph, ToolTip = module.Name };
