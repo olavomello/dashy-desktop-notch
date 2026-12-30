@@ -3,13 +3,32 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:app="clr-namespace:Dashy.App"
+        xmlns:settings="clr-namespace:Dashy.App.Settings"
         Title="Dashy"
-        Width="440"
+        Width="960"
         ResizeMode="NoResize"
         SizeToContent="Height"
         ThemeMode="System"
         WindowStartupLocation="CenterScreen">
   <Window.Resources>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Margin" Value="0,0,0,16" />
+      <Setter Property="Padding" Value="20,16,20,18" />
+    </Style>
+    <Style x:Key="CardTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+    <Style x:Key="Quiet" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
     <Style x:Key="ThemeItem" TargetType="ListBoxItem">
       <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
       <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -45,80 +64,148 @@
     </Style>
   </Window.Resources>
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Margin="24">
-      <TextBlock Margin="0,0,0,20" FontSize="22" FontWeight="SemiBold" Text="{x:Static app:Strings.OpenSettings}" />
-      <Label Padding="0,0,0,6" Content="_Monitor" Target="{Binding ElementName=MonitorBox}" />
-      <ComboBox x:Name="MonitorBox" HorizontalAlignment="Stretch" DisplayMemberPath="Name" />
-      <Label Margin="0,18,0,0" Padding="0,0,0,6" Content="{x:Static app:Strings.CardTheme}" Target="{Binding ElementName=ThemeList}" />
-      <ListBox x:Name="ThemeList" Margin="-3,0" ItemContainerStyle="{StaticResource ThemeItem}">
-        <!-- Without a scroll area of its own, so the wheel moves the window. -->
-        <ListBox.Template>
-          <ControlTemplate TargetType="ListBox">
-            <ItemsPresenter />
-          </ControlTemplate>
-        </ListBox.Template>
-        <ListBox.ItemsPanel>
-          <ItemsPanelTemplate>
-            <UniformGrid Columns="5" />
-          </ItemsPanelTemplate>
-        </ListBox.ItemsPanel>
-      </ListBox>
-      <Label Margin="0,10,0,0" Padding="0,0,0,6" Content="_Shortcut to open" Target="{Binding ElementName=ShortcutBox}" />
-      <TextBox x:Name="ShortcutBox" IsReadOnly="True" />
-      <TextBlock Margin="0,6,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.ShortcutHint}" TextWrapping="Wrap" />
-      <CheckBox x:Name="StartupBox" Margin="0,18,0,0" Content="{x:Static app:Strings.StartWithWindows}" />
-      <TextBlock Margin="0,22,0,8" FontSize="16" FontWeight="SemiBold" Text="{x:Static app:Strings.Calendar}" />
-      <DockPanel x:Name="ConnectedArea">
-        <Button x:Name="DisconnectButton" Margin="8,0,0,0" Content="{x:Static app:Strings.Disconnect}" DockPanel.Dock="Right" />
-        <TextBlock x:Name="CalendarStatusText" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-      </DockPanel>
-      <StackPanel x:Name="ConnectArea">
-        <StackPanel x:Name="SignInArea" Margin="0,0,0,8">
-          <Button x:Name="SignInButton" HorizontalAlignment="Left" Content="{x:Static app:Strings.SignIn}" />
-          <TextBlock x:Name="SignInText" Margin="0,6,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.SignInHint}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-        </StackPanel>
-        <Expander x:Name="LinkArea" Header="{x:Static app:Strings.CalendarOtherWays}">
-          <StackPanel Margin="0,8,0,0">
-            <Label Padding="0,0,0,6" Content="{x:Static app:Strings.CalendarEmail}" Target="{Binding ElementName=EmailBox}" />
-            <DockPanel>
-              <Button x:Name="OpenGoogleButton" Margin="8,0,0,0" Content="{x:Static app:Strings.CalendarOpenGoogle}" DockPanel.Dock="Right" />
-              <TextBox x:Name="EmailBox" />
-            </DockPanel>
-            <TextBlock x:Name="CalendarSteps" Margin="0,6,0,0" FontSize="12" Text="{x:Static app:Strings.CalendarSteps}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-            <TextBlock Margin="0,8,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.CalendarNoSecret}" TextWrapping="Wrap" />
-            <Label Margin="0,12,0,0" Padding="0,0,0,6" Content="{x:Static app:Strings.CalendarPaste}" Target="{Binding ElementName=CalendarBox}" />
-            <DockPanel>
-              <Button x:Name="SaveButton" Margin="8,0,0,0" Content="{x:Static app:Strings.Save}" DockPanel.Dock="Right" />
-              <PasswordBox x:Name="CalendarBox" />
-            </DockPanel>
-          </StackPanel>
-        </Expander>
-        <TextBlock Margin="0,8,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.CalendarPrivacy}" TextWrapping="Wrap" />
-      </StackPanel>
-      <TextBlock Margin="0,22,0,8" FontSize="16" FontWeight="SemiBold" Text="{x:Static app:Strings.Agents}" />
-      <ItemsControl x:Name="AgentList" Focusable="False">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate>
-            <DockPanel Margin="0,0,0,8">
-              <Button Margin="8,0,0,0" MinWidth="96" Click="OnAgentClicked" Content="{Binding Action}" DockPanel.Dock="Right" IsEnabled="{Binding CanAct}"
-                      AutomationProperties.Name="{Binding ActionName}" />
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{Binding Name}" />
-                <TextBlock FontSize="12" Opacity="0.7" Text="{Binding Status}" />
-              </StackPanel>
-            </DockPanel>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-      <TextBlock x:Name="AgentHint" FontSize="12" Opacity="0.7" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-      <TextBlock x:Name="FailedModules" Margin="0,18,0,0" Opacity="0.7" TextWrapping="Wrap" />
-      <TextBlock x:Name="Message" Margin="0,16,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Visibility="Collapsed"
+    <StackPanel Margin="28,20,28,18">
+      <TextBlock Margin="0,0,0,16" FontSize="24" FontWeight="SemiBold" Text="{x:Static app:Strings.OpenSettings}" />
+      <TextBlock x:Name="Message" Margin="0,0,0,16" FontWeight="SemiBold" TextWrapping="Wrap" Visibility="Collapsed"
                  AutomationProperties.LiveSetting="Assertive" />
-      <TextBlock Margin="0,24,0,0" HorizontalAlignment="Center" FontSize="12">
-        <Run Text="{x:Static app:Strings.CreatedBy}" />
-        <Hyperlink x:Name="AuthorLink" NavigateUri="{x:Static app:Strings.AuthorPage}" ToolTip="{x:Static app:Strings.AuthorPage}"><Run Text="{x:Static app:Strings.Author}" /></Hyperlink>
-      </TextBlock>
-      <TextBlock x:Name="VersionText" Margin="0,4,0,0" HorizontalAlignment="Center" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.AppVersion}" />
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition Width="1.15*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource CardTitle}" Text="{x:Static app:Strings.General}" />
+              <Label Padding="0,0,0,6" Content="_Monitor" Target="{Binding ElementName=MonitorBox}" />
+              <ComboBox x:Name="MonitorBox" HorizontalAlignment="Stretch" DisplayMemberPath="Name" />
+              <Label Margin="0,14,0,0" Padding="0,0,0,6" Content="_Shortcut to open" Target="{Binding ElementName=ShortcutBox}" />
+              <TextBox x:Name="ShortcutBox" IsReadOnly="True" />
+              <TextBlock Style="{StaticResource Quiet}" Margin="0,6,0,0" Text="{x:Static app:Strings.ShortcutHint}" />
+              <CheckBox x:Name="StartupBox" Margin="0,12,0,0" Content="{x:Static app:Strings.StartWithWindows}" />
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource CardTitle}" Text="{x:Static app:Strings.Calendar}" />
+              <DockPanel x:Name="ConnectedArea">
+                <Button x:Name="DisconnectButton" Margin="8,0,0,0" Content="{x:Static app:Strings.Disconnect}" DockPanel.Dock="Right" />
+                <TextBlock x:Name="CalendarStatusText" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+              </DockPanel>
+              <StackPanel x:Name="ConnectArea">
+                <StackPanel x:Name="SignInArea" Margin="0,0,0,8">
+                  <Button x:Name="SignInButton" HorizontalAlignment="Left" Content="{x:Static app:Strings.SignIn}" />
+                  <TextBlock x:Name="SignInText" Margin="0,6,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.SignInHint}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+                <Expander x:Name="LinkArea" Header="{x:Static app:Strings.CalendarOtherWays}">
+                  <StackPanel Margin="0,8,0,0">
+                    <Label Padding="0,0,0,6" Content="{x:Static app:Strings.CalendarEmail}" Target="{Binding ElementName=EmailBox}" />
+                    <DockPanel>
+                      <Button x:Name="OpenGoogleButton" Margin="8,0,0,0" Content="{x:Static app:Strings.CalendarOpenGoogle}" DockPanel.Dock="Right" />
+                      <TextBox x:Name="EmailBox" />
+                    </DockPanel>
+                    <TextBlock x:Name="CalendarSteps" Margin="0,6,0,0" FontSize="12" Text="{x:Static app:Strings.CalendarSteps}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock Margin="0,8,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.CalendarNoSecret}" TextWrapping="Wrap" />
+                    <Label Margin="0,12,0,0" Padding="0,0,0,6" Content="{x:Static app:Strings.CalendarPaste}" Target="{Binding ElementName=CalendarBox}" />
+                    <DockPanel>
+                      <Button x:Name="SaveButton" Margin="8,0,0,0" Content="{x:Static app:Strings.Save}" DockPanel.Dock="Right" />
+                      <PasswordBox x:Name="CalendarBox" />
+                    </DockPanel>
+                  </StackPanel>
+                </Expander>
+                <TextBlock Margin="0,8,0,0" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.CalendarPrivacy}" TextWrapping="Wrap" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource CardTitle}" Text="{x:Static app:Strings.Listen}" />
+              <Label Padding="0,0,0,6" Content="{x:Static app:Strings.CaptionLanguage}" Target="{Binding ElementName=LanguageBox}" />
+              <ComboBox x:Name="LanguageBox" HorizontalAlignment="Stretch" />
+              <Label Margin="0,14,0,0" Padding="0,0,0,6" Content="{x:Static app:Strings.CaptionModel}" Target="{Binding ElementName=ModelBox}" />
+              <ComboBox x:Name="ModelBox" HorizontalAlignment="Stretch" />
+              <CheckBox x:Name="MicrophoneBox" Margin="0,12,0,0" Content="{x:Static app:Strings.CaptionMicrophone}" />
+              <TextBlock Style="{StaticResource Quiet}" Margin="0,8,0,0" Text="{x:Static app:Strings.CaptionPrivacy}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource CardTitle}" Text="{x:Static app:Strings.CardTheme}" />
+              <ListBox x:Name="ThemeList" Margin="-3,0" ItemContainerStyle="{StaticResource ThemeItem}">
+                <!-- Without a scroll area of its own, so the wheel moves the window. -->
+                <ListBox.Template>
+                  <ControlTemplate TargetType="ListBox">
+                    <ItemsPresenter />
+                  </ControlTemplate>
+                </ListBox.Template>
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <UniformGrid Columns="5" />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+              </ListBox>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource CardTitle}" Text="{x:Static app:Strings.Prompter}" />
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition />
+                  <ColumnDefinition Width="24" />
+                  <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <settings:SliderRow x:Name="PaceRow" />
+                <settings:SliderRow x:Name="TextSizeRow" Grid.Column="2" />
+                <settings:SliderRow x:Name="LinesRow" Grid.Row="1" Margin="0,6,0,0" />
+                <settings:SliderRow x:Name="CountdownRow" Grid.Row="1" Grid.Column="2" Margin="0,6,0,0" />
+              </Grid>
+              <UniformGrid Margin="0,6,0,0" Columns="2">
+                <CheckBox x:Name="MarkBox" Content="{x:Static app:Strings.PrompterMarkWord}" />
+                <CheckBox x:Name="CenterBox" Content="{x:Static app:Strings.PrompterCenter}" />
+                <CheckBox x:Name="PrivateBox" Content="{x:Static app:Strings.PrompterPrivate}" />
+                <CheckBox x:Name="MirrorBox" Content="{x:Static app:Strings.PrompterMirror}" />
+              </UniformGrid>
+              <TextBlock Style="{StaticResource Quiet}" Margin="0,8,0,0" Text="{x:Static app:Strings.PrompterPrivateHint}" />
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource CardTitle}" Text="{x:Static app:Strings.Agents}" />
+              <ItemsControl x:Name="AgentList" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <DockPanel Margin="0,0,0,8">
+                      <Button Margin="8,0,0,0" MinWidth="96" Click="OnAgentClicked" Content="{Binding Action}" DockPanel.Dock="Right" IsEnabled="{Binding CanAct}"
+                              AutomationProperties.Name="{Binding ActionName}" />
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock FontSize="12" Opacity="0.7" Text="{Binding Status}" />
+                      </StackPanel>
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock x:Name="AgentHint" FontSize="12" Opacity="0.7" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+      <TextBlock x:Name="FailedModules" Margin="0,0,0,12" Opacity="0.7" TextWrapping="Wrap" />
+      <DockPanel>
+        <TextBlock x:Name="VersionText" DockPanel.Dock="Right" FontSize="12" Opacity="0.7" Text="{x:Static app:Strings.AppVersion}" />
+        <TextBlock FontSize="12">
+          <Run Text="{x:Static app:Strings.CreatedBy}" />
+          <Hyperlink x:Name="AuthorLink" NavigateUri="{x:Static app:Strings.AuthorPage}" ToolTip="{x:Static app:Strings.AuthorPage}"><Run Text="{x:Static app:Strings.Author}" /></Hyperlink>
+        </TextBlock>
+      </DockPanel>
     </StackPanel>
   </ScrollViewer>
 </Window>

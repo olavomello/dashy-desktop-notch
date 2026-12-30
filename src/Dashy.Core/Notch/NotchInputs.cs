@@ -15,6 +15,9 @@ public sealed record NotchInputs
     /// <summary>The user is typing in the notch, so it must not close under the text.</summary>
     public bool IsEditing { get; init; }
 
+    /// <summary>The user is reading from the notch, in front of any app.</summary>
+    public bool IsPresenting { get; init; }
+
     public bool IsReceivingFile { get; init; }
 
     public bool HasActivity { get; init; }

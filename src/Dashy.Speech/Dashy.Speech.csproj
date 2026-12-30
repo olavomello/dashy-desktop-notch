@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <!-- Turns speech into text on the computer, in every system (ADR 0018). -->
+  <ItemGroup>
+    <PackageReference Include="Whisper.net" Version="1.9.6" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.6" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Dashy.Core\Dashy.Core.csproj" />
+  </ItemGroup>
+</Project>

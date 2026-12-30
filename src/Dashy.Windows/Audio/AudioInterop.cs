@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Dashy.Core.Captions;
 
 namespace Dashy.Windows.Audio;
 
@@ -6,6 +7,8 @@ namespace Dashy.Windows.Audio;
 internal static class AudioInterop
 {
     public const int AllAccess = 23; // CLSCTX_ALL
+    public const int DeviceGone = unchecked((int)0x88890004);
+    public const int ServiceGone = unchecked((int)0x88890010);
 
     public static IMMDeviceEnumerator CreateEnumerator() =>
         (IMMDeviceEnumerator)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E"), throwOnError: true)!)!;
@@ -28,6 +31,78 @@ internal static class AudioInterop
     {
         [return: MarshalAs(UnmanagedType.IUnknown)]
         object Activate(in Guid id, int context, nint parameters);
+
+        void OpenPropertyStore();
+
+        [return: MarshalAs(UnmanagedType.LPWStr)]
+        string GetId();
+    }
+
+    /// <summary>WAVEFORMATEX.</summary>
+    [StructLayout(LayoutKind.Sequential, Pack = 2)]
+    public struct WaveFormat
+    {
+        public ushort Tag;
+        public ushort Channels;
+        public uint SamplesPerSecond;
+        public uint BytesPerSecond;
+        public ushort BytesPerFrame;
+        public ushort BitsPerSample;
+        public ushort ExtraSize;
+
+        /// <summary>One channel of floating point samples.</summary>
+        public static WaveFormat Speech => new()
+        {
+            Tag = 3,
+            Channels = 1,
+            SamplesPerSecond = Sound.Rate,
+            BytesPerSecond = Sound.Rate * sizeof(float),
+            BytesPerFrame = sizeof(float),
+            BitsPerSample = 32,
+        };
+    }
+
+    [ComImport]
+    [Guid("1CB9AD4C-DBFA-4C32-B178-C2F568A703B2")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IAudioClient
+    {
+        void Initialize(int mode, uint flags, long bufferTime, long period, in WaveFormat format, nint session);
+
+        void GetBufferSize();
+
+        void GetStreamLatency();
+
+        void GetCurrentPadding();
+
+        void IsFormatSupported();
+
+        void GetMixFormat();
+
+        void GetDevicePeriod();
+
+        void Start();
+
+        void Stop();
+
+        void Reset();
+
+        void SetEventHandle();
+
+        [return: MarshalAs(UnmanagedType.IUnknown)]
+        object GetService(in Guid id);
+    }
+
+    [ComImport]
+    [Guid("C8ADBD64-E71E-48A0-A4DE-185C395CD317")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IAudioCaptureClient
+    {
+        void GetBuffer(out nint data, out uint frames, out uint flags, out ulong position, out ulong time);
+
+        void ReleaseBuffer(uint frames);
+
+        uint GetNextPacketSize();
     }
 
     [ComImport]

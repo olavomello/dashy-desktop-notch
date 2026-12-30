@@ -18,6 +18,10 @@ internal sealed class FileDropTarget
     {
         _dispatcher = element.Dispatcher;
         element.AllowDrop = true;
+        // Files come before any field under them, which would refuse them. Text is still for the field.
+        element.PreviewDragEnter += ForFiles(OnDragOver);
+        element.PreviewDragOver += ForFiles(OnDragOver);
+        element.PreviewDrop += ForFiles(OnDrop);
         element.DragEnter += OnDragOver;
         element.DragOver += OnDragOver;
         element.DragLeave += OnDragLeave;
@@ -38,6 +42,14 @@ internal sealed class FileDropTarget
 
         return allowed.HasFlag(DragDropEffects.Link) ? DragDropEffects.Link : allowed & DragDropEffects.Copy;
     }
+
+    private static DragEventHandler ForFiles(DragEventHandler handler) => (sender, e) =>
+    {
+        if (e.Data.GetDataPresent(DataFormats.FileDrop))
+        {
+            handler(sender, e);
+        }
+    };
 
     private void OnDragOver(object sender, DragEventArgs e)
     {

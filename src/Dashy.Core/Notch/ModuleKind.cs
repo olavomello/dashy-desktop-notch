@@ -8,4 +8,5 @@ public enum ModuleKind
     Shelf,
     Clipboard,
     Agents,
+    Prompter,
 }

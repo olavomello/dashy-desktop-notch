@@ -7,6 +7,9 @@ public enum NotchState
     Open,
     Receiving,
 
+    /// <summary>One module has the whole notch, larger than ever, until the user ends it.</summary>
+    Presenting,
+
     /// <summary>Thin strip, while a maximized window is on the notch's monitor.</summary>
     Collapsed,
 
