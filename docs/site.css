@@ -76,6 +76,7 @@ main, footer { width: min(72rem, calc(100% - 3rem)); margin: 0 auto; }
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 2.5rem; margin-top: 2.25rem; }
 .cards h3 { margin: 1.1rem 0 .3rem; }
 .cards p { color: var(--muted); }
+.cards .wide { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
 
 .themes { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem; }
 fieldset { display: grid; grid-template-columns: repeat(5, 1fr); gap: .75rem; margin-top: 1.75rem; padding: 0; border: 0; }
@@ -141,7 +142,7 @@ code { white-space: nowrap; font-family: "Cascadia Mono", Consolas, monospace; f
 footer { padding: 1.5rem 0 3rem; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
 
 @media (max-width: 56rem) {
-  .hero, .themes, .cards, .downloads { grid-template-columns: 1fr; }
+  .hero, .themes, .cards, .cards .wide, .downloads { grid-template-columns: 1fr; }
   .hero { gap: 1.75rem; }
   .home .hero { padding-top: 1.5rem; }
   .hero h1 img, .hero h1 video { border-radius: 1rem; }
