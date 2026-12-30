@@ -18,6 +18,8 @@ public sealed class NotchController : IDisposable
 
     public NotchState State { get; private set; } = NotchState.Rest;
 
+    public bool IsPresenting => _inputs.IsPresenting;
+
     public bool IsEditing => _inputs.IsEditing;
 
     public void PointerEntered() => _hover.PointerEntered();
@@ -64,6 +66,16 @@ public sealed class NotchController : IDisposable
     {
         _hover.Hold();
         Update(_inputs with { IsReceivingFile = false, IsOpenedByPointer = true });
+    }
+
+    /// <summary>Gives the whole notch to one module. Afterwards it is closed, like before.</summary>
+    public void SetPresenting(bool isPresenting)
+    {
+        if (isPresenting != _inputs.IsPresenting)
+        {
+            _hover.Reset();
+            Update(_inputs with { IsPresenting = isPresenting, IsOpenedByPointer = false, IsOpenedByShortcut = false, IsEditing = false });
+        }
     }
 
     public void SetEditing(bool isEditing) => Update(_inputs with { IsEditing = isEditing });

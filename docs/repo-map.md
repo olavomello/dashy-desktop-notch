@@ -53,6 +53,7 @@
 - `Shell/NotchShape.cs`: the fluid outline. `NotchLayout.cs`: size of each state. `NotchWindow.xaml`: the notch, which takes focus only while the user types in it.
 - `Shell/FileDropTarget.cs`: files dragged in, never as a move. `FileIcon.cs`: Explorer's icon of a file.
 - `Shell/ClipboardWatcher.cs`: tells when something is copied, for the clipboard card and while settings wait for the calendar address.
+- `Prompter/`: the teleprompter. `PrompterView` takes the text, `PrompterStage` fills the notch while it is read, and the rules live in `Prompter/` of the core.
 - `Clips/`: the clipboard card. `ClipData.cs` reads and writes the clipboard and leaves out what is private.
 - `Agents/`: the agents card. `AgentDesk.cs` holds each request until the user answers. `AgentConnection.cs` changes the files of the agents. `AgentMeters.cs` keeps the usage of each plan. `AskView`, `AskDesk.cs` and `AgentQuestion.cs`: the question field and its answer.
 - `Panel/`: the open notch. `INotchModule.cs` is what a module offers to it.

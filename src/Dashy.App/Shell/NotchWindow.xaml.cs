@@ -30,6 +30,7 @@ internal sealed partial class NotchWindow : Window
     private MonitorInfo? _monitor;
     private double _position;
     private bool _activityHidesClock;
+    private NotchStage? _stage;
     private TypingSession? _typing;
     private DragSession? _drag;
 
@@ -43,6 +44,7 @@ internal sealed partial class NotchWindow : Window
         (Body.Width, Body.Height) = (size.Width, size.Height);
         HideNow(Panel);
         HideNow(Activity);
+        HideNow(Stage);
 
         PreviewMouseLeftButtonDown += OnMouseDown;
         PreviewKeyDown += OnKeyDown;
@@ -96,6 +98,21 @@ internal sealed partial class NotchWindow : Window
         ShowClock();
     }
 
+    /// <summary>What fills the notch while it is presenting. It may change size meanwhile.</summary>
+    public void SetStage(NotchStage? stage)
+    {
+        _stage = stage;
+        NativeWindow.SetPrivate(_handle, stage is { IsPrivate: true });
+        if (stage is not null)
+        {
+            Stage.Content = stage.View;
+            if (_state == NotchState.Presenting)
+            {
+                ShowState(_state);
+            }
+        }
+    }
+
     /// <summary>Gives the keyboard back to the app the user was in, when they were typing here.</summary>
     public void EndTyping() => EndTyping(isLeaving: false);
 
@@ -113,7 +130,7 @@ internal sealed partial class NotchWindow : Window
         }
 
         // Without a start value, each animation continues from the current size when interrupted.
-        var size = NotchLayout.SizeOf(state);
+        var size = SizeOf(state);
         var height = Animate(size.Height, ResizeTime);
         height.Completed += (_, _) => HideWhenDone();
         Body.BeginAnimation(MarginProperty, new ThicknessAnimation(MarginFor(size.Width), Duration(ResizeTime)) { EasingFunction = Ease });
@@ -122,6 +139,7 @@ internal sealed partial class NotchWindow : Window
         ShowClock();
         Fade(Activity, state == NotchState.Activity);
         Fade(Panel, NotchLayout.IsPanelVisible(state));
+        Fade(Stage, state == NotchState.Presenting);
     }
 
     protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
@@ -182,6 +200,8 @@ internal sealed partial class NotchWindow : Window
         }
     }
 
+    private Size SizeOf(NotchState state) => state == NotchState.Presenting && _stage is { } stage ? stage.Size : NotchLayout.SizeOf(state);
+
     private Thickness MarginFor(double width) => _monitor is { } monitor
         ? new(NotchPlacement.OffsetInWindow(EdgeOf(monitor), NotchLayout.Largest.Width, width, _position), 0, 0, 0)
         : default;
@@ -193,7 +213,7 @@ internal sealed partial class NotchWindow : Window
     {
         if (_monitor is { } monitor && Body.CaptureMouse())
         {
-            var center = NotchPlacement.VisibleCenter(EdgeOf(monitor), NotchLayout.SizeOf(_state).Width, _position);
+            var center = NotchPlacement.VisibleCenter(EdgeOf(monitor), SizeOf(_state).Width, _position);
 
             // Where the press happened. By now the pointer itself may already be somewhere else.
             var pressedAt = (int)PointToScreen(e.GetPosition(this)).X;
@@ -284,7 +304,7 @@ internal sealed partial class NotchWindow : Window
         var height = (int)Math.Ceiling(NotchLayout.Largest.Height * monitor.Scale);
         NativeWindow.Move(_handle, NotchPlacement.Place(monitor.Bounds, width, height, _position));
         Body.BeginAnimation(MarginProperty, null);
-        Body.Margin = MarginFor(NotchLayout.SizeOf(_state).Width);
+        Body.Margin = MarginFor(SizeOf(_state).Width);
     }
 
     private sealed record TypingSession(IntPtr PreviousWindow);

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using Dashy.App.Agents;
 using Dashy.App.Hosting;
@@ -7,6 +8,7 @@ using Dashy.App.Shell;
 using Dashy.Core.Agents;
 using Dashy.Core.Calendar;
 using Dashy.Core.Platform;
+using Dashy.Core.Prompter;
 using Dashy.Core.Settings;
 using Dashy.Windows;
 
@@ -62,6 +64,8 @@ internal sealed partial class SettingsWindow : Window
         _calendar.Changed += OnCalendarChanged;
         StartupBox.Click += OnStartupClicked;
         ShortcutBox.PreviewKeyDown += OnShortcutKeyDown;
+        FillPrompter();
+        _session.Changed += OnSettingsChanged;
         Report(calendar.IsConnected ? null : _signIn.Problem);
     }
 
@@ -70,11 +74,36 @@ internal sealed partial class SettingsWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _session.Changed -= OnSettingsChanged;
         _calendar.Changed -= OnCalendarChanged;
         StopWaiting();
         _signIn.Changed -= OnSignInChanged;
         base.OnClosed(e);
     }
+
+    private void FillPrompter()
+    {
+        var now = _session.Current.Prompter;
+        PaceRow.Set(Strings.PrompterSpeed, Strings.PrompterWords, PrompterSettings.SlowestPace, PrompterSettings.FastestPace, PrompterSettings.PaceStep, now.Pace, v => Change(p => p with { Pace = v }));
+        TextSizeRow.Set(Strings.PrompterTextSize, "{0}", PrompterSettings.SmallestText, PrompterSettings.LargestText, 2, now.TextSize, v => Change(p => p with { TextSize = v }));
+        LinesRow.Set(Strings.PrompterLines, "{0}", PrompterSettings.FewestLines, PrompterSettings.MostLines, 1, now.Lines, v => Change(p => p with { Lines = v }));
+        CountdownRow.Set(Strings.PrompterWait, Strings.PrompterSeconds, 0, PrompterSettings.LongestCountdown, 1, now.Countdown, v => Change(p => p with { Countdown = v }));
+        Tie(MarkBox, now.MarksWord, (p, v) => p with { MarksWord = v });
+        Tie(CenterBox, now.IsCentered, (p, v) => p with { IsCentered = v });
+        Tie(PrivateBox, now.IsPrivate, (p, v) => p with { IsPrivate = v });
+        Tie(MirrorBox, now.IsMirrored, (p, v) => p with { IsMirrored = v });
+
+        void Change(Func<PrompterSettings, PrompterSettings> change) => Report(_session.ChangePrompter(change));
+
+        void Tie(CheckBox box, bool value, Func<PrompterSettings, bool, PrompterSettings> change)
+        {
+            box.IsChecked = value;
+            box.Click += (_, _) => Change(p => change(p, box.IsChecked == true));
+        }
+    }
+
+    /// <summary>The speed also changes in the notch, while reading.</summary>
+    private void OnSettingsChanged(object? sender, EventArgs e) => PaceRow.Show(_session.Current.Prompter.Pace);
 
     private void FillMonitors()
     {

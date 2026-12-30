@@ -4,11 +4,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:Dashy.App"
              xmlns:panel="clr-namespace:Dashy.App.Panel"
-             Width="552"
+             Width="592"
              Height="160">
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="168" />
+      <ColumnDefinition Width="208" />
       <ColumnDefinition />
     </Grid.ColumnDefinitions>
     <DockPanel>

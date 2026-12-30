@@ -3,6 +3,10 @@ using Dashy.Core.Notch;
 
 namespace Dashy.App.Panel;
 
+/// <summary>What fills the whole notch while the user reads from it.</summary>
+/// <param name="IsPrivate">Kept out of shared screens and recordings.</param>
+internal sealed record NotchStage(FrameworkElement View, Size Size, bool IsPrivate);
+
 /// <summary>One module of the notch. Used from the UI thread only.</summary>
 internal interface INotchModule : IDisposable
 {
@@ -35,6 +39,14 @@ internal interface INotchModule : IDisposable
 
     /// <summary>The face this module asks of the mascot, for as long as it lasts.</summary>
     MascotMood? Mood => null;
+
+    /// <summary>Not null while this module takes the whole notch, in front of any app.</summary>
+    NotchStage? Stage => null;
+
+    /// <summary>The user pressed the shortcut while this module had the whole notch.</summary>
+    void PressShortcut()
+    {
+    }
 
     /// <summary>Raised when any of the properties above changes.</summary>
     event EventHandler? Changed;

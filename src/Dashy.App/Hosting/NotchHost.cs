@@ -3,9 +3,11 @@ using System.Windows.Threading;
 using Dashy.App.Agents;
 using Dashy.App.Modules;
 using Dashy.App.Panel;
+using Dashy.App.Prompter;
 using Dashy.App.Shell;
 using Dashy.Core.Notch;
 using Dashy.Core.Platform;
+using Dashy.Core.Prompter;
 using Dashy.Core.Settings;
 
 namespace Dashy.App.Hosting;
@@ -108,7 +110,7 @@ internal sealed class NotchHost : IDisposable
 
     private void ApplyCover()
     {
-        if (_isCovered == _cover is not null || (_cover is not null && _controller.IsEditing))
+        if (_isCovered == _cover is not null || (_cover is not null && (_controller.IsEditing || _controller.IsPresenting)))
         {
             return;
         }
@@ -124,7 +126,18 @@ internal sealed class NotchHost : IDisposable
 
     private void OnCoverageChanged(object? sender, EventArgs e) => _dispatcher.BeginInvoke(UpdateCoverage);
 
-    private void OnShortcutPressed(object? sender, EventArgs e) => _dispatcher.BeginInvoke(_controller.ToggleByShortcut);
+    private void OnShortcutPressed(object? sender, EventArgs e) => _dispatcher.BeginInvoke(OnShortcut);
+
+    private void OnShortcut()
+    {
+        if (_modules.FirstOrDefault(m => m.Stage is not null) is { } presenting)
+        {
+            presenting.PressShortcut();
+            return;
+        }
+
+        _controller.ToggleByShortcut();
+    }
 
     private void MoveTo(double position)
     {
@@ -137,8 +150,21 @@ internal sealed class NotchHost : IDisposable
     private void OnModuleChanged(object? sender, EventArgs e)
     {
         _window.Modules.Refresh();
+        ShowStage();
         UpdateActivity();
         ShowMood();
+    }
+
+    private void ShowStage()
+    {
+        var stage = _modules.FirstOrDefault(m => m.Stage is not null)?.Stage;
+        _window.SetStage(stage);
+        if (_controller.IsPresenting == stage is null)
+        {
+            _controller.SetPresenting(stage is not null);
+            UpdateCoverage();
+            ApplyCover();
+        }
     }
 
     private void OnReacted(object? sender, MascotMood mood) => _window.Modules.React(mood);
@@ -147,6 +173,14 @@ internal sealed class NotchHost : IDisposable
     {
         if (_isCovered)
         {
+            return;
+        }
+
+        if (sender is PrompterModule)
+        {
+            // Opening shows what is going on, such as the music, so its card is chosen afterwards.
+            _controller.FileDropped();
+            _window.Modules.Select(ModuleKind.Prompter);
             return;
         }
 
@@ -170,15 +204,27 @@ internal sealed class NotchHost : IDisposable
             return;
         }
 
-        _modules.OfType<ShelfModule>().FirstOrDefault()?.Add(paths);
         _controller.FileDropped();
+        if (_window.Modules.Shown == ModuleKind.Prompter && paths is [var script] && ScriptFile.CanRead(script)
+            && _modules.OfType<PrompterModule>().FirstOrDefault() is { } prompter)
+        {
+            _ = prompter.OpenAsync(script);
+            return;
+        }
+
+        _window.Modules.Select(ModuleKind.Shelf);
+        _modules.OfType<ShelfModule>().FirstOrDefault()?.Add(paths);
     }
 
     private void ShowState()
     {
         if (_controller.State == NotchState.Receiving)
         {
-            _window.Modules.Select(ModuleKind.Shelf);
+            // The teleprompter takes files too, when it is the one in view.
+            if (_shown != NotchState.Open || _window.Modules.Shown != ModuleKind.Prompter)
+            {
+                _window.Modules.Select(ModuleKind.Shelf);
+            }
         }
         else if (_controller.State == NotchState.Open && _shown != NotchState.Receiving && _active is { } active)
         {
@@ -241,7 +287,7 @@ internal sealed class NotchHost : IDisposable
         {
             var coverage = _coverage.GetCoverage(id);
             _controller.SetCoverage(coverage);
-            _modules.OfType<AgentsModule>().FirstOrDefault()?.SetReachable(coverage != WindowCoverage.Fullscreen && !_isCovered);
+            _modules.OfType<AgentsModule>().FirstOrDefault()?.SetReachable(coverage != WindowCoverage.Fullscreen && !_isCovered && !_controller.IsPresenting);
         }
     }
 }
