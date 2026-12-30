@@ -96,6 +96,9 @@ internal static class NativeMethods
     internal static extern bool SetForegroundWindow(nint window);
 
     [DllImport(User32, ExactSpelling = true)]
+    internal static extern uint SendInput(uint count, MouseInput[] inputs, int size);
+
+    [DllImport(User32, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool ShowWindow(nint window, int command);
 

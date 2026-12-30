@@ -20,7 +20,8 @@ internal static class Program
         {
             if (Environment.GetEnvironmentVariable(AgentHooks.QuietVariable) is null && args is [var name] && Enum.TryParse<AgentKind>(name, ignoreCase: true, out var agent) && Read() is { } json)
             {
-                var output = AgentAnswers.ToOutput(AgentPipe.Send(AgentPipe.NameFor(DataFolder.Path), agent, json, Patience), agent);
+                var chat = agent == AgentKind.Claude ? Environment.GetEnvironmentVariable(AgentChatLink.Variable) : null;
+                var output = AgentAnswers.ToOutput(AgentPipe.Send(AgentPipe.NameFor(DataFolder.Path), agent, AgentChatLink.AddTo(json, chat), Patience), agent);
                 using var stream = Console.OpenStandardOutput();
                 stream.Write(Encoding.UTF8.GetBytes(output));
             }

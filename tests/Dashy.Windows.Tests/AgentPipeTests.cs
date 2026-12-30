@@ -97,6 +97,8 @@ public sealed class AgentPipeTests
             Assert.Contains(shell.Id, AgentProcess.Running());
             Assert.Equal(0, AgentProcess.Find(int.MaxValue));
             Assert.False(AgentProcess.BringForward(int.MaxValue, ""));
+            Assert.True(AgentProcess.IsInside(shell.Id, Path.GetFileName(Environment.ProcessPath!)));
+            Assert.False(AgentProcess.IsInside(shell.Id, "nobody.exe"));
         }
         finally
         {

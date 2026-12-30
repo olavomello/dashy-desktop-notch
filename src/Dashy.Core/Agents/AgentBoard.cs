@@ -18,6 +18,9 @@ public enum AgentStatus
 /// <param name="ProcessId">The agent, or zero when unknown.</param>
 public sealed record AgentSession(AgentKind Agent, string Id, string Folder, AgentStatus Status, DateTimeOffset Since, int ProcessId)
 {
+    /// <summary>The conversation in the app of the agent, when it runs there.</summary>
+    public string? Chat { get; init; }
+
     /// <summary>Last part of the folder, which is what people call the project.</summary>
     public string Project => AgentRequest.Reveal(Folder.TrimEnd('\\', '/').Split('\\', '/')[^1]);
 }
@@ -80,7 +83,10 @@ public sealed class AgentBoard(TimeProvider time)
             // Gemini tells of every step of its work, which is all one piece.
             var since = status == AgentStatus.Working && old?.Status == status ? old.Since : time.GetUtcNow();
             var session = new AgentSession(
-                happened.Agent, happened.SessionId, happened.Folder, status, since, processId == 0 && old is not null ? old.ProcessId : processId);
+                happened.Agent, happened.SessionId, happened.Folder, status, since, processId == 0 && old is not null ? old.ProcessId : processId)
+            {
+                Chat = happened.Chat ?? old?.Chat,
+            };
             _sessions.Add(session);
             if (_sessions.Count > MaxSessions)
             {
