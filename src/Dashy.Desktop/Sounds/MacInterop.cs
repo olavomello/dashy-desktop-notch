@@ -8,6 +8,9 @@ internal static class MacInterop
     public const uint SystemObject = 1;
     public const uint NoObject = 0;
 
+    /// <summary>What macOS says after a minute of waiting for the user to allow the app to listen.</summary>
+    public const int TookTooLong = 0x10004003;
+
     private const string CoreAudio = "/System/Library/Frameworks/CoreAudio.framework/CoreAudio";
     private const string Foundation = "/System/Library/Frameworks/Foundation.framework/Foundation";
     private const string Objects = "/usr/lib/libobjc.A.dylib";

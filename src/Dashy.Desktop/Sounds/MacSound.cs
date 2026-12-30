@@ -112,7 +112,13 @@ internal sealed class MacSound : SoundListener
         Check(AddCallback(device, callback, IntPtr.Zero, out var id), "listen");
         try
         {
-            Check(MacInterop.Start(device, id), "start to listen");
+            int started;
+            while ((started = MacInterop.Start(device, id)) == TookTooLong && Wait(DeviceCheck))
+            {
+                // macOS is still waiting for the user to allow it.
+            }
+
+            Check(started, "start to listen");
             while (Wait(DeviceCheck) && isChosen() && RateOf(device) == rate)
             {
             }

@@ -27,4 +27,5 @@ Windows code, but each system has its own way to hear what it plays, and the log
 - Newer versions of macOS let some programs record a window that asked to stay out, so the settings promise less than on Windows.
 - Linux needs `libpulse` and `libgomp`, which most desktops have. The packages do not declare them yet. Without them, the
   card says so and the rest goes on.
-- `scripts/try-desktop.sh` plays a tone and checks that it is heard. It says nothing about real meetings or real sound cards.
+- `scripts/try-desktop.sh` plays a tone on Linux and checks that it is heard. On macOS nobody is there to allow it, so it
+  only gets ready to listen. Neither says anything about real meetings or real sound cards.

@@ -40,6 +40,20 @@ public class SoundTests
         }
     }
 
+    /// <summary>As far as it goes on a Mac with nobody there to allow it.</summary>
+    [Fact]
+    public void Gets_ready_to_listen_on_a_Mac()
+    {
+        Assert.SkipUnless(OperatingSystem.IsMacOS() && Environment.GetEnvironmentVariable(Switch) is { Length: > 0 }, "Only on a Mac, when asked for.");
+        var tap = MacInterop.ListenToAll(out var name);
+        var device = MacInterop.DeviceFor(name);
+
+        Assert.InRange(MacInterop.RateOf(device), 8000, 192000);
+
+        Assert.Equal(0, MacInterop.DestroyDevice(device));
+        Assert.Equal(0, MacInterop.DestroyTap(tap));
+    }
+
     [Fact]
     public async Task Hears_what_the_computer_plays()
     {

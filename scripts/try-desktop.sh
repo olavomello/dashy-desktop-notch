@@ -83,20 +83,21 @@ else
   top=10
 fi
 
-# Plays a sound and sees if Dashy hears it.
+# Plays a sound and sees if Dashy hears it. macOS asks a person first, so there it only gets ready to listen.
 try_sound() {
-  if [ "$(uname -s)" = "Linux" ]; then
-    command -v pactl > /dev/null && command -v pulseaudio > /dev/null || sudo apt-get install -y -qq pulseaudio pulseaudio-utils espeak-ng > /dev/null
+  local tests="SoundTests"
+  if [ "$(uname -s)" = "Darwin" ]; then
+    tests="SoundTests.Gets_ready"
+  else
+    command -v pactl > /dev/null && command -v pulseaudio > /dev/null || sudo apt-get install -y -qq pulseaudio pulseaudio-utils > /dev/null
     pulseaudio --start --exit-idle-time=-1
     pactl load-module module-null-sink sink_name=dashy_test > /dev/null
     pactl set-default-sink dashy_test
   fi
-  if [ "$(uname -s)" = "Darwin" ]; then DASHY_PICTURES="$pictures" DASHY_TRY_SOUND=all "${DASHY_DOTNET:-dotnet}" test "$here/../tests/Dashy.Desktop.Tests" --nologo --filter "FullyQualifiedName~TempMac" || true; cat "$pictures/steps.txt"; return; fi
-  DASHY_TRY_SOUND=all "${DASHY_DOTNET:-dotnet}" test "$here/../tests/Dashy.Desktop.Tests" --nologo --filter "FullyQualifiedName~SoundTests" || fail "It does not hear the computer."
+  DASHY_TRY_SOUND=1 "${DASHY_DOTNET:-dotnet}" test "$here/../tests/Dashy.Desktop.Tests" --nologo --filter "FullyQualifiedName~$tests" || fail "It does not hear the computer."
 }
 
 [ ! -e "$app" ] || fail "There is already an installation in $app."
-if [ -z "$package" ]; then try_sound; fi
 install
 [ -x "$program" ] || fail "The program is not there."
 
@@ -184,4 +185,5 @@ fi
 [ ! -e "$app.old" ] || fail "The update left the old version behind."
 uninstall
 [ ! -e "$app" ] || fail "It was not removed."
+if [ -z "$package" ]; then try_sound; fi
 echo "All good."
