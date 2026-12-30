@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Threading;
+using Dashy.App.Captions;
 using Dashy.App.Hosting;
 using Dashy.App.Panel;
 using Dashy.Core.Notch;
@@ -18,15 +19,18 @@ internal sealed class PrompterModule : INotchModule
     private readonly DispatcherTimer _saving = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly SettingsSession _session;
     private readonly DataFile<PrompterData> _file;
+    private readonly ListenSession _listening;
+    private readonly CaptionStage _captions = new();
     private readonly TimeProvider _time;
     private readonly ErrorLog _log;
     private Script _script;
     private bool _isChoosing;
+    private bool _showsListening;
     private int _version;
 
-    public PrompterModule(DataFile<PrompterData> file, SettingsSession session, TimeProvider time, ErrorLog log)
+    public PrompterModule(DataFile<PrompterData> file, SettingsSession session, ListenSession listening, TimeProvider time, ErrorLog log)
     {
-        (_file, _session, _time, _log) = (file, session, time, log);
+        (_file, _session, _listening, _time, _log) = (file, session, listening, time, log);
         _view.Text = file.Load().Text;
         _script = Script.Parse(_view.Text);
         _view.TextChanged += (_, text) => Take(text);
@@ -36,8 +40,13 @@ internal sealed class PrompterModule : INotchModule
         _stage.Ended += (_, _) => End();
         _stage.PaceRequested += (_, change) => _session.ChangePrompter(p => p with { Pace = p.Pace + change });
         _session.Changed += OnSettingsChanged;
+        _view.ListenRequested += (_, _) => _ = _listening.PressAsync(_session.Current.Captions);
+        _captions.Ended += (_, _) => _listening.Stop();
+        _listening.CanStart = () => Stage is null;
+        _listening.Changed += (_, _) => ShowListening();
         _saving.Tick += (_, _) => Save();
         Show();
+        ShowListening();
     }
 
     public event EventHandler? Changed;
@@ -69,7 +78,20 @@ internal sealed class PrompterModule : INotchModule
 
     private PrompterSettings Settings => _session.Current.Prompter;
 
-    public void PressShortcut() => _stage.Toggle();
+    private bool IsListening => _listening.Step is ListenStep.Starting or ListenStep.Listening;
+
+    /// <summary>Pauses or goes on with a script, and ends captions.</summary>
+    public void PressShortcut()
+    {
+        if (IsListening)
+        {
+            _listening.Stop();
+        }
+        else
+        {
+            _stage.Toggle();
+        }
+    }
 
     /// <summary>Takes the text of a file, off this thread since it may be large or far away.</summary>
     public async Task OpenAsync(string path)
@@ -118,7 +140,7 @@ internal sealed class PrompterModule : INotchModule
 
         Finished?.Invoke(this, EventArgs.Empty);
         _stage.Start(new ScriptReading(_script, Settings.Pace, TimeSpan.FromSeconds(Settings.Countdown), _time), Settings);
-        ShowStage();
+        ShowStage(_stage, PrompterStage.SizeFor(Settings));
     }
 
     internal void End()
@@ -196,18 +218,57 @@ internal sealed class PrompterModule : INotchModule
     private void OnSettingsChanged(object? sender, EventArgs e)
     {
         Show();
-        if (Stage is not null)
+        ShowListening();
+        if (Stage is not null && !IsListening)
         {
             _stage.Apply(Settings);
-            ShowStage();
+            ShowStage(_stage, PrompterStage.SizeFor(Settings));
         }
     }
 
     private void Show() => _view.Show(_script, Settings.Pace);
 
-    private void ShowStage()
+    private void ShowListening()
     {
-        var stage = new NotchStage(_stage, PrompterStage.SizeFor(Settings), Settings.IsPrivate);
+        var missing = ListenText.Megabytes(_listening.MissingFor(_session.Current.Captions));
+        _view.ShowListening(ListenText.ActionOf(_listening.Step), Strings.ListenHint);
+        if (ListenText.NoteOf(_listening.Step, missing, _listening.Progress) is { } note)
+        {
+            _showsListening = true;
+            _view.ShowNote(note);
+        }
+        else if (_showsListening)
+        {
+            _showsListening = false;
+            _view.ShowNote(null);
+        }
+
+        if (IsListening)
+        {
+            if (Stage?.View != _captions)
+            {
+                _stage.Stop();
+                Finished?.Invoke(this, EventArgs.Empty);
+            }
+
+            _captions.Apply(Settings);
+            _captions.Show(_listening.Step == ListenStep.Starting ? Strings.ListenStarting : Strings.Listening, _listening.Said, _listening.Saying);
+            ShowStage(_captions, CaptionStage.SizeFor(Settings));
+        }
+        else if (Stage?.View == _captions)
+        {
+            End();
+            if (_listening.Step != ListenStep.Off)
+            {
+                // Opens the card again, which says what went wrong.
+                Called?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    private void ShowStage(FrameworkElement view, Size size)
+    {
+        var stage = new NotchStage(view, size, Settings.IsPrivate);
         if (stage != Stage)
         {
             Stage = stage;

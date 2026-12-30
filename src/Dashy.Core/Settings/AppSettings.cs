@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Dashy.Core.Captions;
 using Dashy.Core.Platform;
 using Dashy.Core.Prompter;
 
@@ -23,6 +24,8 @@ public sealed record AppSettings
 
     public PrompterSettings Prompter { get; init; } = new();
 
+    public CaptionSettings Captions { get; init; } = new();
+
     /// <summary>Position along the top edge, from 0 to 1, by monitor.</summary>
     public ImmutableDictionary<string, double> Positions { get; init; } = ImmutableDictionary<string, double>.Empty;
 
@@ -39,6 +42,7 @@ public sealed record AppSettings
         Shortcut = Shortcut is { Modifiers: not ShortcutModifiers.None, VirtualKey: > 0 and < 256 } ? Shortcut : DefaultShortcut,
         Theme = Enum.IsDefined(Theme) ? Theme : CardTheme.Classic,
         Prompter = (Prompter ?? new()).Sanitize(),
+        Captions = (Captions ?? new()).Sanitize(),
         Positions = (Positions ?? ImmutableDictionary<string, double>.Empty)
             .ToImmutableDictionary(p => p.Key, p => Math.Clamp(p.Value, 0, 1)),
     };

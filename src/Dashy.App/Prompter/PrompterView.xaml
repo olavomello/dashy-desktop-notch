@@ -12,6 +12,7 @@
     </DockPanel>
     <DockPanel Margin="0,8,0,0" DockPanel.Dock="Bottom">
       <Button x:Name="StartButton" Margin="6,0,0,0" DockPanel.Dock="Right" Style="{DynamicResource AccentButton}" Content="{x:Static app:Strings.PrompterStart}" />
+      <Button x:Name="ListenButton" Margin="6,0,0,0" DockPanel.Dock="Right" Style="{DynamicResource TextButton}" />
       <Button x:Name="OpenButton" DockPanel.Dock="Left" Style="{DynamicResource TextButton}" Content="{x:Static app:Strings.PrompterOpen}" />
       <Button x:Name="SettingsButton" Margin="4,0,0,0" DockPanel.Dock="Left" Style="{DynamicResource IconButton}" Content="&#xE713;"
               ToolTip="{x:Static app:Strings.PrompterSettings}" AutomationProperties.Name="{x:Static app:Strings.PrompterSettings}" />

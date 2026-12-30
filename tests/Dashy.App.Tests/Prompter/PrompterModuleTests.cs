@@ -1,10 +1,13 @@
 using System.IO;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
+using Dashy.App.Captions;
 using Dashy.App.Hosting;
 using Dashy.App.Prompter;
+using Dashy.Core.Captions;
 using Dashy.Core.Platform;
 using Dashy.Core.Prompter;
 using Dashy.Core.Settings;
@@ -17,6 +20,7 @@ public sealed class PrompterModuleTests : IDisposable
     private readonly string _folder = Directory.CreateTempSubdirectory("dashy-tests-").FullName;
     private readonly ErrorLog _log;
     private readonly SettingsSession _session;
+    private ListenSession? _listening;
 
     public PrompterModuleTests()
     {
@@ -104,6 +108,27 @@ public sealed class PrompterModuleTests : IDisposable
     });
 
     [Fact]
+    public void Captions_fill_the_notch_and_say_what_went_wrong() => OnWindowThread(async () =>
+    {
+        using var module = NewModule();
+        var listen = (Button)View(module).FindName("ListenButton");
+        await _listening!.PressAsync(new());
+        Assert.Equal(Strings.ListenDownload, listen.Content);
+        Assert.Null(module.Stage);
+
+        await File.WriteAllTextAsync(Path.Combine(_folder, SpeechModel.Voice.FileName), "");
+        await File.WriteAllTextAsync(Path.Combine(_folder, SpeechModel.Of(SpeechModelKind.Fast).FileName), "");
+        var (wasShown, isCalled) = (false, false);
+        module.Changed += (_, _) => wasShown |= module.Stage?.View is CaptionStage;
+        module.Called += (_, _) => isCalled = true;
+        await _listening.PressAsync(new());
+
+        Assert.True(wasShown && isCalled);
+        Assert.Null(module.Stage);
+        Assert.Equal(Strings.ListenCannotRun, ((TextBlock)View(module).FindName("Note")).Text);
+    });
+
+    [Fact]
     public void Every_choice_fits_in_the_window()
     {
         var size = PrompterStage.SizeFor(new PrompterSettings { TextSize = PrompterSettings.LargestText, Lines = PrompterSettings.MostLines });
@@ -116,7 +141,9 @@ public sealed class PrompterModuleTests : IDisposable
     private PrompterModule NewModule()
     {
         var store = new JsonStore<PrompterData>(Path.Combine(_folder, "prompter.json"), TimeProvider.System, data => data.Sanitize());
-        return new PrompterModule(new DataFile<PrompterData>(store, Strings.Prompter, _log, _ => { }), _session, TimeProvider.System, _log);
+        var models = new SpeechModels(new HttpClientHandler(), _folder);
+        _listening = new ListenSession(models, new ListenParts(_ => throw new DllNotFoundException(), _ => throw new IOException()), TimeProvider.System, _log);
+        return new PrompterModule(new DataFile<PrompterData>(store, Strings.Prompter, _log, _ => { }), _session, _listening, TimeProvider.System, _log);
     }
 
     private static void OnWindowThread(Action test) => OnWindowThread(() =>
