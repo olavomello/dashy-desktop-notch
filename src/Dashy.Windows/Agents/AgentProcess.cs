@@ -32,6 +32,13 @@ public static class AgentProcess
 
     public static IReadOnlySet<int> Running() => Snapshot().Keys.ToHashSet();
 
+    /// <summary>Whether the agent was started by a program, even through others.</summary>
+    public static bool IsInside(int agent, string program)
+    {
+        var all = Snapshot();
+        return Parents(agent, all).Exists(p => all[p].Name.Equals(program, StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>Shows the window where the agent runs. False when it has none.</summary>
     /// <param name="project">Tells the window apart when the program has several.</param>
     public static bool BringForward(int agent, string project)
@@ -54,11 +61,25 @@ public static class AgentProcess
                     _ = NativeMethods.ShowWindow(chosen.Handle, Restore);
                 }
 
-                return NativeMethods.SetForegroundWindow(chosen.Handle);
+                Raise(chosen.Handle);
+                return true;
             }
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Windows refuses this to a program that did not get the last click or key, so an empty movement of the mouse is
+    /// sent first when it does.
+    /// </summary>
+    private static void Raise(nint window)
+    {
+        if (!NativeMethods.SetForegroundWindow(window))
+        {
+            _ = NativeMethods.SendInput(1, [default], Marshal.SizeOf<MouseInput>());
+            _ = NativeMethods.SetForegroundWindow(window);
+        }
     }
 
     private static List<int> Parents(int process, Dictionary<int, (int Parent, string Name)> all)

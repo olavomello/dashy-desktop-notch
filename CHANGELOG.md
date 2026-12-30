@@ -8,6 +8,8 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 - A way to report an answer that is not appropriate, next to the answer.
 - The version of Dashy, at the end of the settings.
 - A package for the Microsoft Store, which will install and update Dashy with no warning once it is published there.
+### Fixed
+- A click on a session in Agents opens its exact chat in the apps of Claude and Codex, and no longer says that the window could not be found when it is there.
 
 ## [1.1.0] - 2026-12-28
 ### Added

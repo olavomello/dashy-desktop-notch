@@ -30,6 +30,9 @@ public enum AgentEventKind
 /// <param name="Request">What it asks for. Only when <see cref="AgentEventKind.Asking"/>.</param>
 public sealed record AgentEvent(AgentKind Agent, AgentEventKind Kind, string SessionId, string Folder, AgentRequest? Request)
 {
+    /// <summary>The conversation in the app of the agent, when it runs there.</summary>
+    public string? Chat { get; init; }
+
     /// <summary>Null when it is not something to show. The text comes from another program, so nothing in it is trusted.</summary>
     public static AgentEvent? Parse(AgentKind agent, string json)
     {
@@ -49,7 +52,7 @@ public sealed record AgentEvent(AgentKind Agent, AgentEventKind Kind, string Ses
             }
 
             var request = kind == AgentEventKind.Asking ? AgentRequest.Read(root) : null;
-            return new(agent, kind, session, Text(root, "cwd") ?? "", request);
+            return new(agent, kind, session, Text(root, "cwd") ?? "", request) { Chat = AgentChatLink.Known(Text(root, AgentChatLink.Property)) };
         }
         catch (JsonException)
         {

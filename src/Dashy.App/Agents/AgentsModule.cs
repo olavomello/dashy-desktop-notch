@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Dashy.App.Hosting;
 using Dashy.App.Panel;
+using Dashy.App.Shell;
 using Dashy.Core.Agents;
 using Dashy.Core.Notch;
 using Dashy.Windows.Agents;
@@ -21,6 +22,7 @@ internal sealed class AgentsModule : INotchModule
     private readonly AgentBoard _board;
     private readonly AgentDesk _desk;
     private readonly TimeProvider _time;
+    private readonly ErrorLog _log;
     private readonly AgentPipe? _pipe;
     private readonly AgentMeters _meters;
     private readonly AgentQuestion _question;
@@ -37,7 +39,7 @@ internal sealed class AgentsModule : INotchModule
         TimeProvider time,
         ErrorLog log)
     {
-        (_connections, _time) = (connections, time);
+        (_connections, _time, _log) = (connections, time, log);
         _meters = new AgentMeters(readUsage, () => connections.Where(c => c.IsConnected).Select(c => c.Agent), time, log);
         _meters.Changed += (_, _) => ShowMeters();
         _question = new AgentQuestion(ask, action => _dispatcher.BeginInvoke(action), log);
@@ -157,8 +159,15 @@ internal sealed class AgentsModule : INotchModule
         }
     }
 
-    private void Open(AgentSession session) =>
-        _view.ShowProblem(AgentProcess.BringForward(session.ProcessId, session.Project) ? null : Strings.AgentNoWindow);
+    /// <summary>Goes to the conversation itself where the app of the agent allows it, and to its window otherwise.</summary>
+    private void Open(AgentSession session)
+    {
+        // With no known program there is no window to look for, and the app can still find the conversation.
+        var isInApp = session.ProcessId == 0 || AgentProcess.IsInside(session.ProcessId, AgentChatLink.CodexApp);
+        var isOpen = (AgentChatLink.For(session, isInApp) is { } chat && Browser.OpenChat(chat, _log))
+            || AgentProcess.BringForward(session.ProcessId, session.Project);
+        _view.ShowProblem(isOpen ? null : Strings.AgentNoWindow);
+    }
 
     private void Refresh()
     {

@@ -145,3 +145,22 @@ internal struct BitmapHeader
     public uint ClrUsed;
     public uint ClrImportant;
 }
+
+/// <summary>What Windows calls INPUT, for the mouse, which is the largest of its shapes.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct MouseInput
+{
+    public uint Type;
+    public MouseMovement Movement;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct MouseMovement
+{
+    public int X;
+    public int Y;
+    public uint Data;
+    public uint Flags;
+    public uint Time;
+    public nuint Extra;
+}

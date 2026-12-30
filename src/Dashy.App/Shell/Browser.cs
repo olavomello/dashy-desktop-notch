@@ -14,14 +14,30 @@ internal static class Browser
             throw new ArgumentException("Only https is allowed.");
         }
 
+        return Start(page, log);
+    }
+
+    /// <summary>Opens a conversation in the app of its agent. False when that app is not installed.</summary>
+    public static bool OpenChat(Uri chat, ErrorLog log)
+    {
+        if (chat.Scheme is not ("claude" or "codex"))
+        {
+            throw new ArgumentException("Only the apps of the agents are allowed.");
+        }
+
+        return Start(chat, log);
+    }
+
+    private static bool Start(Uri address, ErrorLog log)
+    {
         try
         {
-            Process.Start(new ProcessStartInfo(page.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+            Process.Start(new ProcessStartInfo(address.AbsoluteUri) { UseShellExecute = true })?.Dispose();
             return true;
         }
         catch (Exception e) when (e is Win32Exception or InvalidOperationException)
         {
-            log.Write("open page", e);
+            log.Write("open link", e);
             return false;
         }
     }
