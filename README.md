@@ -60,7 +60,7 @@ They have a first test version, with part of the cards:
 | | Windows | macOS and Linux |
 |---|---|---|
 | Clock, focus and tasks, calendar, file shelf, themes | Yes | Yes |
-| Music, clipboard, teleprompter, agents | Yes | Not yet |
+| Music, clipboard, teleprompter, captions, agents | Yes | Not yet |
 | Global shortcut | Yes | Not yet |
 | Strip over maximized windows, hiding under fullscreen ones | Yes | Not yet |
 | Keeps the keyboard in the app you are using | Yes | No, a click on the notch takes it |
@@ -118,6 +118,7 @@ On macOS the app goes to `~/Applications/Dashy.app`. On Linux it goes to `~/.loc
 | **File shelf** | Drop files on the notch and drag them out later. It keeps references only and never moves the originals |
 | **Clipboard** | What you copied lately, as cards you can search, filter, pin, drag out or click to copy again |
 | **Teleprompter** | Reads your text or Word file under the camera, at your speed, with the word to say marked. It can stay out of shared screens |
+| **Listen** | Live captions of what is said on the computer, such as a meeting. They are made on the computer itself and nothing is recorded |
 | **Agents** | What Claude Code, Codex, Copilot and Gemini are doing, how much of each plan is used, permission requests, and quick questions |
 
 <details>
@@ -158,7 +159,7 @@ Ten of them: Classic, Lavender, Olive, Ocean, Forest, Plum, Terracotta, Mocha, R
 
 ## Privacy
 
-Dashy has no server and no account. Settings, tasks and lists stay on your computer. Only what you connect or ask for uses the network: the calendar, Spotify and the agents, each through its own service. Besides that, Dashy only asks GitHub whether there is a new version. Your questions are kept only in memory, and so is the clipboard history, except for what you pin. Details are in the [privacy policy](https://olavomello.github.io/dashy-desktop-notch/privacy.html).
+Dashy has no server and no account. Settings, tasks and lists stay on your computer. Only what you connect or ask for uses the network: the calendar, Spotify and the agents, each through its own service. Besides that, Dashy asks GitHub whether there is a new version, and downloads the voice model of Listen once, if you agree. Your questions are kept only in memory, and so is the clipboard history, except for what you pin. Details are in the [privacy policy](https://olavomello.github.io/dashy-desktop-notch/privacy.html).
 
 ## Development
 
