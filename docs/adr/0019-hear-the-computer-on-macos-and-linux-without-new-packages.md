@@ -25,7 +25,7 @@ Windows code, but each system has its own way to hear what it plays, and the log
 - When the user refuses the permission, macOS gives silence and no error. While nothing is said, the card asks to look at it, and the settings say where it is.
 - The app is not signed with an identity (ADR 0015), so macOS may ask for the permission again after an update.
 - Newer versions of macOS let some programs record a window that asked to stay out, so the settings promise less than on Windows.
-- Linux needs `libpulse` and `libgomp`, which most desktops have. The packages do not declare them yet. Without them, the
-  card says so and the rest goes on.
+- Linux needs `libpulse` and `libgomp`. The .deb and .rpm declare them, so the system installs what is missing, also in an
+  update. Built from the source without them, the card says so and the rest goes on.
 - `scripts/try-desktop.sh` plays a tone on Linux and checks that it is heard. On macOS nobody is there to allow it, so it
   only gets ready to listen. Neither says anything about real meetings or real sound cards.

@@ -6,6 +6,8 @@ The format follows Keep a Changelog, and this project adheres to Semantic Versio
 ## [Unreleased]
 ### Added
 - The teleprompter and Listen on macOS and Linux too. Listen needs macOS 14.2 or later, which asks for your permission the first time. On Linux the notch cannot stay out of shared screens.
+### Changed
+- The packages for Linux also install the two parts of the system that Listen needs, when they are missing.
 
 ## [1.2.0] - 2026-12-30
 ### Added

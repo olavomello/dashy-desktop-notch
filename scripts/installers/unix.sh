@@ -68,7 +68,7 @@ Homepage: https://olavomello.github.io/dashy-desktop-notch/
 Section: utils
 Priority: optional
 Installed-Size: $(du -sk "$1/opt" | cut -f1)
-Depends: libc6, libstdc++6, libfontconfig1, libx11-6, libice6, libsm6, libssl3t64 | libssl3, libicu78 | libicu77 | libicu76 | libicu74 | libicu72 | libicu70
+Depends: libc6, libstdc++6, libgomp1, libpulse0, libfontconfig1, libx11-6, libice6, libsm6, libssl3t64 | libssl3, libicu78 | libicu77 | libicu76 | libicu74 | libicu72 | libicu70
 Description: Your desktop, in sync
  A small notch at the top of the screen with a focus timer, tasks, your
  calendar and a shelf for files.
@@ -89,7 +89,7 @@ Summary: Your desktop, in sync
 License: MIT
 URL: https://olavomello.github.io/dashy-desktop-notch/
 AutoReqProv: no
-Requires: glibc, libstdc++, fontconfig, libX11, libICE, libSM, openssl-libs, libicu
+Requires: glibc, libstdc++, libgomp, pulseaudio-libs, fontconfig, libX11, libICE, libSM, openssl-libs, libicu
 %description
 A small notch at the top of the screen with a focus timer, tasks, your calendar and a shelf for files.
 %install
